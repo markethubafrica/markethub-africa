@@ -450,15 +450,15 @@ body[data-app-screen="items"] main{padding-bottom:110px}
    <button class="btn btnlime" id="uploadProfilePhotoBtn" type="button" onclick="uploadProfilePhoto().catch(e=>setProfilePhotoMessage(e.message,true))" style="margin-top:9px">Upload profile photo</button>
    <p id="profilePhotoMessage" role="status" style="font-size:12px;color:var(--muted);margin:7px 0 0"></p>
   </div>
-  <div style="display:flex;align-items:center;gap:14px;margin-bottom:18px">
-   <div style="width:72px;height:72px;border-radius:50%;background:var(--mint);overflow:hidden;display:grid;place-items:center;flex-shrink:0"><div id="profileAvatar" style="width:100%;height:100%;display:grid;place-items:center;color:var(--green);font-size:25px;font-weight:900">👤</div><img id="profileAvatarImage" alt="Your profile photo" style="display:none;width:100%;height:100%;object-fit:cover"></div>
+  <div class="profile-identity-card" style="display:flex;align-items:center;gap:14px;margin:8px 0 20px;padding:18px;background:linear-gradient(135deg,#edf7ef,#ffffff);border:1px solid #dcebe0;border-radius:16px">
+   <div style="width:88px;height:88px;border-radius:50%;background:var(--mint);overflow:hidden;display:grid;place-items:center;flex-shrink:0;border:3px solid white;box-shadow:0 3px 12px #10271f18"><div id="profileAvatar" style="width:100%;height:100%;display:grid;place-items:center;color:var(--green);font-size:25px;font-weight:900">👤</div><img id="profileAvatarImage" alt="Your profile photo" style="display:none;width:100%;height:100%;object-fit:cover"></div>
    <div><strong id="profileDisplayName" style="font-size:18px">Your name</strong><div id="profileUsername" style="font-size:13px;color:var(--muted)">@username</div><span id="profileRole" class="badge">Buyer</span></div>
   </div>
   <div class="formgrid">
    <div class="field"><label>Full name</label><div id="profileNameValue">—</div></div>
    <div class="field"><label>Email address</label><div id="profileEmailValue">—</div></div>
    <div class="field"><label>Country</label><div id="profileCountryValue">—</div></div><div class="field"><label>Age</label><div id="profileAgeValue">Not provided</div></div>
-   <div class="field"><label>Account type</label><div id="profileTypeValue">—</div></div><div class="field"><label>MarketHub ID</label><div id="profilePublicId" style="font-weight:800;color:var(--green)">Assigning ID…</div></div><div class="field"><label>Verification status</label><div id="profileVerificationStatus">Not verified</div></div>
+   <div class="field"><label>Account type</label><div id="profileTypeValue">—</div></div><div class="field"><label>Member since</label><div id="profileMemberSince">—</div></div><div class="field"><label>MarketHub ID</label><div id="profilePublicId" style="font-weight:800;color:var(--green)">Assigning ID…</div></div><div class="field"><label>Verification status</label><div id="profileVerificationStatus">Not verified</div></div>
    <div class="field" id="profileGenderField" style="display:none"><label>Gender</label><div id="profileGenderValue">—</div></div>
    <div class="field" id="profileSellerTypeField" style="display:none"><label>Seller type</label><div id="profileSellerTypeValue">—</div></div>
    <div class="field full" id="profileBusinessField" style="display:none"><label>Business or shop name</label><div id="profileBusinessValue">—</div></div>
@@ -539,7 +539,7 @@ function updateAuthUI(){
   $('profileUsername').textContent=meta.username?'@'+meta.username:'Username not set';
   $('profileRole').textContent=role.charAt(0).toUpperCase()+role.slice(1);
   $('profileNameValue').textContent=name;
-  $('profileEmailValue').textContent=currentUser.email||'—';
+  $('profileEmailValue').textContent=currentUser.email||'—';$('profileMemberSince').textContent=currentUser.created_at?new Date(currentUser.created_at).toLocaleDateString(undefined,{day:'numeric',month:'long',year:'numeric'}):'—';
   $('profileCountryValue').textContent=meta.country||'Not provided';$('profilePublicId').textContent='Loading your ID…';$('profileVerificationStatus').textContent='Checking verification…';client.from('profiles').select('public_id,is_verified').eq('id',currentUser.id).single().then(async({data,error})=>{if(error)throw error;$('profilePublicId').textContent=data.public_id;if(data.is_verified){$('profileVerificationStatus').innerHTML='<span style="color:#168344;font-weight:800">✓ Verified</span>';return;}const v=await client.from('seller_verification').select('status').eq('seller_id',currentUser.id).order('submitted_at',{ascending:false}).limit(1);const status=v.data?.[0]?.status||'not_submitted';$('profileVerificationStatus').textContent=status==='pending'?'⏳ Under review':status==='rejected'?'Not approved — please resubmit':'Not verified — submit your selfie for review';}).catch(()=>{$('profilePublicId').textContent='ID not available';$('profileVerificationStatus').textContent='Verification status unavailable';});
   $('profileTypeValue').textContent=role.charAt(0).toUpperCase()+role.slice(1);
   const seller=role==='seller';
@@ -867,4 +867,15 @@ body[data-app-screen="orders"] .orders-screen{margin-top:0!important}
 body[data-app-screen="profile"] #account{margin:0!important}
 </style>
 
+
+<style>
+/* Clear personal profile identity and details */
+body[data-app-screen="profile"] #personalProfile{display:block!important}
+body[data-app-screen="profile"] #account{padding:14px;border-radius:18px}
+body[data-app-screen="profile"] #personalProfile .panelhead{margin-bottom:12px}
+body[data-app-screen="profile"] .profile-identity-card strong{font-size:20px;line-height:1.25}
+body[data-app-screen="profile"] #personalProfile .formgrid{gap:4px 14px}
+body[data-app-screen="profile"] #personalProfile .field>div:not(.field){overflow-wrap:anywhere;font-weight:650}
+@media(max-width:420px){body[data-app-screen="profile"] .profile-identity-card{padding:13px!important}body[data-app-screen="profile"] .profile-identity-card>div:first-child{width:76px!important;height:76px!important}}
+</style>
 </body></html>
