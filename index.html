@@ -326,18 +326,18 @@ html[data-theme="dark"] #themeDarkBtn[aria-pressed="false"]{background:#24372b!i
 </script>
 
 <style id="mh-brand-splash-styles">
-#mh-brand-splash{position:fixed;inset:0;z-index:999999;display:flex;align-items:center;justify-content:center;background:#050505;color:#fff;opacity:1;visibility:visible;transition:opacity .28s ease,visibility .28s ease}
+#mh-brand-splash{position:fixed;inset:0;z-index:999999;display:flex;align-items:center;justify-content:center;background:linear-gradient(145deg,#071b14 0%,#10271f 52%,#183b2e 100%);color:#fff;opacity:1;visibility:visible;transition:opacity .28s ease,visibility .28s ease}
 #mh-brand-splash.mh-splash-hide{opacity:0;visibility:hidden;pointer-events:none}
 .mh-splash-content{display:flex;align-items:center;justify-content:center}
-.mh-splash-logo{width:88px;height:88px;display:grid;place-items:center;color:#fff;font-size:66px;line-height:1;font-weight:950;letter-spacing:-7px;text-shadow:-4px 0 #25f4ee,4px 0 #fe2c55;animation:mhLogoPop .85s ease-in-out infinite alternate}
-.mh-splash-logo span{display:none}
-@keyframes mhLogoPop{from{transform:scale(.94)}to{transform:scale(1.06)}}
+.mh-splash-logo{width:88px;height:88px;border-radius:25px;display:grid;place-items:center;background:linear-gradient(145deg,#d7f59c,#8fcf57);color:#10271b;font-size:48px;line-height:1;font-weight:950;letter-spacing:-5px;box-shadow:0 14px 42px rgba(0,0,0,.28);animation:mhLogoPop .9s ease-in-out infinite alternate;position:relative}
+.mh-splash-logo span{display:block;font-size:15px;letter-spacing:0;position:absolute;right:13px;top:12px}
+@keyframes mhLogoPop{from{transform:scale(.96)}to{transform:scale(1.04)}}
 @media(prefers-reduced-motion:reduce){.mh-splash-logo{animation:none}}
 </style>
 </head>
 <body id="home">
 <div id="mh-brand-splash" role="status" aria-label="MarketHub Africa" aria-live="polite">
- <div class="mh-splash-content"><div class="mh-splash-logo" aria-hidden="true">M</div></div>
+ <div class="mh-splash-content"><div class="mh-splash-logo" aria-hidden="true">M<span>+</span></div></div>
 </div>
 <script>
 (function(){
