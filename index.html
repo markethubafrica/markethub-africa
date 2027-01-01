@@ -493,6 +493,20 @@ body[data-app-screen="items"] main{padding-bottom:110px}
     <button class="btn" type="button" onclick="window.marketHubOpenScreen&&window.marketHubOpenScreen('orders')" style="background:#edf2ee;color:var(--forest);margin-left:6px">Track my orders</button>
    </div>
   </div>
+  <div id="becomeSellerPanel" class="panel" style="display:none;margin-top:12px;padding:16px;box-shadow:none">
+   <h3 style="margin:0 0 6px">Become a seller</h3>
+   <p style="font-size:13px;color:var(--muted)">Use this same account to start selling. Complete these details to unlock your seller workspace.</p>
+   <div class="formgrid">
+    <div class="field"><label for="upgradeSellerGender">Gender</label><select id="upgradeSellerGender"><option value="">Select</option><option>Male</option><option>Female</option><option>Prefer not to say</option></select></div>
+    <div class="field"><label for="upgradeSellerType">Seller type</label><select id="upgradeSellerType"><option value="">Select</option><option value="individual">Individual</option><option value="business">Business</option></select></div>
+    <div class="field full"><label for="upgradeBusinessName">Business name (if applicable)</label><input id="upgradeBusinessName" maxlength="100" placeholder="Business name"></div>
+    <div class="field full"><label for="upgradeSellerAbout">What do you sell?</label><textarea id="upgradeSellerAbout" maxlength="500" placeholder="Introduce yourself and the products you plan to sell"></textarea></div>
+   </div>
+   <button class="btn btnlime" type="button" onclick="activateSellerAccount()">Complete seller setup</button>
+  </div>
+  <div id="sellerModeTools" style="display:none;margin-top:12px">
+   <button id="marketplaceModeSwitch" class="btn" type="button" onclick="toggleMarketplaceMode()" style="background:#edf2ee;color:var(--forest)">Switch to Buyer mode</button>
+  </div>
   <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:10px">
    <button class="btn" type="button" onclick="signOut().catch(e=>setAccountMessage(e.message,true))" style="background:#edf2ee;color:var(--forest)">Sign out</button>
   </div>
@@ -540,8 +554,10 @@ function updateAuthUI(){
  if(loggedIn){
   const meta=currentUser.user_metadata||{};
   const name=meta.display_name||meta.full_name||meta.username||currentUser.email;
-  const role=meta.account_type||'member';
-  const isSeller=role==='seller';
+  const accountType=meta.account_type||'buyer';
+  const activeMode=meta.active_mode||(accountType==='seller'?'seller':'buyer');
+  const isSeller=activeMode==='seller'&&accountType==='seller';
+  const role=isSeller?'seller':'buyer';
   const sellerDash=$('sellerProfileDashboard'),buyerDash=$('buyerProfileDashboard');
   if(sellerDash)sellerDash.style.display=isSeller?'block':'none';
   if(buyerDash)buyerDash.style.display=isSeller?'none':'block';
@@ -552,6 +568,12 @@ function updateAuthUI(){
   const buyerOrdersPanel=$('buyerOrdersPanel'),sellerOrdersPanel=$('sellerOrdersPanel');
   if(buyerOrdersPanel)buyerOrdersPanel.style.display=isSeller?'none':'block';
   if(sellerOrdersPanel)sellerOrdersPanel.style.display=isSeller?'block':'none';
+  const modeSwitch=$('marketplaceModeSwitch');
+  if(modeSwitch){modeSwitch.style.display=accountType==='seller'?'block':'none';modeSwitch.textContent=isSeller?'Switch to Buyer mode':'Switch to Seller mode';}
+  const becomeSellerPanel=$('becomeSellerPanel');
+  if(becomeSellerPanel)becomeSellerPanel.style.display=accountType==='seller'?'none':'block';
+  const sellerModeTools=$('sellerModeTools');
+  if(sellerModeTools)sellerModeTools.style.display=accountType==='seller'?'block':'none';
   $('welcomeTitle').textContent='Welcome back, '+name+' 👋';
   $('welcomeSubtitle').textContent='You are signed in as a '+role+'. Your MarketHub Africa journey starts here.';
   $('profileDisplayName').textContent=name;
@@ -803,6 +825,29 @@ async function rateOrder(orderId,productId,sellerId){
 async function toggleSellerFollow(sellerId){
  if(!currentUser){alert('Sign in to follow sellers.');return;}if(sellerId===currentUser.id)return;
  try{const {data,error:readError}=await client.from('seller_follows').select('id').eq('follower_id',currentUser.id).eq('seller_id',sellerId).maybeSingle();if(readError)throw readError;if(data){const {error}=await client.from('seller_follows').delete().eq('id',data.id);if(error)throw error;}else{const {error}=await client.from('seller_follows').insert({follower_id:currentUser.id,seller_id:sellerId});if(error)throw error;}await render();await loadProfileStats();}catch(e){alert('Could not update follow: '+e.message);}
+}
+async function toggleMarketplaceMode(){
+ if(!currentUser)return;
+ const meta=currentUser.user_metadata||{};
+ if(meta.account_type!=='seller'){setAccountMessage('Complete seller setup before switching to Seller mode.',true);return;}
+ const next=(meta.active_mode||'seller')==='seller'?'buyer':'seller';
+ const {data,error}=await client.auth.updateUser({data:{active_mode:next}});
+ if(error){setAccountMessage('Could not switch marketplace mode: '+error.message,true);return;}
+ currentUser=data.user;updateAuthUI();
+ if(next==='seller')await renderMyProducts();
+ await renderOrders();
+ if(window.marketHubOpenScreen)window.marketHubOpenScreen(next==='seller'?'sell':'home');
+ setAccountMessage('You are now in '+(next==='seller'?'Seller':'Buyer')+' mode.');
+}
+async function activateSellerAccount(){
+ if(!currentUser)return;
+ const gender=$('upgradeSellerGender').value,type=$('upgradeSellerType').value,business=$('upgradeBusinessName').value.trim(),about=$('upgradeSellerAbout').value.trim();
+ if(!gender||!type||!about){setAccountMessage('Select your gender and seller type, and tell buyers what you sell.',true);return;}
+ const {data,error}=await client.auth.updateUser({data:{account_type:'seller',active_mode:'seller',seller_gender:gender,seller_type:type,business_name:business,seller_about:about}});
+ if(error){setAccountMessage('Seller setup could not be completed: '+error.message,true);return;}
+ currentUser=data.user;updateAuthUI();await renderMyProducts();await renderOrders();
+ if(window.marketHubOpenScreen)window.marketHubOpenScreen('sell');
+ setAccountMessage('Seller setup complete. You can now buy and sell with this same account.');
 }
 function updateSellerSignupFields(){const isSeller=$('accountType').value==='seller';document.querySelectorAll('.seller-only').forEach(el=>el.style.display=isSeller?'block':'none');$('sellerGender').required=isSeller;$('sellerType').required=isSeller;$('sellerAbout').required=isSeller;}
 function showAuthPanel(which){$('authChoice').style.display=which==='choice'?'block':'none';$('signUpPanel').style.display=which==='signup'?'block':'none';$('signInPanel').style.display=which==='signin'?'block':'none';setAccountMessage(which==='signup'?'Enter your details to create a new account.':which==='signin'?'Enter your email and password to sign in.':'Choose create account or sign in to continue.');}
