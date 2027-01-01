@@ -71,7 +71,7 @@ textarea{min-height:95px;resize:vertical}.full{grid-column:1/-1}
 .notice{background:#fff8ed;border:1px solid #f3dfbd;border-radius:12px;padding:13px;color:#73501e;font-size:12px;margin:13px 0}
 .secure{background:#edf7ef;border:1px solid #d6ead9;border-radius:12px;padding:13px;color:#31573b;font-size:12px;margin:12px 0}
 .verifybox{display:flex;gap:14px;align-items:flex-start;background:#f4f8f4;border:1px solid var(--line);border-radius:14px;padding:16px}.verifyicon{font-size:25px}
-body:not(.authenticated) .topbar,body:not(.authenticated)>header,body:not(.authenticated) footer{display:none}body:not(.authenticated) main{padding:24px 0 40px}body:not(.authenticated) main>.trust-row,body:not(.authenticated) main>.sectionhead,body:not(.authenticated) main>.categories,body:not(.authenticated) main>#market,body:not(.authenticated) main>#sell,body:not(.authenticated) main>#verification,body:not(.authenticated) main>.notice{display:none!important}body:not(.authenticated) #account{max-width:520px;margin:5vh auto 0;padding:25px}body:not(.authenticated) #account .panelhead h2{font-size:27px}body:not(.authenticated) #account .panelhead p:before{content:"Welcome to your African marketplace. ";font-weight:700;color:var(--green)}body:not(.authenticated) #account .panelhead p{font-size:14px}body:not(.authenticated) #account:before{content:"🌍 MarketHub Africa";display:block;font-size:23px;font-weight:900;color:var(--green);margin-bottom:18px}body:not(.authenticated) #account .formgrid{grid-template-columns:1fr}body:not(.authenticated) #account .btn{flex:1}body:not(.authenticated) #account #signOutBtn{display:none!important}
+body:not(.authenticated) .topbar,body:not(.authenticated)>header,body:not(.authenticated) footer{display:none}body:not(.authenticated) main{padding:24px 0 40px}body:not(.authenticated) main>.trust-row,body:not(.authenticated) main>.sectionhead,body:not(.authenticated) main>.categories,body:not(.authenticated) main>#market,body:not(.authenticated) main>#sell,body:not(.authenticated) main>#verification,body:not(.authenticated) main>.notice{display:none!important}body:not(.authenticated) #account{max-width:520px;margin:5vh auto 0;padding:25px}body:not(.authenticated) #account .panelhead h2{font-size:27px}body.authenticated #account{border-color:#cfe4d3;background:linear-gradient(135deg,#fff,#f6fbf6)}body.authenticated #account .panelhead h2{font-size:24px}body.authenticated #account #accountMessage{display:none}body:not(.authenticated) #account .panelhead p:before{content:"Welcome to your African marketplace. ";font-weight:700;color:var(--green)}body:not(.authenticated) #account .panelhead p{font-size:14px}body:not(.authenticated) #account:before{content:"🌍 MarketHub Africa";display:block;font-size:23px;font-weight:900;color:var(--green);margin-bottom:18px}body:not(.authenticated) #account .formgrid{grid-template-columns:1fr}body:not(.authenticated) #account .btn{flex:1}body:not(.authenticated) #account #signOutBtn{display:none!important}
 footer{background:var(--forest);color:#c9d8ce;padding:28px 0;font-size:12px}.footrow{display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap}.footbrand{font-size:17px;font-weight:900;color:white}.footbrand span{color:var(--lime)}
 @media(max-width:850px){.hero{grid-template-columns:1fr .75fr}.productgrid{grid-template-columns:repeat(3,1fr)}.categories{grid-template-columns:repeat(3,1fr)}}
 @media(max-width:650px){.nav{height:66px}.navlinks{gap:12px}.navlinks a{font-size:12px}.navlinks a:first-child{display:none}.hero{grid-template-columns:1fr;padding:38px 0 45px}.hero-card{display:none}.trust-row{grid-template-columns:1fr}.trust{padding:11px}.productgrid{grid-template-columns:repeat(2,minmax(0,1fr))}.productphoto{height:135px}.searchrow{grid-template-columns:1fr 1fr}.searchwrap{grid-column:1/-1}.market{padding:13px}.sectionhead h2{font-size:22px}}
@@ -130,6 +130,15 @@ footer{background:var(--forest);color:#c9d8ce;padding:28px 0;font-size:12px}.foo
  </section>
 
  <section class="panel" id="account">
+  <div id="signedInPanel" style="display:none">
+   <div class="panelhead"><h2 id="welcomeTitle">Welcome to MarketHub Africa 👋</h2><p id="welcomeSubtitle">Your marketplace is ready.</p></div>
+   <div style="display:flex;gap:10px;flex-wrap:wrap">
+    <a class="btn btnlime" href="#market">🛍️ Explore products</a>
+    <a class="btn" href="#sell" style="background:#edf2ee;color:var(--forest)">＋ List a product</a>
+    <a class="btn" href="#verification" style="background:#edf2ee;color:var(--forest)">🛡️ Seller verification</a>
+   </div>
+   <div class="secure" style="margin-top:16px">Your account is connected. Browse approved listings, contact sellers directly, or manage your own listings below.</div>
+  </div>
   <div id="authChoice">
    <div class="panelhead"><h2>Welcome to MarketHub Africa</h2><p>Choose how you want to continue.</p></div>
    <div style="display:grid;gap:12px"><button class="btn btnlime" id="showSignUp" type="button" onclick="showAuthPanel('signup')">Create a new account</button><button class="btn" id="showSignIn" type="button" style="background:#edf2ee;color:var(--forest)" onclick="showAuthPanel('signin')">I already have an account — Sign in</button></div>
@@ -199,7 +208,24 @@ const $=id=>document.getElementById(id);
 function esc(v){return String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
 function formatPrice(n,c){const s={NGN:'₦',GHS:'GH₵',KES:'KSh ',ZAR:'R',USD:'$'};return (s[c]||'')+Number(n||0).toLocaleString();}
 function setAccountMessage(msg,isError=false){$('accountMessage').textContent=msg;$('accountMessage').style.color=isError?'#a33':'var(--muted)';}
-function updateAuthUI(){document.body.classList.toggle('authenticated',!!currentUser);$('signOutBtn').style.display=currentUser?'inline-flex':'none';$('signUpBtn').disabled=!!currentUser;$('signInBtn').disabled=!!currentUser;$('accountMessage').textContent=currentUser?'Signed in as '+currentUser.email+'. You can explore and publish products.':'Choose create account or sign in to continue.';}
+function updateAuthUI(){
+ const loggedIn=!!currentUser;
+ document.body.classList.toggle('authenticated',loggedIn);
+ $('signedInPanel').style.display=loggedIn?'block':'none';
+ $('authChoice').style.display=loggedIn?'none':'block';
+ $('signUpPanel').style.display='none';
+ $('signInPanel').style.display='none';
+ $('signOutBtn').style.display=loggedIn?'inline-flex':'none';
+ $('signUpBtn').disabled=loggedIn;$('signInBtn').disabled=loggedIn;
+ if(loggedIn){
+  const meta=currentUser.user_metadata||{};
+  const name=meta.display_name||meta.full_name||meta.username||currentUser.email;
+  const role=meta.account_type||'member';
+  $('welcomeTitle').textContent='Welcome back, '+name+' 👋';
+  $('welcomeSubtitle').textContent='You are signed in as a '+role+'. Your MarketHub Africa journey starts here.';
+  $('accountMessage').textContent='Signed in as '+currentUser.email+'.';
+ }else $('accountMessage').textContent='Choose create account or sign in to continue.';
+}
 async function refreshUser(){const {data,error}=await client.auth.getSession();if(error)throw error;currentUser=data.session?.user||null;updateAuthUI();}
 async function signUp(){const email=$('signupEmail').value.trim(),password=$('signupPassword').value,name=$('accountName').value.trim(),username=$('accountUsername').value.trim(),country=$('accountCountry').value.trim(),accountType=$('accountType').value;if(!accountType)throw Error('Please choose whether you are joining as a buyer or a seller.');if(!email||password.length<8||!name||!country||! /^[a-z0-9_]{3,20}$/i.test(username))throw Error('Enter your full name, a username (3–20 letters, numbers or underscores), country, email and a password of at least 8 characters.');const {data,error}=await client.auth.signUp({email,password,options:{data:{display_name:name,username,country,account_type:accountType},emailRedirectTo:'https://markethubafrica.github.io/markethub-africa/'}});if(error){if(/username/i.test(error.message)||/profiles_username_lower_unique/i.test(error.message))throw Error('That username is already taken. Please choose another one.');throw error;}if(data.session){currentUser=data.user;updateAuthUI();setAccountMessage('Account created as a '+accountType+'. Your username is @'+username+'.');}else{setAccountMessage('Your '+accountType+' account has been created as @'+username+'. Check your email to confirm it, then sign in.');}}
 async function signIn(){const email=$('signinEmail').value.trim(),password=$('signinPassword').value;if(!email||!password)throw Error('Enter your email and password.');const {data,error}=await client.auth.signInWithPassword({email,password});if(error)throw error;currentUser=data.user;updateAuthUI();await render();setAccountMessage('You are signed in.');}
