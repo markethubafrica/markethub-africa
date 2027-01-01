@@ -78,6 +78,68 @@ footer{background:var(--forest);color:#c9d8ce;padding:28px 0;font-size:12px}.foo
 @media(max-width:420px){.container{width:calc(100% - 24px)}.navlinks .navcta{padding:9px 11px}.logo{font-size:19px}.productgrid{gap:9px}.productbody{padding:9px}.productphoto{height:120px}.formgrid{grid-template-columns:1fr}.full{grid-column:auto}.categories{gap:7px}.cat{padding:11px 5px}}
 </style>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+/* MarketHub Africa — premium marketplace home refresh */
+:root{--forest:#10271f;--forest2:#173d2e;--green:#18734b;--lime:#c8ed83;--paper:#f5f7f4;--ink:#17251e;--muted:#68776e;--line:#e7ece7;--shadow:0 10px 32px rgba(16,39,31,.07)}
+body{background:#f5f7f4}
+.topbar{background:#092017;padding:7px 0;font-size:11px}
+header{background:linear-gradient(115deg,#0d2a20 0%,#174b35 58%,#1d6042 100%)}
+.nav{height:70px}
+.logo{font-size:24px;letter-spacing:-1px}
+.navlinks{gap:12px}
+.navlinks a{padding:9px 12px;border-radius:10px}
+.navlinks a:not(.navcta):hover{background:#ffffff12}
+.navcta{border-radius:10px;padding:11px 16px!important;box-shadow:0 5px 15px #0002}
+.hero{padding:48px 0 58px;gap:28px}
+.hero h1{font-size:clamp(36px,5vw,58px);letter-spacing:-2px}
+.hero p{font-size:15px;line-height:1.75}
+.hero-card{transform:none;border-radius:22px;background:linear-gradient(145deg,#ffffff1c,#ffffff08);backdrop-filter:blur(8px)}
+.hero-art{background:linear-gradient(135deg,#e4f1e4,#a9d2b2);height:170px}
+.basket{font-size:72px}
+main{padding-top:25px}
+.trust-row{gap:14px;margin-bottom:28px}
+.trust{border-radius:16px;padding:17px;box-shadow:0 6px 20px #10271f08}
+.trusticon{width:44px;height:44px;border-radius:14px}
+.sectionhead{margin:30px 0 16px}
+.sectionhead h2{font-size:24px}
+.categories{gap:12px}
+.cat{border-radius:16px;padding:16px 10px;box-shadow:0 3px 12px #10271f06}
+.cat .ico{width:48px;height:48px;border-radius:15px;background:#eff6ef}
+.market{border-radius:22px;padding:22px;margin-top:32px}
+.marketbar h2{font-size:25px}
+.searchrow{margin:18px 0;gap:10px}
+.searchrow input,.searchrow select{border-radius:12px;background:#fdfefd;padding:13px}
+.productgrid{gap:16px}
+.product{border-radius:17px;box-shadow:0 4px 15px #10271f08}
+.productphoto{height:180px}
+.productbody{padding:14px}
+.productbody h3{font-size:14px;min-height:38px}
+.price{font-size:19px}
+.panel{border-radius:20px}
+#aiSupport{box-shadow:0 10px 30px #10271f09}
+footer{margin-top:25px}
+@media(max-width:650px){
+ .nav{height:auto;min-height:64px;align-items:center}
+ .navlinks{gap:4px}
+ .navlinks a{font-size:11px;padding:8px 7px}
+ .navlinks a:first-child{display:inline-flex}
+ .navlinks a:nth-child(2){display:none}
+ .logo{font-size:19px}
+ .hero{padding:34px 0 40px}
+ .hero h1{font-size:39px}
+ .trust-row{grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}
+ .trust{display:block;padding:10px 8px;text-align:center}
+ .trusticon{margin:0 auto 7px;width:38px;height:38px}
+ .trust strong{font-size:11px}
+ .trust small{font-size:9px;line-height:1.3;display:block}
+ .categories{grid-template-columns:repeat(3,minmax(0,1fr))}
+ .market{padding:13px;border-radius:17px}
+ .productphoto{height:135px}
+ .productgrid{gap:9px}
+ .productbody{padding:10px}
+}
+@media(max-width:380px){.trust small{display:none}.hero h1{font-size:34px}}
+</style>
 </head>
 <body>
 <div class="topbar"><div class="container"><span>🌍 Connecting buyers and sellers across Africa</span><span>Shop smart · Support local businesses</span></div></div>
@@ -85,13 +147,13 @@ footer{background:var(--forest);color:#c9d8ce;padding:28px 0;font-size:12px}.foo
  <div class="container">
   <nav class="nav">
    <a class="logo" href="#">MarketHub <em>Africa</em></a>
-   <div class="navlinks"><a href="#market">Explore</a><a href="#sell">Start selling</a><a class="navcta" href="#sell">＋ List a product</a></div>
+   <div class="navlinks"><a href="#market">Shop</a><a href="#account">My account</a><a class="navcta" href="#sell">＋ Sell</a></div>
   </nav>
   <section class="hero">
    <div>
     <div class="eyebrow"><span class="dot"></span> YOUR MARKETPLACE. YOUR AFRICA.</div>
-    <h1>Good finds.<br><span>Great connections.</span></h1>
-    <p>Discover products, connect directly with sellers and support businesses across Africa — all in one place.</p>
+    <h1>Discover more.<br><span>Shop with confidence.</span></h1>
+    <p>Explore products from African sellers, compare your options and shop with a marketplace built around trust, convenience and choice.</p>
     <div class="heroactions"><a class="btn btnlime" href="#market">Explore products&nbsp; →</a><a class="btn btnoutline" href="#sell">Sell with us</a></div>
    </div>
    <div class="hero-card">
@@ -119,7 +181,7 @@ footer{background:var(--forest);color:#c9d8ce;padding:28px 0;font-size:12px}.foo
   <button class="cat" data-category="Food & Agriculture"><span class="ico">🌾</span><strong>Food & Agriculture</strong></button>
  </div>
  <section class="market" id="market">
-  <div class="marketbar"><div><h2>Featured marketplace</h2><p>Explore available listings from sellers.</p></div><span style="font-size:24px">🛒</span></div>
+  <div class="marketbar"><div><h2>Shop the marketplace</h2><p>Fresh finds from sellers across Africa.</p></div><span style="font-size:26px">🛍️</span></div>
   <div class="searchrow">
    <div class="searchwrap"><span class="searchicon">⌕</span><input id="search" type="search" placeholder="Search products, city or country"></div>
    <select id="countryFilter"><option value="">All countries</option></select>
