@@ -196,22 +196,21 @@ main{padding-top:16px}
 
 
 <style>
-/* Each bottom navigation item opens its own app screen */
-body[data-app-screen] [data-app-screen-view]{display:none!important}
-body[data-app-screen="home"] header[data-app-screen-view="home"],
-body[data-app-screen="home"] main [data-app-screen-view="home"],
-body[data-app-screen="shop"] main [data-app-screen-view="shop"],
-body[data-app-screen="sell"] main [data-app-screen-view="sell"],
+/* Each tab is a clean, independently scrollable screen */
+body[data-app-screen] .topbar,body[data-app-screen] header{display:none!important}
+body[data-app-screen] main [data-app-screen-view]{display:none!important}
+body[data-app-screen="home"] main #market,
+body[data-app-screen="shop"] main #categories,
+body[data-app-screen="shop"] main #market,
+body[data-app-screen="sell"] main #sell,
+body[data-app-screen="sell"] main #verification,
 body[data-app-screen="orders"] main [data-app-screen-view="orders"],
-body[data-app-screen="profile"] main [data-app-screen-view="profile"],
+body[data-app-screen="profile"] main #account,
 body[data-app-screen="profile"] #aiSupport{display:block!important}
-body[data-app-screen="home"] main .trust-row[data-app-screen-view="home"]{display:grid!important}
-body[data-app-screen="home"] main .categories[data-app-screen-view="home"]{display:grid!important}
-body[data-app-screen="home"] main .sectionhead[data-app-screen-view="home"]{display:flex!important}
-body[data-app-screen="home"] main .notice[data-app-screen-view="home"]{display:block!important}
-body[data-app-screen="home"] main{padding-top:14px}
-body[data-app-screen="shop"] main,body[data-app-screen="sell"] main,body[data-app-screen="orders"] main,body[data-app-screen="profile"] main{padding-top:14px}
-body[data-app-screen="shop"] #market,body[data-app-screen="sell"] #sell,body[data-app-screen="sell"] #verification,body[data-app-screen="orders"] #ordersPage,body[data-app-screen="profile"] #account{margin-top:0}
+body[data-app-screen="shop"] main #categories{display:grid!important}
+body[data-app-screen] main{padding-top:12px;padding-bottom:90px}
+body[data-app-screen="home"] main #market{margin-top:0}
+body[data-app-screen="orders"] main section.panel[data-app-screen-view="orders"]{display:block!important}
 .bottom-nav a.active{color:#176b45;background:#edf7ef}
 </style>
 
@@ -632,46 +631,29 @@ client.auth.onAuthStateChange((_event,session)=>{currentUser=session?.user||null
 
 <script>
 (function(){
- const main=document.querySelector('main');
- const header=document.querySelector('header');
- if(!main||!header)return;
- header.setAttribute('data-app-screen-view','home');
+ const main=document.querySelector('main'),nav=document.querySelector('.bottom-nav');
+ if(!main||!nav)return;
  const mark=(selector,screen)=>{const el=document.querySelector(selector);if(el)el.setAttribute('data-app-screen-view',screen);};
- mark('main > .trust-row','home');
- mark('main > .sectionhead','home');
- mark('#categories','home');
- mark('#market','shop');
- mark('#sell','sell');
- mark('#verification','sell');
- mark('#account','profile');
- mark('#aiSupport','profile');
+ mark('#categories','shop');mark('#market','home');mark('#sell','sell');mark('#verification','sell');
+ mark('#account','profile');mark('#aiSupport','profile');
  const orders=document.getElementById('myOrders')?.closest('section.panel');
- if(orders){orders.id='ordersPage';orders.setAttribute('data-app-screen-view','orders');}
- const notice=main.querySelector(':scope > .notice');
- if(notice)notice.setAttribute('data-app-screen-view','home');
- const nav=document.querySelector('.bottom-nav');
- if(!nav)return;
+ if(orders)orders.setAttribute('data-app-screen-view','orders');
+ const notice=main.querySelector(':scope > .notice');if(notice)notice.setAttribute('data-app-screen-view','shop');
  const screens=['home','shop','sell','orders','profile'];
  nav.querySelectorAll('a').forEach((a,i)=>{a.href='#'+screens[i];a.dataset.screen=screens[i];});
  function openScreen(screen){
   if(!screens.includes(screen))screen='home';
   document.body.dataset.appScreen=screen;
   nav.querySelectorAll('a').forEach(a=>a.classList.toggle('active',a.dataset.screen===screen));
-  const titles={home:'MarketHub Africa',shop:'Shop products',sell:'Sell on MarketHub',orders:'Your orders',profile:'Your profile'};
+  const titles={home:'Home · Products',shop:'Shop · Categories',sell:'Sell on MarketHub',orders:'My Orders',profile:'My Profile'};
   document.title=titles[screen]+' | MarketHub Africa';
-  window.scrollTo({top:0,behavior:'instant'});
-  history.replaceState(null,'','#'+screen);
+  window.scrollTo({top:0,behavior:'instant'});history.replaceState(null,'','#'+screen);
  }
- nav.addEventListener('click',e=>{
-  const a=e.target.closest('a[data-screen]');if(!a)return;
-  e.preventDefault();openScreen(a.dataset.screen);
- });
+ nav.addEventListener('click',e=>{const a=e.target.closest('a[data-screen]');if(!a)return;e.preventDefault();openScreen(a.dataset.screen);});
  window.addEventListener('hashchange',()=>{const screen=location.hash.slice(1);if(screens.includes(screen))openScreen(screen);});
  window.marketHubOpenScreen=openScreen;
  openScreen((typeof currentUser!=='undefined'&&currentUser)?'home':'profile');
- if(window.client?.auth?.onAuthStateChange){
-  window.client.auth.onAuthStateChange((_event,session)=>openScreen(session?.user?'home':'profile'));
- }
+ if(window.client?.auth?.onAuthStateChange)window.client.auth.onAuthStateChange((_event,session)=>openScreen(session?.user?'home':'profile'));
 })();
 </script>
 
