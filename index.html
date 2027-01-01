@@ -537,6 +537,8 @@ body[data-app-screen="items"] main{padding-bottom:110px}
    <section style="background:white;border:1px solid #dce8df;border-radius:14px;padding:14px"><h3>🛍️ Product moderation</h3><div id="adminProducts">Loading…</div></section>
    <section style="background:white;border:1px solid #dce8df;border-radius:14px;padding:14px"><h3>📦 Marketplace orders</h3><div id="adminOrders">Loading…</div></section>
    <section style="background:white;border:1px solid #dce8df;border-radius:14px;padding:14px"><h3>↩️ Returns and complaints</h3><div id="adminReturns">Loading…</div></section>
+   <section style="background:white;border:1px solid #dce8df;border-radius:14px;padding:14px"><h3>🚩 Member reports</h3><div id="adminReports">Loading…</div></section>
+   <section style="background:white;border:1px solid #dce8df;border-radius:14px;padding:14px"><h3>🛡️ Account safety and suspensions</h3><div id="adminRestrictions">Loading…</div></section>
    <section style="background:white;border:1px solid #dce8df;border-radius:14px;padding:14px"><h3>🧾 Admin activity log</h3><div id="adminAudit">Loading…</div></section>
   </div>
   <p style="font-size:12px;color:#64766b;margin:16px 0 0">Admin access is restricted by database permissions. Identity photos are private. Refunds cannot be marked complete here until a payment provider is connected and the refund is confirmed.</p>
@@ -1008,10 +1010,26 @@ function viewSellerProfile(productId){
  const rows=productsCache.filter(x=>x.seller_id===p.seller_id);
  const box=document.getElementById("publicSellerContent");
  box.innerHTML='<div style="padding:14px;background:#edf7ef;border-radius:14px"><strong style="font-size:19px">'+esc(p.seller_display_name||p.seller_username||"MarketHub seller")+'</strong><div>@'+esc(p.seller_username||"seller")+' · '+esc(p.seller_public_id||"MarketHub member")+'</div><p>'+(p.seller_is_verified?"✓ Verified seller":"Seller not yet verified")+'</p></div><p><b>Store:</b> '+esc(p.business_name||p.seller_business_name||"Independent seller")+'</p><p><b>Location:</b> '+esc([p.city,p.country].filter(Boolean).join(", ")||"Not provided")+'</p><p><b>About:</b> '+esc(p.seller_about||"No public introduction added.")+'</p><p><b>Active listings:</b> '+rows.length+'</p><h3>Products from this seller</h3>'+(rows.map(x=>'<p>'+esc(x.title||x.name)+' · '+formatPrice(x.price,x.currency)+'</p>').join("")||'<p>No active listings.</p>');
+ box.innerHTML+='<button class="btn" type="button" style="margin-top:12px;background:#fff1e8;color:#8a3b12" onclick="reportMarketHubUser(\''+p.seller_id+'\',\''+p.id+'\')">🚩 Report seller</button>';
  document.getElementById("publicSellerProfile").style.display="flex";
 }
 </script>
 <script>
+async function reportMarketHubUser(userId,productId){
+ if(!currentUser){alert('Please sign in before reporting a seller.');return;}
+ if(userId===currentUser.id){alert('You cannot report your own account.');return;}
+ const choice=prompt('Choose a reason:\\n1. Scam or fraud\\n2. Counterfeit goods\\n3. Harassment\\n4. Unsafe item\\n5. Payment issue\\n6. Delivery issue\\n7. Other');
+ const reasons={1:'scam',2:'counterfeit',3:'harassment',4:'unsafe_item',5:'payment_issue',6:'delivery_issue',7:'other'};
+ const reason=reasons[String(choice||'').trim()];
+ if(!reason){alert('Report cancelled.');return;}
+ const details=prompt('Explain what happened (5–2,000 characters):')||'';
+ if(details.trim().length<5){alert('Please provide a little more detail so our safety team can review it.');return;}
+ try{
+  const {error}=await client.from('user_reports').insert({reporter_id:currentUser.id,reported_user_id:userId,product_id:productId,reason,details:details.trim()});
+  if(error)throw error;
+  alert('Your report has been submitted privately for review.');
+ }catch(err){alert('Could not submit report: '+(err.message||'Please try again.'));}
+}
 async function checkMarketHubAdminAccess(){
  const button=document.getElementById('adminOpenBtn');
  if(!button)return;
@@ -1038,21 +1056,24 @@ async function loadAdminDashboard(){
  if(adminError)throw adminError;
  if(!admin){status.textContent='This account has not been granted administrator access.';return;}
  status.textContent='Signed in with '+admin.role.replace('_',' ')+' permissions. Sensitive actions are recorded.';
- const [profiles,products,verifications,orders,returns,audit]=await Promise.all([
+ const [profiles,products,verifications,orders,returns,reports,restrictions,audit]=await Promise.all([
   client.from('profiles').select('id,display_name,username,public_id,country,account_type,is_verified,created_at').order('created_at',{ascending:false}).limit(100),
   client.from('products').select('id,seller_id,title,category,price,currency,country,status,created_at').order('created_at',{ascending:false}).limit(100),
   client.from('seller_verification').select('id,seller_id,photo_path,status,submitted_at').order('submitted_at',{ascending:false}).limit(100),
   client.from('orders').select('id,order_number,buyer_id,seller_id,product_title,quantity,total_amount,currency,delivery_name,delivery_phone,delivery_address,payment_status,order_status,created_at').order('created_at',{ascending:false}).limit(50),
   client.from('return_requests').select('id,return_number,order_id,buyer_id,seller_id,reason,description,status,resolution_note,created_at').order('created_at',{ascending:false}).limit(50),
+  client.from('user_reports').select('id,reporter_id,reported_user_id,product_id,order_id,reason,details,status,admin_note,created_at').order('created_at',{ascending:false}).limit(100),
+  client.rpc('admin_list_account_restrictions'),
   client.from('admin_audit').select('action,target_type,target_id,details,created_at').order('created_at',{ascending:false}).limit(20)
  ]);
- for(const x of [profiles,products,verifications,orders,returns,audit])if(x.error)throw x.error;
- const ps=profiles.data||[],goods=products.data||[],vs=verifications.data||[],os=orders.data||[],rs=returns.data||[],logs=audit.data||[];
+ for(const x of [profiles,products,verifications,orders,returns,reports,restrictions,audit])if(x.error)throw x.error;
+ const ps=profiles.data||[],goods=products.data||[],vs=verifications.data||[],os=orders.data||[],rs=returns.data||[],reportRows=reports.data||[],restrictionRows=restrictions.data||[],logs=audit.data||[];
  const people=Object.fromEntries(ps.map(p=>[p.id,p]));
  document.getElementById('adminStats').innerHTML=[
   adminCard('Members',ps.length),adminCard('Sellers',ps.filter(p=>p.account_type==='seller').length),
   adminCard('Products',goods.length),adminCard('Pending selfies',vs.filter(v=>v.status==='pending').length),
-  adminCard('Orders',os.length),adminCard('Open returns',rs.filter(r=>!['closed','rejected','refunded'].includes(r.status)).length)
+  adminCard('Orders',os.length),adminCard('Open returns',rs.filter(r=>!['closed','rejected','refunded'].includes(r.status)).length),
+  adminCard('Open reports',reportRows.filter(r=>!['resolved','dismissed'].includes(r.status)).length),adminCard('Suspended accounts',restrictionRows.filter(r=>r.status==='suspended'&&(!r.suspended_until||new Date(r.suspended_until)>new Date())).length)
  ].join('');
  document.getElementById('adminVerifications').innerHTML=vs.length?vs.map(v=>{
   const p=people[v.seller_id]||{},label=p.display_name||p.username||'Seller';
@@ -1062,6 +1083,12 @@ async function loadAdminDashboard(){
  document.getElementById('adminProducts').innerHTML=goods.length?goods.map(p=>'<article style="padding:10px 0;border-bottom:1px solid #e5eee8"><b>'+esc(p.title)+'</b><div style="font-size:12px;color:#64766b">'+esc(people[p.seller_id]?.display_name||'Seller')+' · '+esc(p.category)+' · '+esc(p.country)+' · '+esc(formatPrice(p.price,p.currency))+' · '+esc(p.status)+'</div><div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:7px">'+(p.status!=='active'?'<button class="btn btnlime" type="button" data-admin-action="product" data-id="'+esc(p.id)+'" data-status="active">Approve / publish</button>':'')+(p.status!=='rejected'?'<button class="btn" type="button" data-admin-action="product" data-id="'+esc(p.id)+'" data-status="rejected" style="background:#fbeaea;color:#8d2525">Reject / hide</button>':'')+'</div></article>').join(''):adminEmpty('No products have been listed yet.');
  document.getElementById('adminOrders').innerHTML=os.length?os.map(o=>'<article style="padding:10px 0;border-bottom:1px solid #e5eee8"><b>'+esc(o.order_number)+'</b> · '+esc(o.product_title)+'<div style="font-size:12px;color:#64766b">'+esc(o.order_status)+' · '+esc(o.payment_status)+' · '+esc(formatPrice(o.total_amount,o.currency))+' · '+esc(new Date(o.created_at).toLocaleString())+'</div><div style="font-size:13px;margin-top:5px"><b>Buyer:</b> '+esc(people[o.buyer_id]?.display_name||o.delivery_name||'Buyer')+' · '+esc(o.delivery_phone||'No phone')+'<br><b>Delivery:</b> '+esc(o.delivery_address||'No address')+'<br><b>Seller:</b> '+esc(people[o.seller_id]?.display_name||'Seller')+'</div></article>').join(''):adminEmpty('No orders have been placed.');
  document.getElementById('adminReturns').innerHTML=rs.length?rs.map(r=>'<article style="padding:10px 0;border-bottom:1px solid #e5eee8"><b>'+esc(r.return_number)+'</b> · '+esc(r.reason)+' · '+esc(r.status)+'<div style="font-size:13px">'+esc(r.description||'No description')+'</div><div style="font-size:12px;color:#64766b">Buyer: '+esc(people[r.buyer_id]?.display_name||'Buyer')+' · Seller: '+esc(people[r.seller_id]?.display_name||'Seller')+'</div>'+(r.status!=='closed'&&r.status!=='rejected'?'<div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:7px"><button class="btn btnlime" data-admin-action="return" data-id="'+esc(r.id)+'" data-status="approved">Approve</button><button class="btn" data-admin-action="return" data-id="'+esc(r.id)+'" data-status="rejected" style="background:#fbeaea;color:#8d2525">Reject</button><button class="btn" data-admin-action="return" data-id="'+esc(r.id)+'" data-status="received" style="background:#eaf1ee;color:#173326">Mark received</button><button class="btn" data-admin-action="return" data-id="'+esc(r.id)+'" data-status="closed" style="background:#eaf1ee;color:#173326">Close case</button></div>':'')+'</article>').join(''):adminEmpty('No return requests.');
+ document.getElementById('adminReports').innerHTML=reportRows.length?reportRows.map(r=>'<article style="padding:10px 0;border-bottom:1px solid #e5eee8"><b>'+esc(r.reason.replaceAll('_',' '))+'</b> · '+esc(r.status)+'<div style="font-size:13px;margin-top:5px">'+esc(r.details)+'</div><div style="font-size:12px;color:#64766b">Reporter: '+esc(people[r.reporter_id]?.display_name||r.reporter_id)+' · Reported: '+esc(people[r.reported_user_id]?.display_name||r.reported_user_id)+' · '+esc(new Date(r.created_at).toLocaleString())+'</div>'+(r.product_id?'<div style="font-size:12px">Product ID: '+esc(r.product_id)+'</div>':'')+(r.order_id?'<div style="font-size:12px">Order ID: '+esc(r.order_id)+'</div>':'')+(r.status!=='resolved'&&r.status!=='dismissed'?'<div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:7px"><button class="btn" data-admin-action="report" data-id="'+esc(r.id)+'" data-status="under_review">Review</button><button class="btn btnlime" data-admin-action="report" data-id="'+esc(r.id)+'" data-status="resolved">Resolve</button><button class="btn" data-admin-action="report" data-id="'+esc(r.id)+'" data-status="dismissed" style="background:#fbeaea;color:#8d2525">Dismiss</button></div>':'')+'</article>').join(''):adminEmpty('No member reports yet.');
+ const restrictionMap=Object.fromEntries(restrictionRows.map(r=>[r.user_id,r]));
+ document.getElementById('adminRestrictions').innerHTML=ps.length?ps.map(p=>{
+  const r=restrictionMap[p.id],active=r&&r.status==='suspended'&&(!r.suspended_until||new Date(r.suspended_until)>new Date());
+  return '<article style="padding:9px 0;border-bottom:1px solid #e5eee8"><b>'+esc(p.display_name||p.username||'Member')+'</b> · '+esc(p.public_id||'No public ID')+'<div style="font-size:12px;color:#64766b">'+esc(p.country||'')+' · '+esc(p.account_type||'buyer')+' · '+(active?'<b style="color:#a22">Suspended</b>':'Active')+'</div>'+(active?'<div style="font-size:12px">'+esc(r.reason||'No reason recorded')+(r.suspended_until?' · Until '+esc(new Date(r.suspended_until).toLocaleString()):' · No expiry')+'</div>':'')+'<div style="margin-top:6px"><button class="btn" data-admin-action="suspend" data-id="'+esc(p.id)+'" data-status="'+(active?'active':'suspended')+'" style="'+(active?'background:#eaf1ee;color:#173326':'background:#fbeaea;color:#8d2525')+'">'+(active?'Restore account':'Suspend account')+'</button></div></article>';
+ }).join(''):adminEmpty('No members found.');
  document.getElementById('adminAudit').innerHTML=logs.length?logs.map(a=>'<div style="padding:7px 0;border-bottom:1px solid #e5eee8"><b>'+esc(a.action)+'</b> · '+esc(a.target_type)+' · '+esc(a.target_id)+'<div style="font-size:12px;color:#64766b">'+esc(new Date(a.created_at).toLocaleString())+'</div></div>').join(''):adminEmpty('No admin actions recorded yet.');
 }
 document.getElementById('adminDashboard')?.addEventListener('click',async e=>{
@@ -1074,6 +1101,17 @@ document.getElementById('adminDashboard')?.addEventListener('click',async e=>{
   if(action==='verify')result=await client.rpc('admin_review_seller_verification',{p_verification_id:id,p_status:status});
   else if(action==='product')result=await client.rpc('admin_moderate_product',{p_product_id:id,p_status:status});
   else if(action==='return'){const note=prompt('Add a short case note (optional):')||'';result=await client.rpc('admin_update_return',{p_return_id:id,p_status:status,p_note:note});}
+  else if(action==='report'){const note=prompt('Add a private moderation note (optional):')||'';result=await client.rpc('admin_review_user_report',{p_report_id:id,p_status:status,p_note:note});}
+  else if(action==='suspend'){
+   let reason=null,until=null;
+   if(status==='suspended'){
+    reason=prompt('Why is this account being suspended?');
+    if(!reason||!reason.trim())throw new Error('A suspension reason is required.');
+    const hours=prompt('Suspension duration in hours. Leave blank for indefinite suspension:');
+    if(hours&&Number(hours)>0)until=new Date(Date.now()+Number(hours)*3600000).toISOString();
+   }
+   result=await client.rpc('admin_set_account_restriction',{p_user_id:id,p_status:status,p_reason:reason,p_suspended_until:until});
+  }
   if(result?.error)throw result.error;
   await loadAdminDashboard();
  }catch(err){alert('Admin action failed: '+err.message);b.disabled=false;}
