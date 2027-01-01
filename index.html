@@ -696,7 +696,7 @@ client.auth.onAuthStateChange((_event,session)=>{currentUser=session?.user||null
 
 
 <script>
-(function(){
+document.addEventListener('DOMContentLoaded',function(){
  const main=document.querySelector('main'),nav=document.querySelector('.bottom-nav');
  if(!main||!nav)return;
  const mark=(selector,screen)=>{const el=document.querySelector(selector);if(el)el.setAttribute('data-app-screen-view',screen);};
@@ -724,7 +724,7 @@ client.auth.onAuthStateChange((_event,session)=>{currentUser=session?.user||null
  window.addEventListener('hashchange',syncFromHistory);
  window.marketHubOpenScreen=openScreen;
  openScreen(screens.includes(location.hash.slice(1))?location.hash.slice(1):'home');
-})();
+});
 </script>
 
 <nav class="bottom-nav" aria-label="Main navigation" style="grid-template-columns:repeat(5,minmax(0,1fr))">
