@@ -38,7 +38,7 @@ h1 span{color:var(--lime)}.hero p{color:#c6d6cb;font-size:16px;max-width:550px;m
 .hero-card-bottom{display:flex;justify-content:space-between;align-items:end;color:white}.hero-card-bottom strong{font-size:19px}.hero-card-bottom small{color:#c5d8ca;display:block}
 .stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:18px}.stat{border-top:1px solid #ffffff24;padding-top:12px}.stat b{display:block;color:var(--lime);font-size:18px}.stat small{color:#c5d8ca;font-size:11px}
 main{padding:30px 0 55px}.trust-row{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:30px}
-.trust{display:flex;align-items:center;gap:12px;background:white;border:1px solid var(--line);border-radius:14px;padding:15px;box-shadow:0 4px 16px #10271f05}
+.trust{display:flex;align-items:center;gap:12px;background:white;border:1px solid var(--line);border-radius:14px;padding:15px;box-shadow:0 4px 16px #10271f05;text-decoration:none;color:inherit;cursor:pointer;transition:.18s}.trust:hover,.trust:focus-visible{border-color:#8ebc9b;background:#f5faf5;transform:translateY(-2px);outline:none}
 .trusticon{width:40px;height:40px;border-radius:12px;background:var(--mint);display:grid;place-items:center;font-size:19px;flex-shrink:0}.trust strong{display:block;font-size:13px}.trust small{font-size:11px;color:var(--muted)}
 .sectionhead{display:flex;justify-content:space-between;align-items:end;gap:15px;margin:28px 0 15px}.sectionhead h2{font-size:25px;letter-spacing:-.7px;margin:0}.sectionhead p{margin:3px 0 0;color:var(--muted);font-size:13px}
 .categories{display:grid;grid-template-columns:repeat(6,1fr);gap:11px}
@@ -105,9 +105,9 @@ footer{background:var(--forest);color:#c9d8ce;padding:28px 0;font-size:12px}.foo
 </header>
 <main class="container">
  <div class="trust-row">
-  <div class="trust"><div class="trusticon">🔎</div><div><strong>Discover more</strong><small>Explore products by category</small></div></div>
-  <div class="trust"><div class="trusticon">🤝</div><div><strong>Connect directly</strong><small>Contact sellers on WhatsApp</small></div></div>
-  <div class="trust"><div class="trusticon">🌱</div><div><strong>Support businesses</strong><small>Help local sellers grow</small></div></div>
+  <a class="trust" href="#categories" aria-label="Discover more: explore product categories"><div class="trusticon">🔎</div><div><strong>Discover more</strong><small>Explore products by category</small></div></a>
+  <a class="trust" href="#market" aria-label="Connect directly: browse products and contact sellers"><div class="trusticon">🤝</div><div><strong>Connect directly</strong><small>Contact sellers on WhatsApp</small></div></a>
+  <a class="trust" href="#sell" aria-label="Support businesses: list a product and grow your business"><div class="trusticon">🌱</div><div><strong>Support businesses</strong><small>Help local sellers grow</small></div></a>
  </div>
  <div class="sectionhead"><div><h2>Explore categories</h2><p>Find what you are looking for.</p></div></div>
  <div class="categories" id="categories">
