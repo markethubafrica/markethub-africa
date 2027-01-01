@@ -222,6 +222,13 @@ body[data-app-screen="orders"] main section.panel[data-app-screen-view="orders"]
 .bottom-nav a.active{color:#176b45;background:#edf7ef}
 </style>
 
+<style>
+/* Shopping-first Home: only seller goods are shown here. */
+body[data-app-screen="home"] .topbar,body[data-app-screen="home"] header,body[data-app-screen="home"] main>.trust-row,body[data-app-screen="home"] main>.sectionhead,body[data-app-screen="home"] main>#categories,body[data-app-screen="home"] #market .marketbar,body[data-app-screen="home"] #market .searchrow,body[data-app-screen="home"] #market #count{display:none!important}
+body[data-app-screen="home"] main{padding-top:6px}body[data-app-screen="home"] main #market{margin:0;border:0;padding:0;box-shadow:none;background:transparent}body[data-app-screen="home"] main #products{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+body[data-app-screen="profile"] main section.panel[data-app-screen-view="orders"],body[data-app-screen="profile"] #aiSupport{display:block!important}
+.profile-stats{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;margin:14px 0}.profile-stats>div{background:#edf6ef;border:1px solid #dcebe0;border-radius:12px;padding:10px 4px;text-align:center}.profile-stats b{display:block;font-size:18px;color:#176b45}.profile-stats span{font-size:10px;color:#607168}@media(max-width:560px){.profile-stats{grid-template-columns:repeat(3,minmax(0,1fr))}}
+</style>
 </head>
 <body id="home">
 <div class="topbar"><div class="container"><span>🌍 Connecting buyers and sellers across Africa</span><span>Shop smart · Support local businesses</span></div></div>
@@ -387,7 +394,7 @@ body[data-app-screen="orders"] main section.panel[data-app-screen-view="orders"]
   <div class="formgrid">
    <div class="field"><label>Full name</label><div id="profileNameValue">—</div></div>
    <div class="field"><label>Email address</label><div id="profileEmailValue">—</div></div>
-   <div class="field"><label>Country</label><div id="profileCountryValue">—</div></div>
+   <div class="field"><label>Country</label><div id="profileCountryValue">—</div></div><div class="field"><label>Age</label><div id="profileAgeValue">Not provided</div></div>
    <div class="field"><label>Account type</label><div id="profileTypeValue">—</div></div><div class="field"><label>MarketHub ID</label><div id="profilePublicId" style="font-weight:800;color:var(--green)">Assigning ID…</div></div><div class="field"><label>Verification status</label><div id="profileVerificationStatus">Not verified</div></div>
    <div class="field" id="profileGenderField" style="display:none"><label>Gender</label><div id="profileGenderValue">—</div></div>
    <div class="field" id="profileSellerTypeField" style="display:none"><label>Seller type</label><div id="profileSellerTypeValue">—</div></div>
@@ -399,11 +406,12 @@ body[data-app-screen="orders"] main section.panel[data-app-screen-view="orders"]
    <div class="formgrid">
     <div class="field"><label for="editProfileName">Full name</label><input id="editProfileName" maxlength="70"></div>
     <div class="field"><label for="editProfileUsername">Username</label><input id="editProfileUsername" maxlength="20" minlength="3" pattern="[A-Za-z0-9_]{3,20}"></div>
-    <div class="field full"><label for="editProfileCountry">Country</label><input id="editProfileCountry" maxlength="70"></div>
+    <div class="field"><label for="editProfileCountry">Country</label><input id="editProfileCountry" maxlength="70"></div><div class="field"><label for="editProfileAge">Age</label><input id="editProfileAge" type="number" min="13" max="120" inputmode="numeric" placeholder="Your age"></div>
    </div>
    <button class="btn btnlime" id="saveProfileBtn" type="button" onclick="saveProfile().catch(e=>setProfileEditMessage(e.message,true))">Save profile changes</button>
    <p id="profileEditMessage" role="status" style="font-size:12px;color:var(--muted)"></p>
   </div>
+  <div class="profile-stats"><div><b id="profileGoodsCount">0</b><span>My goods</span></div><div><b id="profileRating">—</b><span>Average rating</span></div><div><b id="profileDeliveryCount">0</b><span>Delivered</span></div><div><b id="profileFollowerCount">0</b><span>Followers</span></div><div><b id="profileFollowingCount">0</b><span>Following</span></div></div>
   <div class="panel" style="margin-top:12px;padding:16px;box-shadow:none">
    <h3 style="margin:0 0 5px">My products</h3>
    <p style="font-size:12px;color:var(--muted);margin:0 0 12px">All products you have listed, including those awaiting approval.</p>
@@ -459,7 +467,7 @@ function updateAuthUI(){
   $('profileDisplayName').textContent=name;
   $('editProfileName').value=meta.display_name||meta.full_name||'';
   $('editProfileUsername').value=meta.username||'';
-  $('editProfileCountry').value=meta.country||'';
+  $('editProfileCountry').value=meta.country||'';$('editProfileAge').value=meta.age||'';$('profileAgeValue').textContent=meta.age?meta.age+' years':'Not provided';
   $('profileAvatar').textContent=(String(name).trim().charAt(0)||'👤').toUpperCase();
   const avatarUrl=meta.avatar_url||'';
   $('profileAvatar').style.display=avatarUrl?'none':'grid';
@@ -481,7 +489,7 @@ function updateAuthUI(){
   $('profileBusinessValue').textContent=meta.business_name||'—';
   $('profileAboutValue').textContent=meta.seller_about||'—';
   $('accountMessage').textContent='Signed in as '+currentUser.email+'.';
-  renderMyProducts().catch(e=>{const box=$('myProducts');if(box)box.innerHTML='<div class="empty">Could not load your products: '+esc(e.message)+'</div>';});renderOrders().catch(()=>{});
+  loadProfileStats().catch(()=>{});renderMyProducts().catch(e=>{const box=$('myProducts');if(box)box.innerHTML='<div class="empty">Could not load your products: '+esc(e.message)+'</div>';});renderOrders().catch(()=>{});
  }else $('accountMessage').textContent='Choose create account or sign in to continue.';
 }
 function setProfilePhotoMessage(msg,isError=false){const el=$('profilePhotoMessage');if(el){el.textContent=msg;el.style.color=isError?'#a33':'var(--muted)';}}
@@ -511,16 +519,28 @@ async function uploadProfilePhoto(){
 function setProfileEditMessage(msg,isError=false){const el=$('profileEditMessage');if(el){el.textContent=msg;el.style.color=isError?'#a33':'var(--muted)';}}
 async function saveProfile(){
  if(!currentUser)throw Error('Please sign in first.');
- const display_name=$('editProfileName').value.trim(),username=$('editProfileUsername').value.trim(),country=$('editProfileCountry').value.trim();
+ const display_name=$('editProfileName').value.trim(),username=$('editProfileUsername').value.trim(),country=$('editProfileCountry').value.trim(),age=$('editProfileAge').value.trim();
+ if(age&&(!/^\d{1,3}$/.test(age)||Number(age)<13||Number(age)>120))throw Error('Enter a valid age from 13 to 120.');
  if(!display_name||!country||! /^[a-z0-9_]{3,20}$/i.test(username))throw Error('Enter your name, country and a username with 3–20 letters, numbers or underscores.');
  const btn=$('saveProfileBtn');btn.disabled=true;btn.textContent='Saving…';setProfileEditMessage('Saving your changes…');
  try{
-  const {data,error}=await client.auth.updateUser({data:{display_name,full_name:display_name,username,country}});
+  const {data,error}=await client.auth.updateUser({data:{display_name,full_name:display_name,username,country,age:age||null}});
   if(error)throw error;
   const {error:profileError}=await client.from('profiles').upsert({id:currentUser.id,display_name,country,username},{onConflict:'id'});
   if(profileError)throw profileError;
   currentUser=data.user||currentUser;updateAuthUI();setProfileEditMessage('Your profile has been updated.');
  }finally{btn.disabled=false;btn.textContent='Save profile changes';}
+}
+async function loadProfileStats(){
+ if(!currentUser)return;const id=currentUser.id;
+ const [goods,reviews,delivered,followers,following]=await Promise.all([
+  client.from('products').select('id',{count:'exact',head:true}).eq('seller_id',id),
+  client.from('product_reviews').select('rating').eq('seller_id',id),
+  client.from('orders').select('id',{count:'exact',head:true}).eq('seller_id',id).eq('order_status','delivered'),
+  client.from('seller_follows').select('id',{count:'exact',head:true}).eq('seller_id',id),
+  client.from('seller_follows').select('id',{count:'exact',head:true}).eq('follower_id',id)
+ ]);
+ $('profileGoodsCount').textContent=goods.count??0;const rs=(reviews.data||[]).map(x=>Number(x.rating));$('profileRating').textContent=rs.length?(rs.reduce((a,b)=>a+b,0)/rs.length).toFixed(1)+' ★':'—';$('profileDeliveryCount').textContent=delivered.count??0;$('profileFollowerCount').textContent=followers.count??0;$('profileFollowingCount').textContent=following.count??0;
 }
 async function renderMyProducts(){
  const box=$('myProducts');if(!box)return;
@@ -617,6 +637,15 @@ async function submitVerification(e){e.preventDefault();const message=$('verific
 $('photo').addEventListener('change',e=>{const f=e.target.files[0],pr=$('preview');selectedImageFile=null;if(!f){pr.style.display='none';return;}if(!f.type.startsWith('image/')){alert('Please select an image.');e.target.value='';return;}selectedImageFile=f;pr.src=URL.createObjectURL(f);pr.style.display='block';});
 $('productForm').addEventListener('reset',()=>{selectedImageFile=null;$('preview').style.display='none';$('preview').removeAttribute('src');});
 $('productForm').addEventListener('submit',async e=>{e.preventDefault();if(!currentUser){alert('Please create an account or sign in before listing a product.');$('account').scrollIntoView({behavior:'smooth'});return;}const b=$('submitBtn');b.disabled=true;b.textContent='Publishing…';try{let imagePaths=[];if(selectedImageFile)imagePaths=[await uploadProductPhoto(selectedImageFile)];const row={seller_id:currentUser.id,title:$('productName').value.trim(),description:$('description').value.trim(),category:$('category').value,price:Number($('price').value),currency:$('currency').value,country:$('country').value.trim(),city:$('city').value.trim(),whatsapp:$('whatsapp').value.trim(),image_paths:imagePaths,status:'pending'};const {error}=await client.from('products').insert(row);if(error)throw error;e.target.reset();await render();if(currentUser)await renderMyProducts();alert('Your listing was submitted for review. It will appear publicly after approval.');location.hash='#market';}catch(err){alert('Could not submit listing: '+err.message);}finally{b.disabled=false;b.textContent='Save my product →';}});
+async function rateOrder(orderId,productId,sellerId){
+ const rating=Number(prompt('Rate this product from 1 to 5 stars:','5'));if(!Number.isInteger(rating)||rating<1||rating>5){alert('Enter a rating from 1 to 5.');return;}
+ const review_text=prompt('Write a short review (optional):')||'';
+ try{const {error}=await client.from('product_reviews').insert({order_id:orderId,product_id:productId,seller_id:sellerId,buyer_id:currentUser.id,rating,review_text:review_text.trim()});if(error)throw error;alert('Thank you. Your rating has been published.');await render();await loadProfileStats();await renderOrders();}catch(e){alert(e.code==='23505'?'You have already rated this order.':'Could not submit rating: '+e.message);}
+}
+async function toggleSellerFollow(sellerId){
+ if(!currentUser){alert('Sign in to follow sellers.');return;}if(sellerId===currentUser.id)return;
+ try{const {data,error:readError}=await client.from('seller_follows').select('id').eq('follower_id',currentUser.id).eq('seller_id',sellerId).maybeSingle();if(readError)throw readError;if(data){const {error}=await client.from('seller_follows').delete().eq('id',data.id);if(error)throw error;}else{const {error}=await client.from('seller_follows').insert({follower_id:currentUser.id,seller_id:sellerId});if(error)throw error;}await render();await loadProfileStats();}catch(e){alert('Could not update follow: '+e.message);}
+}
 function updateSellerSignupFields(){const isSeller=$('accountType').value==='seller';document.querySelectorAll('.seller-only').forEach(el=>el.style.display=isSeller?'block':'none');$('sellerGender').required=isSeller;$('sellerType').required=isSeller;$('sellerAbout').required=isSeller;}
 function showAuthPanel(which){$('authChoice').style.display=which==='choice'?'block':'none';$('signUpPanel').style.display=which==='signup'?'block':'none';$('signInPanel').style.display=which==='signin'?'block':'none';setAccountMessage(which==='signup'?'Enter your details to create a new account.':which==='signin'?'Enter your email and password to sign in.':'Choose create account or sign in to continue.');}
 $('accountType').addEventListener('change',updateSellerSignupFields);
@@ -664,7 +693,7 @@ client.auth.onAuthStateChange((_event,session)=>{currentUser=session?.user||null
  nav.addEventListener('click',event=>{const link=event.target.closest('a[data-screen]');if(!link)return;event.preventDefault();openScreen(link.dataset.screen);});
  window.addEventListener('hashchange',()=>{const screen=location.hash.slice(1);if(screens.includes(screen))openScreen(screen);});
  window.marketHubOpenScreen=openScreen;
- openScreen((typeof currentUser!=='undefined'&&currentUser)?'home':'profile');
+ openScreen('home');
  if(window.client?.auth?.onAuthStateChange)window.client.auth.onAuthStateChange((_event,session)=>openScreen(session?.user?'home':'profile'));
 })();
 </script>
