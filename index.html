@@ -668,7 +668,7 @@ client.auth.onAuthStateChange((_event,session)=>{currentUser=session?.user||null
  });
  window.addEventListener('hashchange',()=>{const screen=location.hash.slice(1);if(screens.includes(screen))openScreen(screen);});
  window.marketHubOpenScreen=openScreen;
- openScreen(window.currentUser?'home':'profile');
+ openScreen((typeof currentUser!=='undefined'&&currentUser)?'home':'profile');
  if(window.client?.auth?.onAuthStateChange){
   window.client.auth.onAuthStateChange((_event,session)=>openScreen(session?.user?'home':'profile'));
  }
