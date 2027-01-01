@@ -299,6 +299,9 @@ function updateAuthUI(){
   $('welcomeTitle').textContent='Welcome back, '+name+' 👋';
   $('welcomeSubtitle').textContent='You are signed in as a '+role+'. Your MarketHub Africa journey starts here.';
   $('profileDisplayName').textContent=name;
+  $('editProfileName').value=meta.display_name||meta.full_name||'';
+  $('editProfileUsername').value=meta.username||'';
+  $('editProfileCountry').value=meta.country||'';
   $('profileAvatar').textContent=(String(name).trim().charAt(0)||'👤').toUpperCase();
   const avatarUrl=meta.avatar_url||'';
   $('profileAvatar').style.display=avatarUrl?'none':'grid';
@@ -320,6 +323,7 @@ function updateAuthUI(){
   $('profileBusinessValue').textContent=meta.business_name||'—';
   $('profileAboutValue').textContent=meta.seller_about||'—';
   $('accountMessage').textContent='Signed in as '+currentUser.email+'.';
+  renderMyProducts().catch(e=>{const box=$('myProducts');if(box)box.innerHTML='<div class="empty">Could not load your products: '+esc(e.message)+'</div>';});
  }else $('accountMessage').textContent='Choose create account or sign in to continue.';
 }
 function setProfilePhotoMessage(msg,isError=false){const el=$('profilePhotoMessage');if(el){el.textContent=msg;el.style.color=isError?'#a33':'var(--muted)';}}
