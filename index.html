@@ -326,12 +326,12 @@ html[data-theme="dark"] #themeDarkBtn[aria-pressed="false"]{background:#24372b!i
 </script>
 
 <style id="mh-brand-splash-styles">
-#mh-brand-splash{position:fixed;inset:0;z-index:999999;display:flex;align-items:center;justify-content:center;background:linear-gradient(145deg,#071b14 0%,#10271f 52%,#183b2e 100%);color:#fff;opacity:1;visibility:visible;transition:opacity .28s ease,visibility .28s ease}
+#mh-brand-splash{position:fixed;inset:0;z-index:999999;display:flex;align-items:center;justify-content:center;background:linear-gradient(145deg,#ffffff 0%,#f6f8f5 58%,#eaf3ec 100%);color:#10271f;opacity:1;visibility:visible;transition:opacity .35s ease,visibility .35s ease}
 #mh-brand-splash.mh-splash-hide{opacity:0;visibility:hidden;pointer-events:none}
 .mh-splash-content{display:flex;align-items:center;justify-content:center}
-.mh-splash-logo{width:88px;height:88px;border-radius:25px;display:grid;place-items:center;background:linear-gradient(145deg,#d7f59c,#8fcf57);color:#10271b;font-size:48px;line-height:1;font-weight:950;letter-spacing:-5px;box-shadow:0 14px 42px rgba(0,0,0,.28);animation:mhLogoPop .9s ease-in-out infinite alternate;position:relative}
-.mh-splash-logo span{display:block;font-size:15px;letter-spacing:0;position:absolute;right:13px;top:12px}
-@keyframes mhLogoPop{from{transform:scale(.96)}to{transform:scale(1.04)}}
+.mh-splash-logo{width:94px;height:94px;border-radius:28px;display:grid;place-items:center;background:linear-gradient(145deg,#183b2e,#10271f);color:#c8ed83;font-size:51px;line-height:1;font-weight:950;letter-spacing:-5px;box-shadow:0 16px 36px rgba(16,39,31,.16),0 0 0 10px rgba(200,237,131,.18);position:relative;animation:mhBrandReveal 1.15s cubic-bezier(.2,.8,.2,1) both}
+.mh-splash-logo span{display:block;font-size:15px;letter-spacing:0;position:absolute;right:14px;top:13px;color:#fff}
+@keyframes mhBrandReveal{0%{opacity:0;transform:translateY(9px) scale(.92)}65%{opacity:1;transform:translateY(-2px) scale(1.025)}100%{opacity:1;transform:translateY(0) scale(1)}}
 @media(prefers-reduced-motion:reduce){.mh-splash-logo{animation:none}}
 </style>
 </head>
