@@ -396,6 +396,27 @@ html[data-theme="dark"] #themeDarkBtn[aria-pressed="false"]{background:#24372b!i
 
  <section class="panel" id="account">
 
+  <section id="welcomeLanding" aria-labelledby="welcomeLandingTitle">
+   <div class="welcome-brand"><span class="welcome-brand-mark">M</span><span>MarketHub <b>Africa</b></span><span class="welcome-region">AFRICA</span></div>
+   <div class="welcome-hero">
+    <div class="welcome-kicker"><span></span> A MARKETPLACE BUILT FOR EVERYDAY DISCOVERY</div>
+    <h1 id="welcomeLandingTitle">Good finds.<br><em>Real connections.</em></h1>
+    <p>Discover products from independent sellers, explore your options and connect with people offering goods across Africa.</p>
+    <div class="welcome-actions">
+     <button class="welcome-primary" type="button" onclick="showAuthPanel('signup')">Join MarketHub <span>→</span></button>
+     <button class="welcome-secondary" type="button" onclick="showAuthPanel('signin')">Sign in</button>
+    </div>
+    <div class="welcome-note">A simpler way to discover, list and connect.</div>
+   </div>
+   <div class="welcome-feature-grid">
+    <article><span>⌕</span><div><b>Explore with ease</b><small>Browse products across categories.</small></div></article>
+    <article><span>◎</span><div><b>Meet local sellers</b><small>See listing details and connect directly.</small></div></article>
+    <article><span>◇</span><div><b>Built around trust</b><small>Seller listings go through review before publishing.</small></div></article>
+   </div>
+   <div class="welcome-footerline"><span>DISCOVER</span><i></i><span>CONNECT</span><i></i><span>GROW TOGETHER</span></div>
+  </section>
+
+
  
   <div id="signedInPanel" style="display:none">
    <div class="panelhead"><h2 id="welcomeTitle">Welcome to MarketHub Africa 👋</h2><p id="welcomeSubtitle">Your marketplace is ready.</p></div>
@@ -1260,6 +1281,186 @@ body[data-app-screen="profile"] #personalProfile .profile-stats>div{min-width:0}
  body[data-app-screen="chat"] #aiChatMessages{height:calc(100dvh - 270px);min-height:200px}
  #aiChatInput{font-size:16px}
 }
+</style>
+
+
+
+<style>
+/* MarketHub Africa — unified professional app polish */
+:root{
+ --mh-bg:#f4f7f4;--mh-card:#ffffff;--mh-border:#e3ebe4;--mh-text:#17251e;
+ --mh-muted:#718078;--mh-primary:#176b45;--mh-soft:#eaf5ed;
+ --mh-shadow:0 8px 26px rgba(17,48,31,.065);
+}
+html{background:var(--mh-bg)}
+body{background:var(--mh-bg);color:var(--mh-text);-webkit-font-smoothing:antialiased}
+button,input,select,textarea{font-family:inherit}
+button,a{-webkit-tap-highlight-color:transparent}
+:focus-visible{outline:3px solid #8fbd9c!important;outline-offset:2px}
+body[data-app-screen] main{width:min(100%,820px);padding:16px 16px calc(104px + env(safe-area-inset-bottom))}
+body[data-app-screen] main>#screenHeading{
+ align-items:center;gap:10px;margin:0 0 15px;padding:5px 2px 12px;
+ border-bottom:1px solid var(--mh-border);font-size:23px;font-weight:850;
+ letter-spacing:-.55px;color:var(--mh-text)
+}
+body[data-app-screen="home"] main>#market,
+body[data-app-screen="shop"] main>#market,
+body[data-app-screen="shop"] main>#categories,
+body[data-app-screen="sell"] main>#sell,
+body[data-app-screen="sell"] main>#verification,
+body[data-app-screen="orders"] main>.orders-screen,
+body[data-app-screen="profile"] main>#account{animation:mhFadeIn .2s ease-out}
+@keyframes mhFadeIn{from{opacity:.65;transform:translateY(4px)}to{opacity:1;transform:translateY(0)}}
+body[data-app-screen] .market,
+body[data-app-screen] .panel,
+body[data-app-screen] .orders-screen,
+body[data-app-screen] #account{
+ background:var(--mh-card);border:1px solid var(--mh-border);border-radius:20px;
+ box-shadow:var(--mh-shadow)
+}
+body[data-app-screen="home"] #market,
+body[data-app-screen="shop"] #market{padding:14px}
+body[data-app-screen] .marketbar h2,
+body[data-app-screen] .panelhead h2{font-size:21px;letter-spacing:-.45px}
+body[data-app-screen] .searchrow{gap:9px;margin:12px 0 15px}
+body[data-app-screen] .searchrow input,
+body[data-app-screen] .searchrow select,
+body[data-app-screen] input,
+body[data-app-screen] select,
+body[data-app-screen] textarea{
+ min-height:46px;border:1px solid var(--mh-border);border-radius:12px;
+ background:var(--mh-card);color:var(--mh-text);font-size:14px
+}
+body[data-app-screen] textarea{min-height:100px}
+body[data-app-screen] .productgrid{gap:11px}
+body[data-app-screen] .product{
+ border:1px solid var(--mh-border);border-radius:16px;background:var(--mh-card);
+ box-shadow:0 3px 12px rgba(17,48,31,.045);overflow:hidden
+}
+body[data-app-screen] .productphoto{height:148px;background:#edf3ee}
+body[data-app-screen] .productbody{padding:11px}
+body[data-app-screen] .productbody h3{font-size:13px;line-height:1.4;min-height:36px}
+body[data-app-screen] .price{font-size:17px;color:var(--mh-primary)}
+body[data-app-screen] .productmeta{line-height:1.45}
+body[data-app-screen] .whatsapp{min-height:40px;align-items:center;border-radius:10px}
+body[data-app-screen] .btn{min-height:44px;border-radius:12px;padding:11px 15px}
+body[data-app-screen] .btnlime{background:#c8ed83;color:#183326}
+body[data-app-screen] .field label{font-size:12px;color:var(--mh-text)}
+body[data-app-screen] .notice,
+body[data-app-screen] .secure,
+body[data-app-screen] .verifybox{border-radius:14px;line-height:1.55}
+body[data-app-screen="sell"] #sell,
+body[data-app-screen="sell"] #verification{padding:18px}
+body[data-app-screen="orders"] .orders-screen{padding:18px}
+body[data-app-screen="profile"] #account{padding:14px}
+body[data-app-screen="profile"] #account .panelhead{padding:4px 3px}
+.bottom-nav{
+ left:0;right:0;bottom:0;z-index:1200;
+ padding:7px 8px calc(7px + env(safe-area-inset-bottom));
+ background:rgba(255,255,255,.97);border-top:1px solid #e2eae3;
+ box-shadow:0 -7px 24px rgba(18,45,29,.09);backdrop-filter:blur(16px);
+}
+.bottom-nav a{
+ min-height:51px;gap:3px;border-radius:13px;color:#69786f;
+ font-size:10px;font-weight:750;transition:background .15s,color .15s
+}
+.bottom-nav a span:first-child{font-size:20px}
+.bottom-nav a.active{background:#eaf5ed;color:#176b45}
+.bottom-nav a:active{transform:scale(.97)}
+body[data-app-screen="home"] #market .productgrid{grid-template-columns:repeat(2,minmax(0,1fr))}
+body[data-app-screen="shop"] #market .productgrid{grid-template-columns:repeat(2,minmax(0,1fr))}
+@media(min-width:700px){
+ body[data-app-screen] main{padding-top:24px}
+ body[data-app-screen="home"] #market .productgrid,
+ body[data-app-screen="shop"] #market .productgrid{grid-template-columns:repeat(3,minmax(0,1fr))}
+ .bottom-nav{left:50%;right:auto;transform:translateX(-50%);width:min(100%,560px);border:1px solid #e2eae3;border-bottom:0;border-radius:18px 18px 0 0}
+}
+@media(max-width:390px){
+ body[data-app-screen] main{padding-left:10px;padding-right:10px}
+ body[data-app-screen="home"] #market,
+ body[data-app-screen="shop"] #market{padding:10px}
+ body[data-app-screen] .productphoto{height:118px}
+ body[data-app-screen] .productbody{padding:9px}
+ body[data-app-screen] .productbody h3{font-size:12px}
+ .bottom-nav{padding-left:4px;padding-right:4px}
+ .bottom-nav a{font-size:9px}
+}
+@media(prefers-reduced-motion:reduce){
+ *,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;transition-duration:.01ms!important}
+}
+</style>
+
+
+
+<style>
+/* Visitor welcome page: calm, mature, editorial marketplace identity */
+body:not(.authenticated) #account{
+ width:min(100% - 28px,680px)!important;max-width:680px!important;
+ margin:18px auto 28px!important;padding:0!important;overflow:hidden;
+ border:1px solid #e1e9e2!important;border-radius:25px!important;
+ background:#fff!important;box-shadow:0 20px 65px rgba(15,43,29,.11)!important
+}
+body:not(.authenticated) #account:before{display:none!important}
+body:not(.authenticated) #account #welcomeLanding{display:block}
+body.authenticated #account #welcomeLanding{display:none!important}
+body:not(.authenticated) #account #authChoice,
+body:not(.authenticated) #account #signUpPanel,
+body:not(.authenticated) #account #signInPanel{padding:23px 28px 28px}
+.welcome-brand{height:66px;padding:0 30px;display:flex;align-items:center;gap:10px;border-bottom:1px solid #edf1ed;color:#173b2b;font-weight:900;font-size:17px;letter-spacing:-.4px}
+.welcome-brand b{color:#278054}
+.welcome-brand-mark{width:34px;height:34px;border-radius:11px;background:#163c2c;color:#d2ed9b;display:grid;place-items:center;font-size:19px;font-weight:950}
+.welcome-region{margin-left:auto;color:#8b988f;font-size:9px;letter-spacing:2px;font-weight:800}
+.welcome-hero{padding:43px 34px 35px;background:linear-gradient(145deg,#102d21 0%,#174a34 68%,#1b5a3d 100%);color:white;position:relative;overflow:hidden}
+.welcome-hero:before,.welcome-hero:after{content:"";position:absolute;border:1px solid #ffffff12;border-radius:50%;pointer-events:none}
+.welcome-hero:before{width:300px;height:300px;right:-145px;top:-160px;box-shadow:0 0 0 42px #ffffff08,0 0 0 84px #ffffff05}
+.welcome-hero:after{width:190px;height:190px;right:-72px;bottom:-145px}
+.welcome-kicker{display:flex;align-items:center;gap:9px;color:#d6e6da;font-size:9px;font-weight:850;letter-spacing:1.65px;position:relative;z-index:1}
+.welcome-kicker span{width:7px;height:7px;background:#c8ed83;border-radius:50%;box-shadow:0 0 0 4px #c8ed8320}
+.welcome-hero h1{font-size:clamp(39px,7vw,58px);line-height:1.02;letter-spacing:-2.3px;margin:23px 0 15px;position:relative;z-index:1}
+.welcome-hero h1 em{font-style:normal;color:#c8ed83}
+.welcome-hero>p{max-width:470px;color:#d2e0d6;font-size:14px;line-height:1.8;margin:0;position:relative;z-index:1}
+.welcome-actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:25px;position:relative;z-index:1}
+.welcome-actions button{min-height:47px;border-radius:11px;padding:0 19px;font-family:inherit;font-size:13px;font-weight:800;cursor:pointer;transition:transform .15s,background .15s}
+.welcome-actions button:active{transform:scale(.98)}
+.welcome-primary{border:1px solid #c8ed83;background:#c8ed83;color:#173526;min-width:174px}
+.welcome-primary span{font-size:17px;margin-left:12px}
+.welcome-secondary{border:1px solid #ffffff55;background:#ffffff0c;color:white;min-width:100px}
+.welcome-note{margin-top:15px;color:#b8cdbd;font-size:10px;letter-spacing:.25px;position:relative;z-index:1}
+.welcome-feature-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0;padding:22px 22px 17px}
+.welcome-feature-grid article{display:flex;align-items:flex-start;gap:10px;padding:5px 12px;border-right:1px solid #edf1ed;min-width:0}
+.welcome-feature-grid article:last-child{border-right:0}
+.welcome-feature-grid article>span{width:31px;height:31px;flex:0 0 31px;display:grid;place-items:center;border-radius:10px;background:#edf6ef;color:#216b45;font-size:18px;font-weight:800}
+.welcome-feature-grid b{display:block;font-size:11px;color:#21372a;line-height:1.4}
+.welcome-feature-grid small{display:block;margin-top:4px;color:#7a887f;font-size:10px;line-height:1.5}
+.welcome-footerline{display:flex;align-items:center;justify-content:center;gap:11px;padding:13px 20px 17px;border-top:1px solid #f0f3f0;color:#839087;font-size:8px;font-weight:850;letter-spacing:1.3px}
+.welcome-footerline i{width:3px;height:3px;border-radius:50%;background:#a9b6ac}
+body:not(.authenticated) #account .panelhead{margin-bottom:16px}
+body:not(.authenticated) #account #authChoice .panelhead h2,
+body:not(.authenticated) #account #signUpPanel .panelhead h2,
+body:not(.authenticated) #account #signInPanel .panelhead h2{font-size:20px;letter-spacing:-.5px}
+body:not(.authenticated) #account #authChoice .panelhead p{font-size:12px}
+body:not(.authenticated) #account #authChoice .btn{width:100%;min-height:47px;border-radius:11px}
+body:not(.authenticated) #account #authChoice .btn:not(.btnlime){background:#f1f5f1!important;color:#234331!important;border:1px solid #e1e9e2}
+@media(max-width:560px){
+ body:not(.authenticated) #account{width:calc(100% - 20px)!important;margin:10px auto 20px!important;border-radius:20px}
+ .welcome-brand{height:58px;padding:0 18px;font-size:16px}
+ .welcome-hero{padding:35px 21px 29px}
+ .welcome-hero h1{font-size:42px;letter-spacing:-1.7px;margin:19px 0 12px}
+ .welcome-hero>p{font-size:13px;line-height:1.7}
+ .welcome-actions{margin-top:20px}
+ .welcome-actions button{min-height:45px;padding:0 14px}
+ .welcome-primary{flex:1}
+ .welcome-feature-grid{grid-template-columns:1fr;padding:10px 17px}
+ .welcome-feature-grid article{padding:12px 3px;border-right:0;border-bottom:1px solid #edf1ed}
+ .welcome-feature-grid article:last-child{border-bottom:0}
+ .welcome-feature-grid b{font-size:12px}
+ .welcome-feature-grid small{font-size:11px}
+ .welcome-footerline{gap:8px;font-size:7px;letter-spacing:1px}
+ body:not(.authenticated) #account #authChoice,
+ body:not(.authenticated) #account #signUpPanel,
+ body:not(.authenticated) #account #signInPanel{padding:19px 19px 23px}
+}
+@media(prefers-reduced-motion:reduce){.welcome-actions button{transition:none}}
 </style>
 
 </body></html>
