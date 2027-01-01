@@ -176,7 +176,7 @@ function esc(v){return String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&l
 function formatPrice(n,c){const s={NGN:'₦',GHS:'GH₵',KES:'KSh ',ZAR:'R',USD:'$'};return (s[c]||'')+Number(n||0).toLocaleString();}
 function setAccountMessage(msg,isError=false){$('accountMessage').textContent=msg;$('accountMessage').style.color=isError?'#a33':'var(--muted)';}
 function updateAuthUI(){ $('signOutBtn').style.display=currentUser?'inline-flex':'none';$('signUpBtn').disabled=!!currentUser;$('signInBtn').disabled=!!currentUser;$('accountMessage').textContent=currentUser?'Signed in as '+currentUser.email+'. You can publish products.':'Sign in to publish a listing.'; }
-async function refreshUser(){const {data,error}=await client.auth.getUser();if(error)throw error;currentUser=data.user||null;updateAuthUI();}
+async function refreshUser(){const {data,error}=await client.auth.getSession();if(error)throw error;currentUser=data.session?.user||null;updateAuthUI();}
 async function signUp(){const email=$('accountEmail').value.trim(),password=$('accountPassword').value,name=$('accountName').value.trim(),country=$('accountCountry').value.trim();if(!email||password.length<8||!name||!country)throw Error('Enter your name, country, email and a password of at least 8 characters.');const {data,error}=await client.auth.signUp({email,password,options:{data:{display_name:name,country}}});if(error)throw error;if(data.session){currentUser=data.user;updateAuthUI();setAccountMessage('Account created and signed in.');}else{setAccountMessage('Account created. Check your email to confirm it, then sign in.');}}
 async function signIn(){const email=$('accountEmail').value.trim(),password=$('accountPassword').value;if(!email||!password)throw Error('Enter your email and password.');const {data,error}=await client.auth.signInWithPassword({email,password});if(error)throw error;currentUser=data.user;updateAuthUI();await render();setAccountMessage('You are signed in.');}
 async function signOut(){const {error}=await client.auth.signOut();if(error)throw error;currentUser=null;updateAuthUI();await render();}
@@ -192,7 +192,7 @@ $('signOutBtn').addEventListener('click',async()=>{try{await signOut();}catch(e)
 $('search').addEventListener('input',render);$('countryFilter').addEventListener('change',render);$('sort').addEventListener('change',render);
 $('categories').addEventListener('click',e=>{const b=e.target.closest('[data-category]');if(!b)return;activeCategory=b.dataset.category;document.querySelectorAll('.cat').forEach(x=>x.classList.toggle('active',x===b));render();});
 client.auth.onAuthStateChange((_event,session)=>{currentUser=session?.user||null;updateAuthUI();});
-(async()=>{try{await refreshUser();await render();}catch(e){$('count').textContent='Connection error: '+e.message;}})();
+(async()=>{try{await refreshUser();}catch(e){currentUser=null;updateAuthUI();setAccountMessage('Account status could not be checked: '+e.message,true);}await render();})();
 </script>
 <!-- GitHub write access confirmed; shared marketplace integration is the next implementation step. -->
 </body></html>
