@@ -337,8 +337,8 @@ body[data-app-screen="items"] main{padding-bottom:110px}
     <div class="field full"><label for="checkoutAddress">Delivery address</label><textarea id="checkoutAddress" autocomplete="street-address" placeholder="Full delivery address"></textarea></div>
     <div class="field full"><label for="checkoutNote">Delivery note (optional)</label><input id="checkoutNote" placeholder="Any delivery instructions"></div>
    </div>
-   <div class="secure">Your order receives a unique order ID and appears in Orders. Online payment is not connected yet; do not send money directly to a seller.</div>
-   <button class="btn btnlime" id="placeCartOrder" type="button" style="width:100%">Place order</button>
+   <div class="secure" id="checkoutSafetyNotice">Checkout is temporarily unavailable while MarketHub connects a reliable delivery-quote service. Your delivery fee must be calculated from the seller's dispatch location and your destination before any order or payment can be confirmed. No guessed delivery charges and no payment will be taken.</div>
+   <button class="btn btnlime" id="placeCartOrder" type="button" style="width:100%" disabled aria-disabled="true">Checkout temporarily unavailable</button>
    <p id="checkoutMessage" class="small" aria-live="polite"></p>
   </div>
  </section>
@@ -425,10 +425,11 @@ body[data-app-screen="items"] main{padding-bottom:110px}
     <div class="field"><label for="country">Country *</label><input id="country" required placeholder="e.g. Nigeria"></div>
     <div class="field"><label for="city">City *</label><input id="city" required placeholder="e.g. Port Harcourt"></div>
     <div class="field full"><label for="whatsapp">WhatsApp number with country code *</label><input id="whatsapp" required type="tel" placeholder="e.g. 2348012345678"><small>Use your international number without the + sign or spaces.</small></div>
-    <div class="field full"><label for="description">Product description *</label><textarea id="description" required maxlength="600" placeholder="Tell buyers about the condition, size, features and anything important."></textarea></div>
-    <div class="field full"><label for="photo">Product photo</label><input id="photo" type="file" accept="image/*"><img id="preview" class="preview" alt="Preview of your selected product"><small>Use a clear photo of the actual item. Please do not upload private documents.</small></div>
+    <div class="field full"><label for="productCondition">Product condition *</label><select id="productCondition" required><option value="">Choose condition</option><option value="Brand new">Brand new</option><option value="Used — excellent">Used — excellent</option><option value="Used — good">Used — good</option><option value="Refurbished">Refurbished</option><option value="For parts / damaged">For parts / damaged</option></select><small>Choose honestly. Used, refurbished and damaged items must never be described as brand new.</small></div>
+    <div class="field full"><label for="description">Product description *</label><textarea id="description" required maxlength="600" placeholder="Describe the actual item, defects, accessories, size, age and anything important."></textarea></div>
+    <div class="field full"><label for="photo">Real product photos * (2–5 photos)</label><input id="photo" type="file" accept="image/jpeg,image/png,image/webp" multiple required><div id="photoPreviews" style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px"></div><small>Upload clear photos of the exact item from different angles. Stock photos, copied images and misleading edits are not allowed. Do not upload private documents.</small></div>
    </div>
-   <div class="secure">🔒 <strong>Current prototype:</strong> your listing is uploaded to shared online storage and stays pending until approved by an administrator. Approved listings can be seen by buyers across Africa.</div>
+   <div class="secure">🛡️ <strong>MarketHub product review:</strong> every listing must pass a manual review before buyers can see it. We check the photos, condition and description for obvious mismatches. Photo review is not a physical inspection and cannot guarantee the item’s condition. Serious misrepresentation can lead to listing removal or seller restrictions.</div>
    <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:15px"><button class="btn btnlime" id="submitBtn" type="submit">Save my product →</button><button class="btn" type="reset" style="background:#edf2ee;color:var(--forest)">Clear form</button></div>
   </form>
  </section>
@@ -562,7 +563,7 @@ const SUPABASE_URL='https://dxdkchakxmoszbkhspqw.supabase.co';
 const SUPABASE_ANON_KEY='sb_publishable_TZ8cAU5Q_4_4nfZ3OZMtoA_4PaBRmet';
 const { createClient } = supabase;
 const client=createClient(SUPABASE_URL,SUPABASE_ANON_KEY);
-let activeCategory='',selectedImageFile=null,currentUser=null,productsCache=[],productsLoaded=false;
+let activeCategory='',selectedImageFiles=[],currentUser=null,productsCache=[],productsLoaded=false;
 const $=id=>document.getElementById(id);
 function esc(v){return String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
 function formatPrice(n,c){const s={NGN:'₦',GHS:'GH₵',KES:'KSh ',ZAR:'R',USD:'$'};return (s[c]||'')+Number(n||0).toLocaleString();}
@@ -608,9 +609,12 @@ function updateAuthUI(){
   $('editProfileCountry').value=meta.country||'';$('editProfileAge').value=meta.age||'';$('profileAgeValue').textContent=meta.age?meta.age+' years':'Not provided';
   $('profileAvatar').textContent=(String(name).trim().charAt(0)||'👤').toUpperCase();
   const avatarUrl=meta.avatar_url||'';
-  $('profileAvatar').style.display=avatarUrl?'none':'grid';
-  $('profileAvatarImage').style.display=avatarUrl?'block':'none';
-  $('profileAvatarImage').src=avatarUrl;
+  const avatarImage=$('profileAvatarImage'),avatarFallback=$('profileAvatar');
+  avatarFallback.style.display=avatarUrl?'none':'grid';
+  avatarImage.style.display='none';
+  avatarImage.onload=()=>{avatarImage.style.display='block';avatarFallback.style.display='none';};
+  avatarImage.onerror=()=>{avatarImage.style.display='none';avatarFallback.style.display='grid';};
+  if(avatarUrl)avatarImage.src=avatarUrl;else avatarImage.removeAttribute('src');
   $('profileUsername').textContent=meta.username?'@'+meta.username:'Username not set';
   $('profileRole').textContent=role.charAt(0).toUpperCase()+role.slice(1);
   $('profileNameValue').textContent=name;
@@ -633,26 +637,38 @@ function updateAuthUI(){
 function setProfilePhotoMessage(msg,isError=false){const el=$('profilePhotoMessage');if(el){el.textContent=msg;el.style.color=isError?'#a33':'var(--muted)';}}
 async function uploadProfilePhoto(){
  if(!currentUser)throw Error('Please sign in first.');
- const file=$('profilePhotoInput').files[0];
+ const input=$('profilePhotoInput'),button=$('uploadProfilePhotoBtn');
+ const file=input?.files?.[0];
  if(!file)throw Error('Choose a profile photo first.');
- if(!['image/jpeg','image/png','image/webp'].includes(file.type))throw Error('Please choose a JPG, PNG or WebP image.');
- if(file.size>5*1024*1024)throw Error('Your photo must be 5 MB or smaller.');
- const ext=file.type==='image/png'?'png':file.type==='image/webp'?'webp':'jpg';
- const path=currentUser.id+'/'+crypto.randomUUID()+'.'+ext;
- $('uploadProfilePhotoBtn').disabled=true;
- setProfilePhotoMessage('Uploading your photo…');
+ const filename=(file.name||'').toLowerCase();
+ const mime=file.type||(/\.png$/.test(filename)?'image/png':/\.webp$/.test(filename)?'image/webp':/\.(jpe?g)$/.test(filename)?'image/jpeg':'');
+ if(!['image/jpeg','image/png','image/webp'].includes(mime))throw Error('This image format is not supported. Choose a JPG, PNG or WebP photo.');
+ if(file.size<1||file.size>5*1024*1024)throw Error('Your photo must be between 1 byte and 5 MB.');
+ const ext=mime==='image/png'?'png':mime==='image/webp'?'webp':'jpg';
+ const path=currentUser.id+'/'+Date.now()+'-'+Math.random().toString(36).slice(2)+'.'+ext;
+ button.disabled=true;button.textContent='Uploading…';setProfilePhotoMessage('Uploading your photo securely…');
  try{
-  const {error:uploadError}=await client.storage.from('profile-photos').upload(path,file,{contentType:file.type,cacheControl:'3600',upsert:false});
-  if(uploadError)throw uploadError;
-  const {data}=client.storage.from('profile-photos').getPublicUrl(path);
-  const avatarUrl=data.publicUrl;
+  const {data:uploaded,error:uploadError}=await client.storage.from('profile-photos').upload(path,file,{contentType:mime,cacheControl:'60',upsert:false});
+  if(uploadError)throw new Error('Photo upload failed: '+uploadError.message);
+  const {data:publicData}=client.storage.from('profile-photos').getPublicUrl(uploaded.path);
+  if(!publicData?.publicUrl)throw new Error('The photo uploaded, but its display address could not be created.');
+  const avatarUrl=publicData.publicUrl+(publicData.publicUrl.includes('?')?'&':'?')+'v='+Date.now();
   const {data:updated,error:updateError}=await client.auth.updateUser({data:{avatar_url:avatarUrl}});
-  if(updateError)throw updateError;
-  currentUser=updated.user||currentUser;
+  if(updateError)throw new Error('The photo uploaded, but your profile could not be updated: '+updateError.message);
+  currentUser=updated?.user||currentUser;
+  if(!currentUser.user_metadata)currentUser.user_metadata={};
+  currentUser.user_metadata.avatar_url=avatarUrl;
+  const image=$('profileAvatarImage'),fallback=$('profileAvatar');
+  image.onload=()=>{image.style.display='block';fallback.style.display='none';};
+  image.onerror=()=>{image.style.display='none';fallback.style.display='grid';setProfilePhotoMessage('Your photo was saved, but it could not be displayed. Please refresh and try again.',true);};
+  image.src=avatarUrl;
   updateAuthUI();
-  setProfilePhotoMessage('Your profile photo has been updated.');
-  $('profilePhotoInput').value='';
- }finally{$('uploadProfilePhotoBtn').disabled=false;}
+  setProfilePhotoMessage('Your profile photo has been saved and updated.');
+  input.value='';
+ }catch(error){
+  setProfilePhotoMessage(error?.message||'Could not upload your photo. Please try again.',true);
+  throw error;
+ }finally{button.disabled=false;button.textContent='Upload profile photo';}
 }
 function setProfileEditMessage(msg,isError=false){const el=$('profileEditMessage');if(el){el.textContent=msg;el.style.color=isError?'#a33':'var(--muted)';}}
 async function saveProfile(){
@@ -727,6 +743,7 @@ function showOrderNotice(message){
 async function placeSelectedOrders(){
  const button=$('placeCartOrder'),message=$('checkoutMessage');
  if(!currentUser){message.textContent='Please sign in before placing an order.';openScreen('profile');return;}
+ if(button.disabled){message.textContent='Checkout is temporarily unavailable until a verified delivery quote can be calculated. No payment has been taken.';return;}
  const name=$('checkoutName').value.trim(),phone=$('checkoutPhone').value.trim(),address=$('checkoutAddress').value.trim(),note=$('checkoutNote').value.trim();
  if(!name||!phone||!address){message.textContent='Enter your delivery name, phone number and full address.';return;}
  if(!selectedItems.length){message.textContent='Your Items list is empty.';return;}
@@ -793,6 +810,27 @@ async function setFulfillmentStatus(orderId,status){
   alert('Order tracking updated.');await renderOrders();
  }catch(err){alert('Could not update order: '+err.message);}
 }
+async function requestDeliveryCode(orderId){
+ try{
+  const {data,error}=await client.rpc('buyer_issue_delivery_code',{p_order_id:orderId});
+  if(error)throw error;
+  if(!data)throw Error('Could not create a delivery code. Please try again.');
+  alert('YOUR DELIVERY CONFIRMATION CODE: '+data+'\\n\\nGive this code to the courier only when your parcel is physically handed to you. It expires after 24 hours. Do not share it over chat or before receiving your order.');
+  await renderOrders();
+ }catch(err){alert('Could not get delivery code: '+err.message);}
+}
+async function confirmBuyerReceipt(orderId){
+ try{
+  const code=prompt('Enter the 6-digit code shown by the buyer AFTER you hand over the parcel:');
+  if(!code)return;
+  if(!/^\\d{6}$/.test(code.trim()))throw Error('Enter the 6-digit delivery code.');
+  const {data,error}=await client.rpc('seller_confirm_delivery',{p_order_id:orderId,p_delivery_code:code.trim()});
+  if(error)throw error;
+  if(data!==true)throw Error('Code is incorrect, expired, or locked. Ask the buyer to generate a new code if it has expired.');
+  alert('Delivery confirmed. The order is now marked as delivered.');
+  await renderOrders();
+ }catch(err){alert('Could not confirm delivery: '+err.message);}
+}
 async function requestOrderReturn(orderId){
  try{
   const reason=prompt('Reason: type damaged, wrong_item, missing_parts, not_as_described, or other','damaged');
@@ -826,8 +864,8 @@ async function renderOrders(){
  ]);
  const date=v=>v?new Date(v).toLocaleString():'Not yet';
  const timeline=o=>'<div style="font-size:12px;color:var(--muted);margin-top:6px">Ordered: '+date(o.created_at)+'<br>Confirmed: '+date(o.confirmed_at)+'<br>Packaged: '+date(o.packaged_at)+'<br>Shipped: '+date(o.shipped_at)+'<br>Delivered: '+date(o.delivered_at)+(o.carrier_name?'<br>Carrier: '+esc(o.carrier_name):'')+(o.tracking_number?'<br>Tracking ID: '+esc(o.tracking_number):'')+'</div>';
- const drawBuyer=rows=>rows?.length?rows.map(o=>'<div style="padding:12px 0;border-bottom:1px solid var(--line)"><strong>'+esc(o.order_number)+'</strong> · '+esc(o.product_title)+'<div style="font-size:12px;color:var(--muted)">Qty '+o.quantity+' · '+formatPrice(o.total_amount,o.currency)+' · '+esc(orderStatusLabel(o.order_status))+' · Payment: '+esc(o.payment_status)+'</div>'+orderProgress(o.order_status)+timeline(o)+(o.order_status==='delivered'?'<button class="secondary" onclick="requestOrderReturn(\''+o.id+'\')">Report damage / request return</button> <button class="secondary" onclick="rateOrder(\''+o.id+'\',\''+o.product_id+'\',\''+o.seller_id+'\')">Rate product</button>':'')+'</div>').join(''):'<div class="empty">No orders yet.</div>';
- const drawSeller=rows=>rows?.length?rows.map(o=>'<div style="padding:12px 0;border-bottom:1px solid var(--line)"><strong>'+esc(o.order_number)+'</strong> · '+esc(o.product_title)+'<div style="font-size:12px;color:var(--muted)">Qty '+o.quantity+' · '+formatPrice(o.total_amount,o.currency)+' · '+esc(orderStatusLabel(o.order_status))+' · Payment: '+esc(o.payment_status)+'</div>'+'<div style="margin-top:8px;padding:10px;background:#f4f8f4;border-radius:10px;font-size:12px"><strong>Buyer delivery details for this order</strong><br>Name: '+esc(o.delivery_name||'Not provided')+'<br>Phone: '+esc(o.delivery_phone||'Not provided')+'<br>Address: '+esc(o.delivery_address||'Not provided')+'</div>'+orderProgress(o.order_status)+timeline(o)+(o.payment_status==='paid'&&o.order_status==='placed'?'<button class="secondary" onclick="setFulfillmentStatus(\''+o.id+'\',\'accepted\')">Confirm order</button>':'')+(o.payment_status==='paid'&&o.order_status==='accepted'?'<button class="secondary" onclick="setFulfillmentStatus(\''+o.id+'\',\'processing\')">Mark packaged</button>':'')+(o.payment_status==='paid'&&o.order_status==='processing'?'<button class="secondary" onclick="setFulfillmentStatus(\''+o.id+'\',\'shipped\')">Mark shipped</button>':'')+(o.payment_status==='paid'&&o.order_status==='shipped'?'<button class="secondary" onclick="setFulfillmentStatus(\''+o.id+'\',\'delivered\')">Mark delivered</button>':'')+'</div>').join(''):'<div class="empty">No shop orders yet.</div>';
+ const drawBuyer=rows=>rows?.length?rows.map(o=>'<div style="padding:12px 0;border-bottom:1px solid var(--line)"><strong>'+esc(o.order_number)+'</strong> · '+esc(o.product_title)+'<div style="font-size:12px;color:var(--muted)">Qty '+o.quantity+' · '+formatPrice(o.total_amount,o.currency)+' · '+esc(orderStatusLabel(o.order_status))+' · Payment: '+esc(o.payment_status)+'</div>'+orderProgress(o.order_status)+timeline(o)+(o.payment_status==='paid'&&o.order_status==='shipped'?'<button class="secondary" onclick="requestDeliveryCode(\''+o.id+'\')">Get delivery confirmation code</button><div style="font-size:11px;color:var(--muted)">Show this code to the courier only when your parcel is physically handed to you.</div>':'')+(o.order_status==='delivered'?'<button class="secondary" onclick="requestOrderReturn(\''+o.id+'\')">Report damage / request return</button> <button class="secondary" onclick="rateOrder(\''+o.id+'\',\''+o.product_id+'\',\''+o.seller_id+'\')">Rate product</button>':'')+'</div>').join(''):'<div class="empty">No orders yet.</div>';
+ const drawSeller=rows=>rows?.length?rows.map(o=>'<div style="padding:12px 0;border-bottom:1px solid var(--line)"><strong>'+esc(o.order_number)+'</strong> · '+esc(o.product_title)+'<div style="font-size:12px;color:var(--muted)">Qty '+o.quantity+' · '+formatPrice(o.total_amount,o.currency)+' · '+esc(orderStatusLabel(o.order_status))+' · Payment: '+esc(o.payment_status)+'</div>'+'<div style="margin-top:8px;padding:10px;background:#f4f8f4;border-radius:10px;font-size:12px"><strong>Buyer delivery details for this order</strong><br>Name: '+esc(o.delivery_name||'Not provided')+'<br>Phone: '+esc(o.delivery_phone||'Not provided')+'<br>Address: '+esc(o.delivery_address||'Not provided')+'</div>'+orderProgress(o.order_status)+timeline(o)+(o.payment_status==='paid'&&o.order_status==='placed'?'<button class="secondary" onclick="setFulfillmentStatus(\''+o.id+'\',\'accepted\')">Confirm order</button>':'')+(o.payment_status==='paid'&&o.order_status==='accepted'?'<button class="secondary" onclick="setFulfillmentStatus(\''+o.id+'\',\'processing\')">Mark packaged</button>':'')+(o.payment_status==='paid'&&o.order_status==='processing'?'<button class="secondary" onclick="setFulfillmentStatus(\''+o.id+'\',\'shipped\')">Mark shipped</button>':'')+(o.payment_status==='paid'&&o.order_status==='shipped'?'<button class="secondary" onclick="confirmBuyerReceipt(\''+o.id+'\')">Confirm buyer received order</button><div style="font-size:11px;color:var(--muted)">Only enter the buyer’s code after handing over the parcel.</div>':'')+'</div>').join(''):'<div class="empty">No shop orders yet.</div>';
  $('myOrders').innerHTML=buyer.error?'<div class="empty">Could not load orders.</div>':drawBuyer(buyer.data);
  $('sellerOrders').innerHTML=seller.error?'<div class="empty">Could not load shop orders.</div>':drawSeller(seller.data);
  if($('returnRequests'))$('returnRequests').innerHTML=returns.error?'<div class="empty">Could not load return requests.</div>':(returns.data?.length?returns.data.map(r=>'<div style="padding:8px 0;border-bottom:1px solid var(--line)"><strong>'+esc(r.return_number)+'</strong> · '+esc(r.reason)+' · '+esc(r.status)+'<div>'+esc(r.description)+'</div></div>').join(''):'<div class="empty">No return requests.</div>');
@@ -847,9 +885,9 @@ function captureVerificationPhoto(){const v=$('verificationCamera'),canvas=$('ve
 async function submitVerification(e){e.preventDefault();const message=$('verificationMessage'),button=$('verificationBtn'),file=capturedVerificationFile||$('verificationPhoto').files[0];if(!currentUser){message.textContent='Please create an account or sign in first.';$('account').scrollIntoView({behavior:'smooth'});return;}if((currentUser.user_metadata||{}).account_type!=='seller'){message.textContent='Seller verification is available after you complete seller setup.';return;}if(!file||!$('verificationConsent').checked){message.textContent='Capture or choose your selfie and accept the consent statement.';return;}if(!['image/jpeg','image/png','image/webp'].includes(file.type)||file.size>5*1024*1024){message.textContent='Use a JPG, PNG or WebP selfie under 5 MB.';return;}button.disabled=true;button.textContent='Submitting…';message.textContent='Uploading your private selfie…';try{const {data:existing,error:checkError}=await client.from('seller_verification').select('status').eq('seller_id',currentUser.id).eq('status','pending').limit(1);if(checkError)throw checkError;if(existing?.length){message.textContent='Your selfie is already waiting for review. Please wait for the review result.';return;}const ext=file.type==='image/png'?'png':file.type==='image/webp'?'webp':'jpg';const path=currentUser.id+'/'+crypto.randomUUID()+'.'+ext;const {error:uploadError}=await client.storage.from('seller-verification').upload(path,file,{upsert:false,contentType:file.type});if(uploadError)throw uploadError;const {error:rowError}=await client.from('seller_verification').insert({seller_id:currentUser.id,photo_path:path,status:'pending'});if(rowError){await client.storage.from('seller-verification').remove([path]);throw rowError;}e.target.reset();capturedVerificationFile=null;message.textContent='Your private selfie was submitted for manual review. This is not an automated liveness or face-match check.';await loadSellerVerificationStatus();}catch(err){message.textContent='Could not submit verification: '+err.message;}finally{button.disabled=false;button.textContent='Submit for review';}}
 $('startVerificationCamera').addEventListener('click',startVerificationCamera);$('captureVerificationPhoto').addEventListener('click',captureVerificationPhoto);$('stopVerificationCamera').addEventListener('click',stopVerificationCamera);$('verificationPhoto').addEventListener('change',()=>{capturedVerificationFile=null;});
 window.addEventListener('pagehide',stopVerificationCamera);
-$('photo').addEventListener('change',e=>{const f=e.target.files[0],pr=$('preview');selectedImageFile=null;if(!f){pr.style.display='none';return;}if(!f.type.startsWith('image/')){alert('Please select an image.');e.target.value='';return;}selectedImageFile=f;pr.src=URL.createObjectURL(f);pr.style.display='block';});
-$('productForm').addEventListener('reset',()=>{selectedImageFile=null;$('preview').style.display='none';$('preview').removeAttribute('src');});
-$('productForm').addEventListener('submit',async e=>{e.preventDefault();if(!currentUser){alert('Please create an account or sign in before listing a product.');$('account').scrollIntoView({behavior:'smooth'});return;}const b=$('submitBtn');b.disabled=true;b.textContent='Publishing…';try{let imagePaths=[];if(selectedImageFile)imagePaths=[await uploadProductPhoto(selectedImageFile)];const row={seller_id:currentUser.id,title:$('productName').value.trim(),description:$('description').value.trim(),category:$('category').value,price:Number($('price').value),currency:$('currency').value,country:$('country').value.trim(),city:$('city').value.trim(),whatsapp:$('whatsapp').value.trim(),image_paths:imagePaths,status:'active'};const {error}=await client.from('products').insert(row);if(error)throw error;e.target.reset();await render();if(currentUser)await renderMyProducts();alert('Your listing was submitted for review. It will appear publicly after approval.');location.hash='#market';}catch(err){alert('Could not submit listing: '+err.message);}finally{b.disabled=false;b.textContent='Save my product →';}});
+$('photo').addEventListener('change',e=>{const files=Array.from(e.target.files||[]),box=$('photoPreviews');selectedImageFiles=[];box.innerHTML='';if(files.length<2||files.length>5){alert('Please select between 2 and 5 real product photos.');e.target.value='';return;}if(files.some(f=>!['image/jpeg','image/png','image/webp'].includes(f.type)||f.size>8*1024*1024)){alert('Use JPG, PNG or WebP photos, each no larger than 8 MB.');e.target.value='';return;}selectedImageFiles=files;files.forEach(file=>{const img=document.createElement('img');img.src=URL.createObjectURL(file);img.alt='Product photo preview';img.style.cssText='width:84px;height:84px;object-fit:cover;border-radius:9px;border:1px solid #dce5dd';box.appendChild(img);});});
+$('productForm').addEventListener('reset',()=>{selectedImageFiles=[];$('photoPreviews').innerHTML='';});
+$('productForm').addEventListener('submit',async e=>{e.preventDefault();if(!currentUser){alert('Please create an account or sign in before listing a product.');$('account').scrollIntoView({behavior:'smooth'});return;}if(selectedImageFiles.length<2||selectedImageFiles.length>5){alert('Add 2–5 clear photos of the actual item before submitting.');return;}const b=$('submitBtn');b.disabled=true;b.textContent='Submitting for review…';try{const imagePaths=[];for(const file of selectedImageFiles)imagePaths.push(await uploadProductPhoto(file));const condition=$('productCondition').value;const description='Condition: '+condition+' — '+$('description').value.trim();const row={seller_id:currentUser.id,title:$('productName').value.trim(),description,category:$('category').value,price:Number($('price').value),currency:$('currency').value,country:$('country').value.trim(),city:$('city').value.trim(),whatsapp:$('whatsapp').value.trim(),image_paths:imagePaths,status:'pending'};const {error}=await client.from('products').insert(row);if(error)throw error;e.target.reset();await render();if(currentUser)await renderMyProducts();alert('Your product has been submitted for manual review. It will not appear in the marketplace until an administrator approves it.');if(window.marketHubOpenScreen)window.marketHubOpenScreen('sell');}catch(err){alert('Could not submit listing: '+err.message);}finally{b.disabled=false;b.textContent='Save my product →';}});
 async function rateOrder(orderId,productId,sellerId){
  const rating=Number(prompt('Rate this product from 1 to 5 stars:','5'));if(!Number.isInteger(rating)||rating<1||rating>5){alert('Enter a rating from 1 to 5.');return;}
  const review_text=prompt('Write a short review (optional):')||'';
@@ -1040,7 +1078,7 @@ async function loadAdminDashboard(){
  status.textContent='Signed in with '+admin.role.replace('_',' ')+' permissions. Sensitive actions are recorded.';
  const [profiles,products,verifications,orders,returns,audit]=await Promise.all([
   client.from('profiles').select('id,display_name,username,public_id,country,account_type,is_verified,created_at').order('created_at',{ascending:false}).limit(100),
-  client.from('products').select('id,seller_id,title,category,price,currency,country,status,created_at').order('created_at',{ascending:false}).limit(100),
+  client.from('products').select('id,seller_id,title,category,price,currency,country,status,created_at,image_paths,description').order('created_at',{ascending:false}).limit(100),
   client.from('seller_verification').select('id,seller_id,photo_path,status,submitted_at').order('submitted_at',{ascending:false}).limit(100),
   client.from('orders').select('id,order_number,buyer_id,seller_id,product_title,quantity,total_amount,currency,delivery_name,delivery_phone,delivery_address,payment_status,order_status,created_at').order('created_at',{ascending:false}).limit(50),
   client.from('return_requests').select('id,return_number,order_id,buyer_id,seller_id,reason,description,status,resolution_note,created_at').order('created_at',{ascending:false}).limit(50),
@@ -1059,7 +1097,7 @@ async function loadAdminDashboard(){
   return '<article style="padding:12px 0;border-bottom:1px solid #e5eee8"><b>'+esc(label)+'</b> · '+esc(p.public_id||'No public ID')+'<div style="font-size:12px;color:#64766b">'+esc(p.country||'Country not set')+' · '+esc(v.status)+' · '+esc(new Date(v.submitted_at).toLocaleString())+'</div><div id="adminPhoto_'+esc(v.id)+'" style="margin:8px 0"></div>'+(v.status==='pending'?'<button class="btn btnlime" type="button" data-admin-action="verify" data-id="'+esc(v.id)+'" data-status="approved">Approve seller</button> <button class="btn" type="button" data-admin-action="verify" data-id="'+esc(v.id)+'" data-status="rejected" style="background:#fbeaea;color:#8d2525">Reject</button>':'')+'</article>';
  }).join(''):adminEmpty('No seller verification submissions yet.');
  for(const v of vs){if(v.photo_path){const {data,error}=await client.storage.from('seller-verification').createSignedUrl(v.photo_path,60);const target=document.getElementById('adminPhoto_'+v.id);if(target)target.innerHTML=error?'<small>Private photo unavailable</small>':'<a href="'+esc(data.signedUrl)+'" target="_blank" rel="noopener">Open private selfie (60-second link)</a>';}}
- document.getElementById('adminProducts').innerHTML=goods.length?goods.map(p=>'<article style="padding:10px 0;border-bottom:1px solid #e5eee8"><b>'+esc(p.title)+'</b><div style="font-size:12px;color:#64766b">'+esc(people[p.seller_id]?.display_name||'Seller')+' · '+esc(p.category)+' · '+esc(p.country)+' · '+esc(formatPrice(p.price,p.currency))+' · '+esc(p.status)+'</div><div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:7px">'+(p.status!=='active'?'<button class="btn btnlime" type="button" data-admin-action="product" data-id="'+esc(p.id)+'" data-status="active">Approve / publish</button>':'')+(p.status!=='rejected'?'<button class="btn" type="button" data-admin-action="product" data-id="'+esc(p.id)+'" data-status="rejected" style="background:#fbeaea;color:#8d2525">Reject / hide</button>':'')+'</div></article>').join(''):adminEmpty('No products have been listed yet.');
+ document.getElementById('adminProducts').innerHTML=goods.length?goods.map(p=>'<article style="padding:12px 0;border-bottom:1px solid #e5eee8"><b>'+esc(p.title)+'</b><div style="font-size:12px;color:#64766b">'+esc(people[p.seller_id]?.display_name||'Seller')+' · '+esc(p.category)+' · '+esc(p.country)+' · '+esc(formatPrice(p.price,p.currency))+' · '+esc(p.status)+'</div><div style="font-size:12px;margin:5px 0;white-space:pre-wrap">'+esc((p.description||'').slice(0,700))+'</div><div style="display:flex;gap:7px;flex-wrap:wrap;margin:8px 0">'+(Array.isArray(p.image_paths)?p.image_paths:[]).map((src,i)=>'<a href="'+esc(src)+'" target="_blank" rel="noopener"><img src="'+esc(src)+'" alt="Review photo '+(i+1)+'" style="width:76px;height:76px;object-fit:cover;border-radius:8px;border:1px solid #dce5dd"></a>').join('')+'</div><div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:7px">'+(p.status!=='active'?'<button class="btn btnlime" type="button" data-admin-action="product" data-id="'+esc(p.id)+'" data-status="active">Approve / publish</button>':'')+(p.status!=='rejected'?'<button class="btn" type="button" data-admin-action="product" data-id="'+esc(p.id)+'" data-status="rejected" style="background:#fbeaea;color:#8d2525">Reject / hide</button>':'')+'</div></article>').join(''):adminEmpty('No products have been listed yet.');
  document.getElementById('adminOrders').innerHTML=os.length?os.map(o=>'<article style="padding:10px 0;border-bottom:1px solid #e5eee8"><b>'+esc(o.order_number)+'</b> · '+esc(o.product_title)+'<div style="font-size:12px;color:#64766b">'+esc(o.order_status)+' · '+esc(o.payment_status)+' · '+esc(formatPrice(o.total_amount,o.currency))+' · '+esc(new Date(o.created_at).toLocaleString())+'</div><div style="font-size:13px;margin-top:5px"><b>Buyer:</b> '+esc(people[o.buyer_id]?.display_name||o.delivery_name||'Buyer')+' · '+esc(o.delivery_phone||'No phone')+'<br><b>Delivery:</b> '+esc(o.delivery_address||'No address')+'<br><b>Seller:</b> '+esc(people[o.seller_id]?.display_name||'Seller')+'</div></article>').join(''):adminEmpty('No orders have been placed.');
  document.getElementById('adminReturns').innerHTML=rs.length?rs.map(r=>'<article style="padding:10px 0;border-bottom:1px solid #e5eee8"><b>'+esc(r.return_number)+'</b> · '+esc(r.reason)+' · '+esc(r.status)+'<div style="font-size:13px">'+esc(r.description||'No description')+'</div><div style="font-size:12px;color:#64766b">Buyer: '+esc(people[r.buyer_id]?.display_name||'Buyer')+' · Seller: '+esc(people[r.seller_id]?.display_name||'Seller')+'</div>'+(r.status!=='closed'&&r.status!=='rejected'?'<div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:7px"><button class="btn btnlime" data-admin-action="return" data-id="'+esc(r.id)+'" data-status="approved">Approve</button><button class="btn" data-admin-action="return" data-id="'+esc(r.id)+'" data-status="rejected" style="background:#fbeaea;color:#8d2525">Reject</button><button class="btn" data-admin-action="return" data-id="'+esc(r.id)+'" data-status="received" style="background:#eaf1ee;color:#173326">Mark received</button><button class="btn" data-admin-action="return" data-id="'+esc(r.id)+'" data-status="closed" style="background:#eaf1ee;color:#173326">Close case</button></div>':'')+'</article>').join(''):adminEmpty('No return requests.');
  document.getElementById('adminAudit').innerHTML=logs.length?logs.map(a=>'<div style="padding:7px 0;border-bottom:1px solid #e5eee8"><b>'+esc(a.action)+'</b> · '+esc(a.target_type)+' · '+esc(a.target_id)+'<div style="font-size:12px;color:#64766b">'+esc(new Date(a.created_at).toLocaleString())+'</div></div>').join(''):adminEmpty('No admin actions recorded yet.');
