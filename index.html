@@ -610,6 +610,23 @@ html[data-theme="dark"] #themeDarkBtn[aria-pressed="false"]{background:#24372b!i
    <button class="btn" type="button" onclick="signOut().catch(e=>setAccountMessage(e.message,true))" style="background:#edf2ee;color:var(--forest)">Sign out</button>
   </div>
   <div class="profile-section-divider" aria-hidden="true"></div>
+  <section class="mh-pro-card" id="marketHubPro" aria-labelledby="mhProTitle">
+   <div class="mh-pro-topline"><span class="mh-pro-mark">✦</span><span>MEMBERSHIP</span><span class="mh-pro-status">OPTIONAL</span></div>
+   <h3 id="mhProTitle">MarketHub <em>Pro</em></h3>
+   <p class="mh-pro-intro">Extra tools for sellers who want to grow their shop on MarketHub.</p>
+   <div class="mh-pro-current"><span class="mh-pro-current-dot"></span><span id="mhProCurrentPlan">Your current plan: <strong>Free</strong></span></div>
+   <div class="mh-pro-benefits">
+    <div><span>✓</span><span><strong>More listing capacity</strong><small>Room to grow your product catalogue.</small></span></div>
+    <div><span>✓</span><span><strong>Featured product opportunities</strong><small>Promote selected products when this feature launches.</small></span></div>
+    <div><span>✓</span><span><strong>Seller performance insights</strong><small>Understand views and shop activity as analytics become available.</small></span></div>
+    <div><span>✓</span><span><strong>Priority support</strong><small>Get help with your seller account.</small></span></div>
+   </div>
+   <div class="mh-pro-footer">
+    <div><strong>Coming soon</strong><small>Payments and Pro benefits are not active yet. Your free account stays fully usable.</small></div>
+    <button class="mh-pro-button" type="button" disabled aria-disabled="true">Pro upgrade coming soon</button>
+   </div>
+   <p class="mh-pro-note">We will only activate Pro after a verified payment. No payment is being requested now.</p>
+  </section>
   <section class="profile-settings-card" id="appearanceSettings" aria-labelledby="appearanceTitle">
    <div class="profile-settings-icon" aria-hidden="true">⚙️</div>
    <div class="profile-settings-copy"><h3 id="appearanceTitle">Appearance</h3><p>Personalise how MarketHub looks on this device.</p></div>
@@ -1611,4 +1628,36 @@ html[data-theme="dark"] body.authenticated[data-app-screen] textarea{background:
 html[data-theme="dark"] body.authenticated[data-app-screen] .bottom-nav{background:rgba(17,28,21,.97)}
 </style>
 
+<style id="markethub-pro-styles">
+.mh-pro-card{margin:18px 0;padding:20px;border:1px solid #d8e8d8;border-radius:20px;background:linear-gradient(145deg,#f5fbf3 0%,#fff 58%,#edf6e9 100%);box-shadow:0 10px 28px rgba(16,39,31,.07);color:#173326}
+.mh-pro-topline{display:flex;align-items:center;gap:8px;font-size:10px;letter-spacing:1.4px;font-weight:900;color:#55745f}
+.mh-pro-mark{width:28px;height:28px;display:grid;place-items:center;border-radius:9px;background:#dff1c2;color:#23633f;font-size:17px}
+.mh-pro-status{margin-left:auto;padding:5px 8px;border-radius:20px;background:#e6f3df;color:#386a43;font-size:9px;letter-spacing:.7px}
+.mh-pro-card h3{margin:14px 0 5px;font-size:25px;letter-spacing:-.7px;color:#163c2b}
+.mh-pro-card h3 em{font-style:normal;color:#5b963e}
+.mh-pro-intro{margin:0;color:#627368;font-size:13px;line-height:1.55}
+.mh-pro-current{display:flex;align-items:center;gap:8px;margin:15px 0;padding:11px 12px;border:1px solid #e2ece0;border-radius:11px;background:#fff;font-size:12px;color:#52665a}
+.mh-pro-current strong{color:#24653f}
+.mh-pro-current-dot{width:8px;height:8px;border-radius:50%;background:#78a85c}
+.mh-pro-benefits{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.mh-pro-benefits>div{display:flex;gap:9px;padding:12px;border:1px solid #e3ece1;border-radius:12px;background:#ffffffc9}
+.mh-pro-benefits>div>span:first-child{flex:0 0 19px;width:19px;height:19px;display:grid;place-items:center;border-radius:50%;background:#e5f3dc;color:#347447;font-size:11px;font-weight:900}
+.mh-pro-benefits strong,.mh-pro-benefits small{display:block}
+.mh-pro-benefits strong{font-size:11px;color:#284936}
+.mh-pro-benefits small{margin-top:3px;font-size:10px;line-height:1.4;color:#718076}
+.mh-pro-footer{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:15px;padding-top:14px;border-top:1px solid #e1ebdf}
+.mh-pro-footer>div strong,.mh-pro-footer>div small{display:block}
+.mh-pro-footer>div strong{font-size:13px;color:#347447}
+.mh-pro-footer>div small{max-width:260px;margin-top:3px;font-size:10px;line-height:1.45;color:#718076}
+.mh-pro-button{border:0;border-radius:10px;padding:11px 13px;background:#dce8d9;color:#617362;font-size:11px;font-weight:800;white-space:nowrap;cursor:not-allowed}
+.mh-pro-note{margin:10px 0 0;font-size:10px;line-height:1.45;color:#748176}
+html[data-theme="dark"] .mh-pro-card{background:linear-gradient(145deg,#1c3025,#17271f);border-color:#38513e;color:#edf6ed}
+html[data-theme="dark"] .mh-pro-card h3{color:#e4f1e3}
+html[data-theme="dark"] .mh-pro-intro,html[data-theme="dark"] .mh-pro-benefits small,html[data-theme="dark"] .mh-pro-footer>div small,html[data-theme="dark"] .mh-pro-note{color:#b0c1b2}
+html[data-theme="dark"] .mh-pro-current,html[data-theme="dark"] .mh-pro-benefits>div{background:#203329;border-color:#3b5542}
+html[data-theme="dark"] .mh-pro-current{color:#c5d5c7}
+html[data-theme="dark"] .mh-pro-benefits strong{color:#e0eee1}
+html[data-theme="dark"] .mh-pro-footer{border-color:#3b5542}
+@media(max-width:480px){.mh-pro-card{padding:16px}.mh-pro-benefits{grid-template-columns:1fr}.mh-pro-footer{align-items:stretch;flex-direction:column}.mh-pro-button{width:100%}}
+</style>
 </body></html>
