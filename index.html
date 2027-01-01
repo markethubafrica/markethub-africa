@@ -132,7 +132,7 @@ footer{background:var(--forest);color:#c9d8ce;padding:28px 0;font-size:12px}.foo
  <section class="panel" id="account">
   <div id="authChoice">
    <div class="panelhead"><h2>Welcome to MarketHub Africa</h2><p>Choose how you want to continue.</p></div>
-   <div style="display:grid;gap:12px"><button class="btn btnlime" id="showSignUp" type="button">Create a new account</button><button class="btn" id="showSignIn" type="button" style="background:#edf2ee;color:var(--forest)">I already have an account — Sign in</button></div>
+   <div style="display:grid;gap:12px"><button class="btn btnlime" id="showSignUp" type="button" onclick="showAuthPanel('signup')">Create a new account</button><button class="btn" id="showSignIn" type="button" style="background:#edf2ee;color:var(--forest)" onclick="showAuthPanel('signin')">I already have an account — Sign in</button></div>
   </div>
   <div id="signUpPanel" style="display:none">
    <div class="panelhead"><h2>Create your account</h2><p>Join MarketHub Africa as a buyer or seller.</p></div>
@@ -144,7 +144,7 @@ footer{background:var(--forest);color:#c9d8ce;padding:28px 0;font-size:12px}.foo
     <div class="field"><label for="signupEmail">Email address</label><input id="signupEmail" type="email" autocomplete="email" placeholder="you@example.com"></div>
     <div class="field full"><label for="signupPassword">Create password</label><input id="signupPassword" type="password" autocomplete="new-password" minlength="8" placeholder="At least 8 characters"></div>
    </div>
-   <div style="display:flex;gap:10px;flex-wrap:wrap"><button class="btn btnlime" id="signUpBtn" type="button">Create account</button><button class="btn" id="backToAuth" type="button" style="background:#edf2ee;color:var(--forest)">Back</button></div>
+   <div style="display:flex;gap:10px;flex-wrap:wrap"><button class="btn btnlime" id="signUpBtn" type="button" onclick="signUp().catch(e=>setAccountMessage(e.message,true))">Create account</button><button class="btn" id="backToAuth" type="button" style="background:#edf2ee;color:var(--forest)" onclick="showAuthPanel('choice')">Back</button></div>
   </div>
   <div id="signInPanel" style="display:none">
    <div class="panelhead"><h2>Sign in</h2><p>Welcome back. Enter your account details to continue.</p></div>
@@ -152,7 +152,7 @@ footer{background:var(--forest);color:#c9d8ce;padding:28px 0;font-size:12px}.foo
     <div class="field full"><label for="signinEmail">Email address</label><input id="signinEmail" type="email" autocomplete="email" placeholder="you@example.com"></div>
     <div class="field full"><label for="signinPassword">Password</label><input id="signinPassword" type="password" autocomplete="current-password" placeholder="Your password"></div>
    </div>
-   <div style="display:flex;gap:10px;flex-wrap:wrap"><button class="btn btnlime" id="signInBtn" type="button">Sign in</button><button class="btn" id="backToAuth2" type="button" style="background:#edf2ee;color:var(--forest)">Back</button></div>
+   <div style="display:flex;gap:10px;flex-wrap:wrap"><button class="btn btnlime" id="signInBtn" type="button" onclick="signIn().catch(e=>setAccountMessage(e.message,true))">Sign in</button><button class="btn" id="backToAuth2" type="button" style="background:#edf2ee;color:var(--forest)" onclick="showAuthPanel('choice')">Back</button></div>
   </div>
   <button class="btn" id="signOutBtn" type="button" style="background:#edf2ee;color:var(--forest);display:none">Sign out</button>
   <p id="accountMessage" class="small" role="status" style="margin-top:12px;color:var(--muted)">Choose create account or sign in to continue.</p>
