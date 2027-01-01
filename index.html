@@ -1463,4 +1463,21 @@ body:not(.authenticated) #account #authChoice .btn:not(.btnlime){background:#f1f
 @media(prefers-reduced-motion:reduce){.welcome-actions button{transition:none}}
 </style>
 
+
+<style id="mh-public-visitor-visibility">
+/* Public welcome page: keep the visitor view clean and separate from the app. */
+body:not(.authenticated) .bottom-nav,
+body:not(.authenticated) #screenHeading,
+body:not(.authenticated) .app-bottom-bar,
+body:not(.authenticated) .mobile-bottom-bar {display:none!important}
+/* Private account/profile content is only available after authentication. */
+body:not(.authenticated) #personalProfile,
+body:not(.authenticated) #signedInPanel,
+body:not(.authenticated) #sellerProfileDashboard,
+body:not(.authenticated) #buyerProfileDashboard,
+body:not(.authenticated) .profile-settings-card,
+body:not(.authenticated) .profile-stats {display:none!important}
+body:not(.authenticated) #account #welcomeLanding{display:block!important}
+body.authenticated #account #welcomeLanding{display:none!important}
+</style>
 </body></html>
