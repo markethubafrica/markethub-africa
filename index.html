@@ -474,17 +474,33 @@ body[data-app-screen="items"] main{padding-bottom:110px}
    <button class="btn btnlime" id="saveProfileBtn" type="button" onclick="saveProfile().catch(e=>setProfileEditMessage(e.message,true))">Save profile changes</button>
    <p id="profileEditMessage" role="status" style="font-size:12px;color:var(--muted)"></p>
   </div>
-  <div class="profile-stats"><div><b id="profileGoodsCount">0</b><span>My goods</span></div><div><b id="profileRating">—</b><span>Average rating</span></div><div><b id="profileDeliveryCount">0</b><span>Delivered</span></div><div><b id="profileFollowerCount">0</b><span>Followers</span></div><div><b id="profileFollowingCount">0</b><span>Following</span></div></div>
+  <div id="sellerProfileDashboard" class="role-dashboard"><div class="profile-stats"><div><b id="profileGoodsCount">0</b><span>My goods</span></div><div><b id="profileRating">—</b><span>Average rating</span></div><div><b id="profileDeliveryCount">0</b><span>Delivered</span></div><div><b id="profileFollowerCount">0</b><span>Followers</span></div><div><b id="profileFollowingCount">0</b><span>Following</span></div></div>
   <div class="panel" style="margin-top:12px;padding:16px;box-shadow:none">
    <h3 style="margin:0 0 5px">My products</h3>
    <p style="font-size:12px;color:var(--muted);margin:0 0 12px">All products you have listed, including those awaiting approval.</p>
    <div id="myProducts" class="productgrid"><div class="empty">Loading your products…</div></div>
+  </div></div>
+  <div id="buyerProfileDashboard" class="role-dashboard" style="display:none">
+   <div class="panel" style="margin-top:12px;padding:16px;box-shadow:none">
+    <h3 style="margin:0 0 6px">🛍️ Buyer account</h3>
+    <p style="font-size:13px;color:var(--muted);margin:0 0 12px">Your shopping space: manage selected goods, track purchases and follow sellers.</p>
+    <div class="profile-stats" style="grid-template-columns:repeat(3,minmax(0,1fr))">
+     <div><b id="buyerOrdersCount">0</b><span>My orders</span></div>
+     <div><b id="buyerFollowingCount">0</b><span>Following</span></div>
+     <div><b id="buyerItemsCount">0</b><span>Items selected</span></div>
+    </div>
+    <button class="btn btnlime" type="button" onclick="window.marketHubOpenScreen&&window.marketHubOpenScreen('items')">View my Items</button>
+    <button class="btn" type="button" onclick="window.marketHubOpenScreen&&window.marketHubOpenScreen('orders')" style="background:#edf2ee;color:var(--forest);margin-left:6px">Track my orders</button>
+   </div>
   </div>
   <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:10px">
    <button class="btn" type="button" onclick="signOut().catch(e=>setAccountMessage(e.message,true))" style="background:#edf2ee;color:var(--forest)">Sign out</button>
   </div>
  </section>
- <section class="panel orders-screen" style="margin-top:12px"><h3>My orders</h3><div id="myOrders">Your purchases will appear here.</div><h3 style="margin-top:18px">Orders for my shop</h3><div id="sellerOrders">Customer orders will appear here.</div><h3 style="margin-top:18px">Returns & damage reports</h3><div id="returnRequests">Return requests will appear here.</div></section>
+ <section class="panel orders-screen" style="margin-top:12px">
+ <div id="buyerOrdersPanel"><h3>🛍️ My purchases</h3><div id="myOrders">Your purchases will appear here.</div></div>
+ <div id="sellerOrdersPanel" style="display:none"><h3 style="margin-top:18px">🏪 Orders for my shop</h3><div id="sellerOrders">Customer orders will appear here.</div><h3 style="margin-top:18px">Returns & damage reports</h3><div id="returnRequests">Return requests will appear here.</div></div>
+</section>
  <div class="notice"><strong>Shop safely:</strong> Place orders through MarketHub Africa and wait for payment instructions shown for your order. Never share your password, OTP or card PIN with a seller.</div>
 </main>
 <section class="panel" id="aiSupport" style="margin:16px auto;max-width:1100px;padding:18px">
@@ -525,6 +541,17 @@ function updateAuthUI(){
   const meta=currentUser.user_metadata||{};
   const name=meta.display_name||meta.full_name||meta.username||currentUser.email;
   const role=meta.account_type||'member';
+  const isSeller=role==='seller';
+  const sellerDash=$('sellerProfileDashboard'),buyerDash=$('buyerProfileDashboard');
+  if(sellerDash)sellerDash.style.display=isSeller?'block':'none';
+  if(buyerDash)buyerDash.style.display=isSeller?'none':'block';
+  const sellNav=document.querySelector('.bottom-nav a[data-screen="sell"]');
+  if(sellNav)sellNav.style.display=isSeller?'flex':'none';
+  const nav=document.querySelector('.bottom-nav');
+  if(nav)nav.style.gridTemplateColumns=isSeller?'repeat(5,minmax(0,1fr))':'repeat(4,minmax(0,1fr))';
+  const buyerOrdersPanel=$('buyerOrdersPanel'),sellerOrdersPanel=$('sellerOrdersPanel');
+  if(buyerOrdersPanel)buyerOrdersPanel.style.display=isSeller?'none':'block';
+  if(sellerOrdersPanel)sellerOrdersPanel.style.display=isSeller?'block':'none';
   $('welcomeTitle').textContent='Welcome back, '+name+' 👋';
   $('welcomeSubtitle').textContent='You are signed in as a '+role+'. Your MarketHub Africa journey starts here.';
   $('profileDisplayName').textContent=name;
@@ -877,5 +904,10 @@ body[data-app-screen="profile"] .profile-identity-card strong{font-size:20px;lin
 body[data-app-screen="profile"] #personalProfile .formgrid{gap:4px 14px}
 body[data-app-screen="profile"] #personalProfile .field>div:not(.field){overflow-wrap:anywhere;font-weight:650}
 @media(max-width:420px){body[data-app-screen="profile"] .profile-identity-card{padding:13px!important}body[data-app-screen="profile"] .profile-identity-card>div:first-child{width:76px!important;height:76px!important}}
+</style>
+
+<style>/* Distinct buyer and seller workspaces */
+.role-dashboard{width:100%}
+body[data-app-screen="profile"] #buyerProfileDashboard,body[data-app-screen="profile"] #sellerProfileDashboard{width:100%}
 </style>
 </body></html>
