@@ -1480,4 +1480,11 @@ body:not(.authenticated) .profile-stats {display:none!important}
 body:not(.authenticated) #account #welcomeLanding{display:block!important}
 body.authenticated #account #welcomeLanding{display:none!important}
 </style>
+
+<style id="mh-hide-purchases-from-visitors">
+/* Purchase history is private and must never appear on sign-up/sign-in screens. */
+body:not(.authenticated) main > .orders-screen,
+body:not(.authenticated) #buyerOrdersPanel,
+body:not(.authenticated) #sellerOrdersPanel {display:none!important}
+</style>
 </body></html>
