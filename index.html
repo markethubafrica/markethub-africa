@@ -229,8 +229,15 @@ footer{background:var(--forest);color:#c9d8ce;padding:28px 0;font-size:12px}.foo
  </section>
  <section class="panel" id="personalProfile" style="display:none">
   <div class="panelhead"><h2>👤 My personal profile</h2><p>Your account information and marketplace identity.</p></div>
+  <div class="field" style="margin-bottom:16px">
+   <label for="profilePhotoInput">Profile photo</label>
+   <input id="profilePhotoInput" type="file" accept="image/jpeg,image/png,image/webp">
+   <small>Choose a clear JPG, PNG or WebP photo. Maximum size: 5 MB. You can change it later.</small>
+   <button class="btn btnlime" id="uploadProfilePhotoBtn" type="button" onclick="uploadProfilePhoto().catch(e=>setProfilePhotoMessage(e.message,true))" style="margin-top:9px">Upload profile photo</button>
+   <p id="profilePhotoMessage" role="status" style="font-size:12px;color:var(--muted);margin:7px 0 0"></p>
+  </div>
   <div style="display:flex;align-items:center;gap:14px;margin-bottom:18px">
-   <div id="profileAvatar" style="width:58px;height:58px;border-radius:50%;background:var(--mint);color:var(--green);display:grid;place-items:center;font-size:25px;font-weight:900">👤</div>
+   <div style="width:72px;height:72px;border-radius:50%;background:var(--mint);overflow:hidden;display:grid;place-items:center;flex-shrink:0"><div id="profileAvatar" style="width:100%;height:100%;display:grid;place-items:center;color:var(--green);font-size:25px;font-weight:900">👤</div><img id="profileAvatarImage" alt="Your profile photo" style="display:none;width:100%;height:100%;object-fit:cover"></div>
    <div><strong id="profileDisplayName" style="font-size:18px">Your name</strong><div id="profileUsername" style="font-size:13px;color:var(--muted)">@username</div><span id="profileRole" class="badge">Buyer</span></div>
   </div>
   <div class="formgrid">
@@ -278,6 +285,10 @@ function updateAuthUI(){
   $('welcomeSubtitle').textContent='You are signed in as a '+role+'. Your MarketHub Africa journey starts here.';
   $('profileDisplayName').textContent=name;
   $('profileAvatar').textContent=(String(name).trim().charAt(0)||'👤').toUpperCase();
+  const avatarUrl=meta.avatar_url||'';
+  $('profileAvatar').style.display=avatarUrl?'none':'grid';
+  $('profileAvatarImage').style.display=avatarUrl?'block':'none';
+  $('profileAvatarImage').src=avatarUrl;
   $('profileUsername').textContent=meta.username?'@'+meta.username:'Username not set';
   $('profileRole').textContent=role.charAt(0).toUpperCase()+role.slice(1);
   $('profileNameValue').textContent=name;
@@ -295,6 +306,30 @@ function updateAuthUI(){
   $('profileAboutValue').textContent=meta.seller_about||'—';
   $('accountMessage').textContent='Signed in as '+currentUser.email+'.';
  }else $('accountMessage').textContent='Choose create account or sign in to continue.';
+}
+function setProfilePhotoMessage(msg,isError=false){const el=$('profilePhotoMessage');if(el){el.textContent=msg;el.style.color=isError?'#a33':'var(--muted)';}}
+async function uploadProfilePhoto(){
+ if(!currentUser)throw Error('Please sign in first.');
+ const file=$('profilePhotoInput').files[0];
+ if(!file)throw Error('Choose a profile photo first.');
+ if(!['image/jpeg','image/png','image/webp'].includes(file.type))throw Error('Please choose a JPG, PNG or WebP image.');
+ if(file.size>5*1024*1024)throw Error('Your photo must be 5 MB or smaller.');
+ const ext=file.type==='image/png'?'png':file.type==='image/webp'?'webp':'jpg';
+ const path=currentUser.id+'/'+crypto.randomUUID()+'.'+ext;
+ $('uploadProfilePhotoBtn').disabled=true;
+ setProfilePhotoMessage('Uploading your photo…');
+ try{
+  const {error:uploadError}=await client.storage.from('profile-photos').upload(path,file,{contentType:file.type,cacheControl:'3600',upsert:false});
+  if(uploadError)throw uploadError;
+  const {data}=client.storage.from('profile-photos').getPublicUrl(path);
+  const avatarUrl=data.publicUrl;
+  const {data:updated,error:updateError}=await client.auth.updateUser({data:{avatar_url:avatarUrl}});
+  if(updateError)throw updateError;
+  currentUser=updated.user||currentUser;
+  updateAuthUI();
+  setProfilePhotoMessage('Your profile photo has been updated.');
+  $('profilePhotoInput').value='';
+ }finally{$('uploadProfilePhotoBtn').disabled=false;}
 }
 async function refreshUser(){const {data,error}=await client.auth.getSession();if(error)throw error;currentUser=data.session?.user||null;updateAuthUI();}
 async function signUp(){const email=$('signupEmail').value.trim(),password=$('signupPassword').value,name=$('accountName').value.trim(),username=$('accountUsername').value.trim(),country=$('accountCountry').value.trim(),accountType=$('accountType').value;const sellerGender=$('sellerGender').value,sellerType=$('sellerType').value,sellerBusinessName=$('sellerBusinessName').value.trim(),sellerAbout=$('sellerAbout').value.trim();if(!$('termsAccepted').checked)throw Error('Please read and accept the Terms & Conditions and Privacy Policy before creating your account.');if(!accountType)throw Error('Please choose whether you are joining as a buyer or a seller.');if(!email||password.length<8||!name||!country||! /^[a-z0-9_]{3,20}$/i.test(username))throw Error('Enter your full name, a username (3–20 letters, numbers or underscores), country, email and a password of at least 8 characters.');if(accountType==='seller'&&(!sellerGender||!sellerType||!sellerAbout))throw Error('Sellers must select their gender, choose individual or business, and tell buyers a little about themselves and what they sell.');const metadata={display_name:name,username,country,account_type:accountType};if(accountType==='seller'){metadata.seller_gender=sellerGender;metadata.seller_type=sellerType;metadata.business_name=sellerBusinessName;metadata.seller_about=sellerAbout;}const {data,error}=await client.auth.signUp({email,password,options:{data:metadata,emailRedirectTo:'https://markethubafrica.github.io/markethub-africa/'}});if(error){if(/username/i.test(error.message)||/profiles_username_lower_unique/i.test(error.message))throw Error('That username is already taken. Please choose another one.');throw error;}if(data.session){currentUser=data.user;updateAuthUI();setAccountMessage('Account created as a '+accountType+'. Your username is @'+username+'.');}else{setAccountMessage('Your '+accountType+' account has been created as @'+username+'. Check your email to confirm it, then sign in.');}}
