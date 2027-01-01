@@ -1262,4 +1262,111 @@ body[data-app-screen="profile"] #personalProfile .profile-stats>div{min-width:0}
 }
 </style>
 
+
+
+<style>
+/* MarketHub Africa — unified professional app polish */
+:root{
+ --mh-bg:#f4f7f4;--mh-card:#ffffff;--mh-border:#e3ebe4;--mh-text:#17251e;
+ --mh-muted:#718078;--mh-primary:#176b45;--mh-soft:#eaf5ed;
+ --mh-shadow:0 8px 26px rgba(17,48,31,.065);
+}
+html{background:var(--mh-bg)}
+body{background:var(--mh-bg);color:var(--mh-text);-webkit-font-smoothing:antialiased}
+button,input,select,textarea{font-family:inherit}
+button,a{-webkit-tap-highlight-color:transparent}
+:focus-visible{outline:3px solid #8fbd9c!important;outline-offset:2px}
+body[data-app-screen] main{width:min(100%,820px);padding:16px 16px calc(104px + env(safe-area-inset-bottom))}
+body[data-app-screen] main>#screenHeading{
+ align-items:center;gap:10px;margin:0 0 15px;padding:5px 2px 12px;
+ border-bottom:1px solid var(--mh-border);font-size:23px;font-weight:850;
+ letter-spacing:-.55px;color:var(--mh-text)
+}
+body[data-app-screen="home"] main>#market,
+body[data-app-screen="shop"] main>#market,
+body[data-app-screen="shop"] main>#categories,
+body[data-app-screen="sell"] main>#sell,
+body[data-app-screen="sell"] main>#verification,
+body[data-app-screen="orders"] main>.orders-screen,
+body[data-app-screen="profile"] main>#account{animation:mhFadeIn .2s ease-out}
+@keyframes mhFadeIn{from{opacity:.65;transform:translateY(4px)}to{opacity:1;transform:translateY(0)}}
+body[data-app-screen] .market,
+body[data-app-screen] .panel,
+body[data-app-screen] .orders-screen,
+body[data-app-screen] #account{
+ background:var(--mh-card);border:1px solid var(--mh-border);border-radius:20px;
+ box-shadow:var(--mh-shadow)
+}
+body[data-app-screen="home"] #market,
+body[data-app-screen="shop"] #market{padding:14px}
+body[data-app-screen] .marketbar h2,
+body[data-app-screen] .panelhead h2{font-size:21px;letter-spacing:-.45px}
+body[data-app-screen] .searchrow{gap:9px;margin:12px 0 15px}
+body[data-app-screen] .searchrow input,
+body[data-app-screen] .searchrow select,
+body[data-app-screen] input,
+body[data-app-screen] select,
+body[data-app-screen] textarea{
+ min-height:46px;border:1px solid var(--mh-border);border-radius:12px;
+ background:var(--mh-card);color:var(--mh-text);font-size:14px
+}
+body[data-app-screen] textarea{min-height:100px}
+body[data-app-screen] .productgrid{gap:11px}
+body[data-app-screen] .product{
+ border:1px solid var(--mh-border);border-radius:16px;background:var(--mh-card);
+ box-shadow:0 3px 12px rgba(17,48,31,.045);overflow:hidden
+}
+body[data-app-screen] .productphoto{height:148px;background:#edf3ee}
+body[data-app-screen] .productbody{padding:11px}
+body[data-app-screen] .productbody h3{font-size:13px;line-height:1.4;min-height:36px}
+body[data-app-screen] .price{font-size:17px;color:var(--mh-primary)}
+body[data-app-screen] .productmeta{line-height:1.45}
+body[data-app-screen] .whatsapp{min-height:40px;align-items:center;border-radius:10px}
+body[data-app-screen] .btn{min-height:44px;border-radius:12px;padding:11px 15px}
+body[data-app-screen] .btnlime{background:#c8ed83;color:#183326}
+body[data-app-screen] .field label{font-size:12px;color:var(--mh-text)}
+body[data-app-screen] .notice,
+body[data-app-screen] .secure,
+body[data-app-screen] .verifybox{border-radius:14px;line-height:1.55}
+body[data-app-screen="sell"] #sell,
+body[data-app-screen="sell"] #verification{padding:18px}
+body[data-app-screen="orders"] .orders-screen{padding:18px}
+body[data-app-screen="profile"] #account{padding:14px}
+body[data-app-screen="profile"] #account .panelhead{padding:4px 3px}
+.bottom-nav{
+ left:0;right:0;bottom:0;z-index:1200;
+ padding:7px 8px calc(7px + env(safe-area-inset-bottom));
+ background:rgba(255,255,255,.97);border-top:1px solid #e2eae3;
+ box-shadow:0 -7px 24px rgba(18,45,29,.09);backdrop-filter:blur(16px);
+}
+.bottom-nav a{
+ min-height:51px;gap:3px;border-radius:13px;color:#69786f;
+ font-size:10px;font-weight:750;transition:background .15s,color .15s
+}
+.bottom-nav a span:first-child{font-size:20px}
+.bottom-nav a.active{background:#eaf5ed;color:#176b45}
+.bottom-nav a:active{transform:scale(.97)}
+body[data-app-screen="home"] #market .productgrid{grid-template-columns:repeat(2,minmax(0,1fr))}
+body[data-app-screen="shop"] #market .productgrid{grid-template-columns:repeat(2,minmax(0,1fr))}
+@media(min-width:700px){
+ body[data-app-screen] main{padding-top:24px}
+ body[data-app-screen="home"] #market .productgrid,
+ body[data-app-screen="shop"] #market .productgrid{grid-template-columns:repeat(3,minmax(0,1fr))}
+ .bottom-nav{left:50%;right:auto;transform:translateX(-50%);width:min(100%,560px);border:1px solid #e2eae3;border-bottom:0;border-radius:18px 18px 0 0}
+}
+@media(max-width:390px){
+ body[data-app-screen] main{padding-left:10px;padding-right:10px}
+ body[data-app-screen="home"] #market,
+ body[data-app-screen="shop"] #market{padding:10px}
+ body[data-app-screen] .productphoto{height:118px}
+ body[data-app-screen] .productbody{padding:9px}
+ body[data-app-screen] .productbody h3{font-size:12px}
+ .bottom-nav{padding-left:4px;padding-right:4px}
+ .bottom-nav a{font-size:9px}
+}
+@media(prefers-reduced-motion:reduce){
+ *,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;transition-duration:.01ms!important}
+}
+</style>
+
 </body></html>
