@@ -735,4 +735,27 @@ document.addEventListener('DOMContentLoaded',function(){
  <a href="#profile"><span>♙</span><span>Profile</span></a>
 </nav>
 
+
+<style>
+/* Corrected isolated screen visibility for all five app tabs. */
+body[data-app-screen] main > *{display:none!important}
+body[data-app-screen] main > #screenHeading{display:flex!important}
+body[data-app-screen="home"] main > #market{display:block!important}
+body[data-app-screen="shop"] main > #categories,
+body[data-app-screen="shop"] main > #market{display:block!important}
+body[data-app-screen="sell"] main > #sell,
+body[data-app-screen="sell"] main > #verification{display:block!important}
+body[data-app-screen="orders"] main > .orders-screen{display:block!important}
+body[data-app-screen="profile"] main > #account{display:block!important}
+body[data-app-screen]:not([data-app-screen="orders"]) main > .orders-screen{display:none!important}
+body[data-app-screen]:not([data-app-screen="profile"]) main > #account{display:none!important}
+body[data-app-screen="home"] main > #market .searchrow,
+body[data-app-screen="home"] main > #market .marketbar,
+body[data-app-screen="home"] main > #market #count{display:none!important}
+body[data-app-screen="shop"] main > #market .searchrow{display:grid!important}
+body[data-app-screen="orders"] main{padding-bottom:110px}
+body[data-app-screen="orders"] .orders-screen{margin-top:0!important}
+body[data-app-screen="profile"] #account{margin:0!important}
+</style>
+
 </body></html>
