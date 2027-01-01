@@ -395,14 +395,7 @@ html[data-theme="dark"] #themeDarkBtn[aria-pressed="false"]{background:#24372b!i
  </section>
 
  <section class="panel" id="account">
-<section class="panel" id="appearanceSettings" aria-labelledby="appearanceTitle">
-  <div class="panelhead"><h2 id="appearanceTitle">⚙️ Appearance settings</h2><p>Choose how MarketHub Africa looks on this device.</p></div>
-  <div style="display:flex;gap:10px;flex-wrap:wrap">
-   <button class="btn btnlime" id="themeLightBtn" type="button" aria-pressed="true">☀️ Light mode</button>
-   <button class="btn" id="themeDarkBtn" type="button" style="background:#183b2e;color:#fff" aria-pressed="false">🌙 Dark mode</button>
-  </div>
-  <p id="themeSettingStatus" role="status" class="small" style="margin:10px 0 0;color:var(--muted)">Light mode is selected.</p>
- </section>
+
  
   <div id="signedInPanel" style="display:none">
    <div class="panelhead"><h2 id="welcomeTitle">Welcome to MarketHub Africa 👋</h2><p id="welcomeSubtitle">Your marketplace is ready.</p></div>
@@ -574,6 +567,16 @@ html[data-theme="dark"] #themeDarkBtn[aria-pressed="false"]{background:#24372b!i
   <div id="sellerModeTools" style="display:none;margin-top:12px">
    <button id="marketplaceModeSwitch" class="btn" type="button" onclick="toggleMarketplaceMode()" style="background:#edf2ee;color:var(--forest)">Switch to Buyer mode</button>
   </div>
+  <div class="profile-section-divider" aria-hidden="true"></div>
+  <section class="profile-settings-card" id="appearanceSettings" aria-labelledby="appearanceTitle">
+   <div class="profile-settings-icon" aria-hidden="true">⚙️</div>
+   <div class="profile-settings-copy"><h3 id="appearanceTitle">Appearance</h3><p>Personalise how MarketHub looks on this device.</p></div>
+   <div class="profile-theme-options" role="group" aria-label="Choose appearance">
+    <button class="btn btnlime" id="themeLightBtn" type="button" aria-pressed="true">☀️ Light</button>
+    <button class="btn" id="themeDarkBtn" type="button" aria-pressed="false">🌙 Dark</button>
+   </div>
+   <p id="themeSettingStatus" role="status" class="small">Light mode is selected. Your choice is saved on this device.</p>
+  </section>
   <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:10px">
    <button class="btn" type="button" onclick="signOut().catch(e=>setAccountMessage(e.message,true))" style="background:#edf2ee;color:var(--forest)">Sign out</button>
   </div>
@@ -1208,5 +1211,37 @@ document.addEventListener('DOMContentLoaded',function(){
  applyTheme(initial);
 });
 </script>
+
+
+<style>
+/* Professional, clearly grouped Profile screen */
+body[data-app-screen="profile"] #account{padding:18px;display:flex;flex-direction:column;gap:14px;background:var(--paper);border:0;box-shadow:none}
+body[data-app-screen="profile"] #account>#signedInPanel{order:0}
+body[data-app-screen="profile"] #account>#personalProfile{order:1}
+body[data-app-screen="profile"] #account>.panelhead{margin-bottom:4px}
+body[data-app-screen="profile"] #personalProfile{background:transparent;border:0;padding:0;box-shadow:none;margin:0}
+body[data-app-screen="profile"] #personalProfile>.panelhead{padding:2px 2px 10px}
+body[data-app-screen="profile"] .profile-identity-card{margin:0 0 16px!important;padding:17px!important;border-radius:18px!important;box-shadow:0 8px 24px rgba(16,39,31,.06)}
+body[data-app-screen="profile"] #personalProfile>.field{background:white;border:1px solid var(--line);border-radius:16px;padding:14px;margin:0 0 14px}
+body[data-app-screen="profile"] #personalProfile>.formgrid{background:white;border:1px solid var(--line);border-radius:16px;padding:15px 14px 2px;margin-bottom:14px}
+body[data-app-screen="profile"] #personalProfile>.panel{border-radius:16px!important;margin:0 0 14px!important}
+body[data-app-screen="profile"] .profile-section-divider{height:1px;background:var(--line);margin:3px 0}
+body[data-app-screen="profile"] .profile-settings-card{display:grid;grid-template-columns:44px 1fr;gap:10px 12px;align-items:center;background:white;border:1px solid var(--line);border-radius:17px;padding:16px;box-shadow:0 5px 18px rgba(16,39,31,.04)}
+.profile-settings-icon{width:44px;height:44px;border-radius:13px;background:#edf6ef;display:grid;place-items:center;font-size:21px}
+.profile-settings-copy h3{margin:0;font-size:16px}
+.profile-settings-copy p{margin:3px 0 0;color:var(--muted);font-size:12px}
+.profile-theme-options{grid-column:1/-1;display:grid;grid-template-columns:1fr 1fr;gap:9px}
+.profile-theme-options .btn{width:100%;border:1px solid var(--line);background:#f4f7f4;color:var(--ink);padding:12px}
+.profile-theme-options .btn.btnlime{background:var(--lime);color:var(--forest);border-color:#b8dc77}
+#themeSettingStatus{grid-column:1/-1;margin:0;color:var(--muted);font-size:11px}
+body[data-app-screen="profile"] #sellerProfileDashboard,body[data-app-screen="profile"] #buyerProfileDashboard{margin-top:14px}
+body[data-app-screen="profile"] #personalProfile .profile-stats>div{min-width:0}
+@media(max-width:420px){
+ body[data-app-screen="profile"] main{padding:10px 10px 100px}
+ body[data-app-screen="profile"] #account{padding:12px}
+ body[data-app-screen="profile"] .profile-identity-card{gap:11px!important}
+ body[data-app-screen="profile"] #personalProfile>.formgrid{padding:12px 11px 0}
+}
+</style>
 
 </body></html>
