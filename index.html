@@ -196,9 +196,14 @@ main{padding-top:16px}
 
 
 <style>
-/* Each tab is a clean, independently scrollable screen */
-body[data-app-screen] .topbar,body[data-app-screen] header{display:none!important}
-body[data-app-screen] main [data-app-screen-view]{display:none!important}
+<style>
+/* Jumia-style page scrolling: each tab contains a complete vertical page */
+body[data-app-screen] .topbar,body[data-app-screen] header,
+body[data-app-screen] main [data-app-screen-view],
+body[data-app-screen] #aiSupport{display:none!important}
+body[data-app-screen="home"] .topbar,
+body[data-app-screen="home"] header[data-app-screen-view="home"],
+body[data-app-screen="home"] main [data-app-screen-view="home"],
 body[data-app-screen="home"] main #market,
 body[data-app-screen="shop"] main #categories,
 body[data-app-screen="shop"] main #market,
@@ -207,9 +212,12 @@ body[data-app-screen="sell"] main #verification,
 body[data-app-screen="orders"] main [data-app-screen-view="orders"],
 body[data-app-screen="profile"] main #account,
 body[data-app-screen="profile"] #aiSupport{display:block!important}
+body[data-app-screen="home"] main .trust-row{display:grid!important}
+body[data-app-screen="home"] main .sectionhead{display:flex!important}
+body[data-app-screen="home"] main #categories,
 body[data-app-screen="shop"] main #categories{display:grid!important}
 body[data-app-screen] main{padding-top:12px;padding-bottom:90px}
-body[data-app-screen="home"] main #market{margin-top:0}
+body[data-app-screen="home"] main #market{margin-top:12px}
 body[data-app-screen="orders"] main section.panel[data-app-screen-view="orders"]{display:block!important}
 .bottom-nav a.active{color:#176b45;background:#edf7ef}
 </style>
@@ -634,22 +642,26 @@ client.auth.onAuthStateChange((_event,session)=>{currentUser=session?.user||null
  const main=document.querySelector('main'),nav=document.querySelector('.bottom-nav');
  if(!main||!nav)return;
  const mark=(selector,screen)=>{const el=document.querySelector(selector);if(el)el.setAttribute('data-app-screen-view',screen);};
- mark('#categories','shop');mark('#market','home');mark('#sell','sell');mark('#verification','sell');
+ mark('.topbar','home');mark('header','home');
+ mark('main > .trust-row','home');mark('main > .sectionhead','home');
+ mark('#categories','home');mark('#market','home');
+ mark('#sell','sell');mark('#verification','sell');
  mark('#account','profile');mark('#aiSupport','profile');
  const orders=document.getElementById('myOrders')?.closest('section.panel');
  if(orders)orders.setAttribute('data-app-screen-view','orders');
- const notice=main.querySelector(':scope > .notice');if(notice)notice.setAttribute('data-app-screen-view','shop');
+ const notice=main.querySelector(':scope > .notice');if(notice)notice.setAttribute('data-app-screen-view','home');
  const screens=['home','shop','sell','orders','profile'];
- nav.querySelectorAll('a').forEach((a,i)=>{a.href='#'+screens[i];a.dataset.screen=screens[i];});
+ nav.querySelectorAll('a').forEach((link,index)=>{link.href='#'+screens[index];link.dataset.screen=screens[index];});
  function openScreen(screen){
   if(!screens.includes(screen))screen='home';
   document.body.dataset.appScreen=screen;
-  nav.querySelectorAll('a').forEach(a=>a.classList.toggle('active',a.dataset.screen===screen));
-  const titles={home:'Home · Products',shop:'Shop · Categories',sell:'Sell on MarketHub',orders:'My Orders',profile:'My Profile'};
+  nav.querySelectorAll('a').forEach(link=>link.classList.toggle('active',link.dataset.screen===screen));
+  const titles={home:'Home',shop:'Shop',sell:'Sell',orders:'Orders',profile:'Profile'};
   document.title=titles[screen]+' | MarketHub Africa';
-  window.scrollTo({top:0,behavior:'instant'});history.replaceState(null,'','#'+screen);
+  window.scrollTo({top:0,behavior:'instant'});
+  history.replaceState(null,'','#'+screen);
  }
- nav.addEventListener('click',e=>{const a=e.target.closest('a[data-screen]');if(!a)return;e.preventDefault();openScreen(a.dataset.screen);});
+ nav.addEventListener('click',event=>{const link=event.target.closest('a[data-screen]');if(!link)return;event.preventDefault();openScreen(link.dataset.screen);});
  window.addEventListener('hashchange',()=>{const screen=location.hash.slice(1);if(screens.includes(screen))openScreen(screen);});
  window.marketHubOpenScreen=openScreen;
  openScreen((typeof currentUser!=='undefined'&&currentUser)?'home':'profile');
