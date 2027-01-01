@@ -227,6 +227,26 @@ footer{background:var(--forest);color:#c9d8ce;padding:28px 0;font-size:12px}.foo
    <p id="verificationMessage" role="status" style="font-size:12px;color:var(--muted)"></p>
   </form>
  </section>
+ <section class="panel" id="personalProfile" style="display:none">
+  <div class="panelhead"><h2>👤 My personal profile</h2><p>Your account information and marketplace identity.</p></div>
+  <div style="display:flex;align-items:center;gap:14px;margin-bottom:18px">
+   <div id="profileAvatar" style="width:58px;height:58px;border-radius:50%;background:var(--mint);color:var(--green);display:grid;place-items:center;font-size:25px;font-weight:900">👤</div>
+   <div><strong id="profileDisplayName" style="font-size:18px">Your name</strong><div id="profileUsername" style="font-size:13px;color:var(--muted)">@username</div><span id="profileRole" class="badge">Buyer</span></div>
+  </div>
+  <div class="formgrid">
+   <div class="field"><label>Full name</label><div id="profileNameValue">—</div></div>
+   <div class="field"><label>Email address</label><div id="profileEmailValue">—</div></div>
+   <div class="field"><label>Country</label><div id="profileCountryValue">—</div></div>
+   <div class="field"><label>Account type</label><div id="profileTypeValue">—</div></div>
+   <div class="field" id="profileGenderField" style="display:none"><label>Gender</label><div id="profileGenderValue">—</div></div>
+   <div class="field" id="profileSellerTypeField" style="display:none"><label>Seller type</label><div id="profileSellerTypeValue">—</div></div>
+   <div class="field full" id="profileBusinessField" style="display:none"><label>Business or shop name</label><div id="profileBusinessValue">—</div></div>
+   <div class="field full" id="profileAboutField" style="display:none"><label>About the seller</label><div id="profileAboutValue">—</div></div>
+  </div>
+  <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:10px">
+   <button class="btn" type="button" onclick="signOut().catch(e=>setAccountMessage(e.message,true))" style="background:#edf2ee;color:var(--forest)">Sign out</button>
+  </div>
+ </section>
  <div class="notice"><strong>Shop safely:</strong> Check the product and seller details, ask questions, and avoid sending money before you are satisfied that the seller and item are genuine. MarketHub Africa does not process payments in this prototype.</div>
 </main>
 <footer><div class="container footrow"><div><div class="footbrand">MarketHub <span>Africa</span></div><div>Discover. Connect. Trade.</div></div><div>Built to bring African buyers and sellers closer.<br>© 2027 MarketHub Africa · Prototype</div></div></footer>
@@ -248,6 +268,7 @@ function updateAuthUI(){
  $('signUpPanel').style.display='none';
  $('signInPanel').style.display='none';
  $('signOutBtn').style.display=loggedIn?'inline-flex':'none';
+ $('personalProfile').style.display=loggedIn?'block':'none';
  $('signUpBtn').disabled=loggedIn;$('signInBtn').disabled=loggedIn;
  if(loggedIn){
   const meta=currentUser.user_metadata||{};
@@ -255,6 +276,23 @@ function updateAuthUI(){
   const role=meta.account_type||'member';
   $('welcomeTitle').textContent='Welcome back, '+name+' 👋';
   $('welcomeSubtitle').textContent='You are signed in as a '+role+'. Your MarketHub Africa journey starts here.';
+  $('profileDisplayName').textContent=name;
+  $('profileAvatar').textContent=(String(name).trim().charAt(0)||'👤').toUpperCase();
+  $('profileUsername').textContent=meta.username?'@'+meta.username:'Username not set';
+  $('profileRole').textContent=role.charAt(0).toUpperCase()+role.slice(1);
+  $('profileNameValue').textContent=name;
+  $('profileEmailValue').textContent=currentUser.email||'—';
+  $('profileCountryValue').textContent=meta.country||'Not provided';
+  $('profileTypeValue').textContent=role.charAt(0).toUpperCase()+role.slice(1);
+  const seller=role==='seller';
+  $('profileGenderField').style.display=seller?'block':'none';
+  $('profileSellerTypeField').style.display=seller?'block':'none';
+  $('profileBusinessField').style.display=seller&&!!meta.business_name?'block':'none';
+  $('profileAboutField').style.display=seller&&!!meta.seller_about?'block':'none';
+  $('profileGenderValue').textContent=meta.seller_gender||'—';
+  $('profileSellerTypeValue').textContent=meta.seller_type==='individual'?'Individual seller':meta.seller_type==='business'?'Business seller':(meta.seller_type||'—');
+  $('profileBusinessValue').textContent=meta.business_name||'—';
+  $('profileAboutValue').textContent=meta.seller_about||'—';
   $('accountMessage').textContent='Signed in as '+currentUser.email+'.';
  }else $('accountMessage').textContent='Choose create account or sign in to continue.';
 }
