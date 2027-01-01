@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#10271f">
+<meta name="description" content="MarketHub Africa — discover products, support local sellers and shop across Africa.">
+<title>MarketHub Africa | Discover. Connect. Trade.</title>
+<style>
+:root{
+ --forest:#10271f;--forest2:#183b2e;--green:#1f6948;--mint:#dff3e7;
+ --lime:#c8ed83;--gold:#f2b45d;--ink:#17251e;--muted:#718078;
+ --paper:#f6f8f5;--white:#fff;--line:#e4ebe5;--shadow:0 14px 40px rgba(16,39,31,.08);
+}
+*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:var(--paper);color:var(--ink);font-family:Inter,system-ui,-apple-system,"Segoe UI",Arial,sans-serif;line-height:1.5}
+a{color:inherit}.container{width:min(1120px,calc(100% - 32px));margin:auto}
+.topbar{background:#0b1e17;color:#dce9df;font-size:12px;padding:8px 0}.topbar .container{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
+header{background:var(--forest);color:white;position:relative;overflow:hidden}
+header:before{content:"";position:absolute;width:420px;height:420px;border:1px solid #ffffff12;border-radius:50%;right:-140px;top:-220px;box-shadow:0 0 0 55px #ffffff08,0 0 0 110px #ffffff05}
+.nav{height:76px;display:flex;align-items:center;justify-content:space-between;gap:18px;position:relative;z-index:1}
+.logo{font-size:22px;font-weight:900;letter-spacing:-.7px;text-decoration:none;white-space:nowrap}.logo em{font-style:normal;color:var(--lime)}
+.navlinks{display:flex;align-items:center;gap:25px}.navlinks a{text-decoration:none;color:#e2eee6;font-size:14px;font-weight:650}.navlinks a:hover{color:var(--lime)}
+.navcta{background:var(--lime);color:var(--forest)!important;padding:10px 16px;border-radius:999px}
+.hero{position:relative;z-index:1;padding:52px 0 68px;display:grid;grid-template-columns:1.2fr .8fr;gap:35px;align-items:center}
+.eyebrow{display:inline-flex;align-items:center;gap:8px;background:#ffffff12;border:1px solid #ffffff22;color:#dce9df;border-radius:999px;padding:7px 12px;font-size:12px;font-weight:700;letter-spacing:.3px}
+.dot{width:7px;height:7px;border-radius:50%;background:var(--lime)}
+h1{font-size:clamp(38px,5.4vw,62px);line-height:1.05;letter-spacing:-2.3px;margin:18px 0 15px;max-width:650px}
+h1 span{color:var(--lime)}.hero p{color:#c6d6cb;font-size:16px;max-width:550px;margin:0 0 25px}
+.heroactions{display:flex;gap:12px;flex-wrap:wrap}.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;text-decoration:none;border:0;border-radius:12px;padding:13px 19px;font-weight:800;font-size:14px;cursor:pointer;transition:.18s}
+.btn:hover{transform:translateY(-1px)}.btnlime{background:var(--lime);color:var(--forest)}.btnoutline{border:1px solid #ffffff55;color:white;background:#ffffff0a}
+.hero-card{background:linear-gradient(145deg,#244b38,#163326);border:1px solid #ffffff20;border-radius:24px;padding:23px;box-shadow:0 22px 60px #0003;transform:rotate(1deg)}
+.hero-card-top{display:flex;justify-content:space-between;align-items:center;color:#d8e7dc;font-size:12px;font-weight:700}
+.live{background:#c8ed8320;color:var(--lime);padding:6px 9px;border-radius:20px}
+.hero-art{height:185px;border-radius:17px;margin:17px 0;background:linear-gradient(135deg,#d5e7d7,#9fc7a9);display:grid;place-items:center;position:relative;overflow:hidden}
+.hero-art:before,.hero-art:after{content:"";position:absolute;border:1px solid #285b3c35;border-radius:50%;width:210px;height:210px}
+.hero-art:after{width:145px;height:145px}
+.basket{font-size:76px;z-index:1;filter:drop-shadow(0 12px 9px #173d2b30)}
+.hero-card-bottom{display:flex;justify-content:space-between;align-items:end;color:white}.hero-card-bottom strong{font-size:19px}.hero-card-bottom small{color:#c5d8ca;display:block}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:18px}.stat{border-top:1px solid #ffffff24;padding-top:12px}.stat b{display:block;color:var(--lime);font-size:18px}.stat small{color:#c5d8ca;font-size:11px}
+main{padding:30px 0 55px}.trust-row{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:30px}
+.trust{display:flex;align-items:center;gap:12px;background:white;border:1px solid var(--line);border-radius:14px;padding:15px;box-shadow:0 4px 16px #10271f05}
+.trusticon{width:40px;height:40px;border-radius:12px;background:var(--mint);display:grid;place-items:center;font-size:19px;flex-shrink:0}.trust strong{display:block;font-size:13px}.trust small{font-size:11px;color:var(--muted)}
+.sectionhead{display:flex;justify-content:space-between;align-items:end;gap:15px;margin:28px 0 15px}.sectionhead h2{font-size:25px;letter-spacing:-.7px;margin:0}.sectionhead p{margin:3px 0 0;color:var(--muted);font-size:13px}
+.categories{display:grid;grid-template-columns:repeat(6,1fr);gap:11px}
+.cat{border:1px solid var(--line);background:white;border-radius:15px;padding:15px 9px;text-align:center;cursor:pointer;transition:.2s;color:var(--ink)}
+.cat:hover,.cat.active{border-color:#8ebc9b;background:#eff8f1;transform:translateY(-2px)}
+.cat .ico{width:43px;height:43px;margin:0 auto 8px;border-radius:13px;background:#edf4ee;display:grid;place-items:center;font-size:21px}
+.cat strong{font-size:12px;display:block}
+.market{background:white;border:1px solid var(--line);border-radius:20px;padding:19px;box-shadow:var(--shadow);margin-top:30px}
+.marketbar{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:15px}.marketbar h2{margin:0;font-size:23px;letter-spacing:-.6px}.marketbar p{margin:3px 0 0;color:var(--muted);font-size:12px}
+.searchrow{display:grid;grid-template-columns:1fr 175px 155px;gap:9px;margin:14px 0}
+input,select,textarea{font:inherit;color:var(--ink);background:#fff;border:1px solid #dce5dd;border-radius:11px;padding:12px 13px;outline:none;width:100%}
+input:focus,select:focus,textarea:focus{border-color:#76a987;box-shadow:0 0 0 3px #dff3e7}
+.searchwrap{position:relative}.searchwrap input{padding-left:40px}.searchicon{position:absolute;left:14px;top:11px;color:#7b8a80}
+.productgrid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
+.product{border:1px solid var(--line);border-radius:15px;overflow:hidden;background:white;transition:.2s;min-width:0}
+.product:hover{transform:translateY(-3px);box-shadow:0 12px 25px #10271f12}
+.productphoto{height:160px;background:linear-gradient(135deg,#eef3ee,#e3ebe4);display:grid;place-items:center;color:#829087;font-size:12px;overflow:hidden}
+.productphoto img{width:100%;height:100%;object-fit:cover;display:block}
+.productbody{padding:12px}.productbody h3{font-size:14px;line-height:1.35;margin:0 0 6px;overflow-wrap:anywhere}
+.price{font-size:18px;font-weight:900;color:var(--green)}.productmeta{font-size:11px;color:var(--muted);margin:5px 0 9px}
+.productdesc{font-size:12px;color:#59675e;margin:0 0 10px;overflow-wrap:anywhere}
+.badge{font-size:10px;color:#8b5b20;background:#fff3df;border-radius:30px;padding:4px 7px;display:inline-block;margin-bottom:9px}
+.whatsapp{display:flex;text-align:center;justify-content:center;background:#e9f6ed;color:#17633b;border-radius:9px;padding:9px;text-decoration:none;font-size:12px;font-weight:800}
+.empty{grid-column:1/-1;text-align:center;padding:34px 10px;color:var(--muted);font-size:13px}
+.panel{background:white;border:1px solid var(--line);border-radius:20px;padding:22px;margin-top:24px;box-shadow:var(--shadow)}
+.panelhead{margin-bottom:17px}.panelhead h2{font-size:23px;margin:0 0 4px}.panelhead p{font-size:13px;color:var(--muted);margin:0}
+.formgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 14px}.field{margin-bottom:13px}.field label{display:block;font-size:12px;font-weight:800;margin-bottom:6px}.field small{display:block;color:var(--muted);font-size:11px;margin-top:5px}
+textarea{min-height:95px;resize:vertical}.full{grid-column:1/-1}
+.preview{display:none;max-width:100%;max-height:210px;object-fit:contain;border-radius:12px;border:1px solid var(--line);margin-top:10px;background:#f1f4f1}
+.notice{background:#fff8ed;border:1px solid #f3dfbd;border-radius:12px;padding:13px;color:#73501e;font-size:12px;margin:13px 0}
+.secure{background:#edf7ef;border:1px solid #d6ead9;border-radius:12px;padding:13px;color:#31573b;font-size:12px;margin:12px 0}
+.verifybox{display:flex;gap:14px;align-items:flex-start;background:#f4f8f4;border:1px solid var(--line);border-radius:14px;padding:16px}.verifyicon{font-size:25px}
+footer{background:var(--forest);color:#c9d8ce;padding:28px 0;font-size:12px}.footrow{display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap}.footbrand{font-size:17px;font-weight:900;color:white}.footbrand span{color:var(--lime)}
+@media(max-width:850px){.hero{grid-template-columns:1fr .75fr}.productgrid{grid-template-columns:repeat(3,1fr)}.categories{grid-template-columns:repeat(3,1fr)}}
+@media(max-width:650px){.nav{height:66px}.navlinks{gap:12px}.navlinks a{font-size:12px}.navlinks a:first-child{display:none}.hero{grid-template-columns:1fr;padding:38px 0 45px}.hero-card{display:none}.trust-row{grid-template-columns:1fr}.trust{padding:11px}.productgrid{grid-template-columns:repeat(2,minmax(0,1fr))}.productphoto{height:135px}.searchrow{grid-template-columns:1fr 1fr}.searchwrap{grid-column:1/-1}.market{padding:13px}.sectionhead h2{font-size:22px}}
+@media(max-width:420px){.container{width:calc(100% - 24px)}.navlinks .navcta{padding:9px 11px}.logo{font-size:19px}.productgrid{gap:9px}.productbody{padding:9px}.productphoto{height:120px}.formgrid{grid-template-columns:1fr}.full{grid-column:auto}.categories{gap:7px}.cat{padding:11px 5px}}
+</style>
+</head>
+<body>
+<div class="topbar"><div class="container"><span>🌍 Connecting buyers and sellers across Africa</span><span>Shop smart · Support local businesses</span></div></div>
+<header>
+ <div class="container">
+  <nav class="nav">
+   <a class="logo" href="#">MarketHub <em>Africa</em></a>
+   <div class="navlinks"><a href="#market">Explore</a><a href="#sell">Start selling</a><a class="navcta" href="#sell">＋ List a product</a></div>
+  </nav>
+  <section class="hero">
+   <div>
+    <div class="eyebrow"><span class="dot"></span> YOUR MARKETPLACE. YOUR AFRICA.</div>
+    <h1>Good finds.<br><span>Great connections.</span></h1>
+    <p>Discover products, connect directly with sellers and support businesses across Africa — all in one place.</p>
+    <div class="heroactions"><a class="btn btnlime" href="#market">Explore products&nbsp; →</a><a class="btn btnoutline" href="#sell">Sell with us</a></div>
+   </div>
+   <div class="hero-card">
+    <div class="hero-card-top"><span>THE MARKETPLACE</span><span class="live">● Made for Africa</span></div>
+    <div class="hero-art"><div class="basket">🛍️</div></div>
+    <div class="hero-card-bottom"><div><strong>One market. Many possibilities.</strong><small>Discover something worth finding.</small></div><span style="font-size:25px">✦</span></div>
+    <div class="stats"><div class="stat"><b>Explore</b><small>Find products</small></div><div class="stat"><b>Connect</b><small>Talk to sellers</small></div><div class="stat"><b>Grow</b><small>Support trade</small></div></div>
+   </div>
+  </section>
+ </div>
+</header>
+<main class="container">
+ <div class="trust-row">
+  <div class="trust"><div class="trusticon">🔎</div><div><strong>Discover more</strong><small>Explore products by category</small></div></div>
+  <div class="trust"><div class="trusticon">🤝</div><div><strong>Connect directly</strong><small>Contact sellers on WhatsApp</small></div></div>
+  <div class="trust"><div class="trusticon">🌱</div><div><strong>Support businesses</strong><small>Help local sellers grow</small></div></div>
+ </div>
+ <div class="sectionhead"><div><h2>Explore categories</h2><p>Find what you are looking for.</p></div></div>
+ <div class="categories" id="categories">
+  <button class="cat active" data-category=""><span class="ico">✨</span><strong>All items</strong></button>
+  <button class="cat" data-category="Phones & Electronics"><span class="ico">📱</span><strong>Electronics</strong></button>
+  <button class="cat" data-category="Fashion"><span class="ico">👕</span><strong>Fashion</strong></button>
+  <button class="cat" data-category="Home & Living"><span class="ico">🏠</span><strong>Home & Living</strong></button>
+  <button class="cat" data-category="Vehicles"><span class="ico">🚗</span><strong>Vehicles</strong></button>
+  <button class="cat" data-category="Food & Agriculture"><span class="ico">🌾</span><strong>Food & Agriculture</strong></button>
+ </div>
+ <section class="market" id="market">
+  <div class="marketbar"><div><h2>Featured marketplace</h2><p>Explore available listings from sellers.</p></div><span style="font-size:24px">🛒</span></div>
+  <div class="searchrow">
+   <div class="searchwrap"><span class="searchicon">⌕</span><input id="search" type="search" placeholder="Search products, city or country"></div>
+   <select id="countryFilter"><option value="">All countries</option></select>
+   <select id="sort"><option value="new">Recently added</option><option value="low">Price: low to high</option><option value="high">Price: high to low</option></select>
+  </div>
+  <div class="productgrid" id="products"></div>
+  <p class="small" id="count" style="margin:14px 0 0;color:var(--muted);font-size:11px"></p>
+ </section>
+ <section class="panel" id="sell">
+  <div class="panelhead"><h2>Start selling on MarketHub</h2><p>Show people what you have to offer. Clear photos and honest details help buyers.</p></div>
+  <form id="productForm">
+   <div class="formgrid">
+    <div class="field"><label for="productName">Product name *</label><input id="productName" required maxlength="70" placeholder="e.g. Samsung Galaxy phone"></div>
+    <div class="field"><label for="price">Price *</label><input id="price" required type="number" min="0" step="0.01" placeholder="Enter amount"></div>
+    <div class="field"><label for="currency">Currency *</label><select id="currency"><option value="NGN">NGN — Nigerian naira (₦)</option><option value="GHS">GHS — Ghanaian cedi (GH₵)</option><option value="KES">KES — Kenyan shilling (KSh)</option><option value="ZAR">ZAR — South African rand (R)</option><option value="USD">USD — US dollar ($)</option><option value="Other">Other</option></select></div>
+    <div class="field"><label for="category">Category *</label><select id="category" required><option value="">Choose a category</option><option>Phones & Electronics</option><option>Fashion</option><option>Home & Living</option><option>Vehicles</option><option>Food & Agriculture</option><option>Other</option></select></div>
+    <div class="field"><label for="country">Country *</label><input id="country" required placeholder="e.g. Nigeria"></div>
+    <div class="field"><label for="city">City *</label><input id="city" required placeholder="e.g. Port Harcourt"></div>
+    <div class="field full"><label for="whatsapp">WhatsApp number with country code *</label><input id="whatsapp" required type="tel" placeholder="e.g. 2348012345678"><small>Use your international number without the + sign or spaces.</small></div>
+    <div class="field full"><label for="description">Product description *</label><textarea id="description" required maxlength="600" placeholder="Tell buyers about the condition, size, features and anything important."></textarea></div>
+    <div class="field full"><label for="photo">Product photo</label><input id="photo" type="file" accept="image/*"><img id="preview" class="preview" alt="Preview of your selected product"><small>Use a clear photo of the actual item. Please do not upload private documents.</small></div>
+   </div>
+   <div class="secure">🔒 <strong>Current prototype:</strong> your listing and product photo are saved only in this browser on this phone. They are not yet visible to other visitors. We will connect shared online storage before launching public listings.</div>
+   <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:15px"><button class="btn btnlime" id="submitBtn" type="submit">Save my product →</button><button class="btn" type="reset" style="background:#edf2ee;color:var(--forest)">Clear form</button></div>
+  </form>
+ </section>
+ <section class="panel" id="verification">
+  <div class="panelhead"><h2>Seller verification</h2><p>Building a marketplace where trust matters.</p></div>
+  <div class="verifybox"><div class="verifyicon">🛡️</div><div><strong>Verification is coming soon</strong><p style="margin:5px 0 0;color:var(--muted);font-size:13px">Seller face verification will only be enabled after we connect secure private storage and an administrator-only review system. Selfies and identity documents must never be publicly displayed. No verified badge is issued by this prototype yet.</p></div></div>
+ </section>
+ <div class="notice"><strong>Shop safely:</strong> Check the product and seller details, ask questions, and avoid sending money before you are satisfied that the seller and item are genuine. MarketHub Africa does not process payments in this prototype.</div>
+</main>
+<footer><div class="container footrow"><div><div class="footbrand">MarketHub <span>Africa</span></div><div>Discover. Connect. Trade.</div></div><div>Built to bring African buyers and sellers closer.<br>© 2027 MarketHub Africa · Prototype</div></div></footer>
+<script>
+const DB_NAME='MarketHubAfricaDB',STORE='products';let db,activeCategory='',selectedImage=null;
+function openDB(){return new Promise((resolve,reject)=>{const r=indexedDB.open(DB_NAME,1);r.onupgradeneeded=()=>{if(!r.result.objectStoreNames.contains(STORE))r.result.createObjectStore(STORE,{keyPath:'id'});};r.onsuccess=()=>resolve(r.result);r.onerror=()=>reject(r.error);});}
+function getAll(){return new Promise((resolve,reject)=>{const r=db.transaction(STORE,'readonly').objectStore(STORE).getAll();r.onsuccess=()=>resolve(r.result||[]);r.onerror=()=>reject(r.error);});}
+function putItem(x){return new Promise((resolve,reject)=>{const tx=db.transaction(STORE,'readwrite');tx.objectStore(STORE).put(x);tx.oncomplete=resolve;tx.onerror=()=>reject(tx.error);});}
+function esc(v){return String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+function formatPrice(n,c){const s={NGN:'₦',GHS:'GH₵',KES:'KSh ',ZAR:'R',USD:'$'};return (s[c]||'')+Number(n).toLocaleString();}
+async function render(){
+ const all=await getAll(),q=document.getElementById('search').value.trim().toLowerCase(),country=document.getElementById('countryFilter').value,sort=document.getElementById('sort').value;
+ let list=all.filter(p=>(!q||[p.name,p.category,p.city,p.country,p.description].join(' ').toLowerCase().includes(q))&&(!country||p.country===country)&&(!activeCategory||p.category===activeCategory));
+ if(sort==='low')list.sort((a,b)=>a.price-b.price);else if(sort==='high')list.sort((a,b)=>b.price-a.price);else list.sort((a,b)=>b.created-a.created);
+ const sel=document.getElementById('countryFilter'),old=sel.value,countries=[...new Set(all.map(p=>p.country).filter(Boolean))].sort();
+ sel.innerHTML='<option value="">All countries</option>'+countries.map(c=>`<option value="${esc(c)}">${esc(c)}</option>`).join('');sel.value=countries.includes(old)?old:'';
+ document.getElementById('count').textContent=`${list.length} shown · ${all.length} saved on this device`;
+ document.getElementById('products').innerHTML=list.length?list.map(p=>`<article class="product"><div class="productphoto">${p.image?`<img src="${p.image}" alt="${esc(p.name)}">`:'Photo not added'}</div><div class="productbody"><h3>${esc(p.name)}</h3><div class="price">${formatPrice(p.price,p.currency)}</div><div class="productmeta">${esc(p.category)} · ${esc(p.city)}, ${esc(p.country)}</div><p class="productdesc">${esc(p.description)}</p><span class="badge">Seller not verified</span><a class="whatsapp" href="https://wa.me/${encodeURIComponent(String(p.whatsapp).replace(/\\D/g,''))}" target="_blank" rel="noopener">Contact seller on WhatsApp</a></div></article>`).join(''):'<div class="empty">🛍️<br><strong>No products found yet</strong><br>Try another search or add your first listing below.</div>';
+}
+async function imageData(file){return new Promise((resolve,reject)=>{const r=new FileReader();r.onerror=()=>reject(Error('Could not read the selected photo.'));r.onload=()=>{const im=new Image();im.onerror=()=>reject(Error('Could not open this image.'));im.onload=()=>{const scale=Math.min(1,1000/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=Math.round(im.width*scale);c.height=Math.round(im.height*scale);c.getContext('2d').drawImage(im,0,0,c.width,c.height);resolve(c.toDataURL('image/jpeg',.78));};im.src=r.result;};r.readAsDataURL(file);});}
+document.getElementById('photo').addEventListener('change',async e=>{const f=e.target.files[0],pr=document.getElementById('preview');selectedImage=null;if(!f){pr.style.display='none';return;}if(!f.type.startsWith('image/')){alert('Please select an image.');e.target.value='';return;}try{selectedImage=await imageData(f);pr.src=selectedImage;pr.style.display='block';}catch(err){alert(err.message);e.target.value='';}});
+document.getElementById('productForm').addEventListener('reset',()=>{selectedImage=null;const p=document.getElementById('preview');p.style.display='none';p.removeAttribute('src');});
+document.getElementById('productForm').addEventListener('submit',async e=>{e.preventDefault();const b=document.getElementById('submitBtn');b.disabled=true;b.textContent='Saving…';try{const p={id:Date.now().toString(),name:document.getElementById('productName').value.trim(),price:Number(document.getElementById('price').value),currency:document.getElementById('currency').value,category:document.getElementById('category').value,country:document.getElementById('country').value.trim(),city:document.getElementById('city').value.trim(),whatsapp:document.getElementById('whatsapp').value.trim(),description:document.getElementById('description').value.trim(),image:selectedImage,created:Date.now()};if(p.whatsapp.replace(/\D/g,'').length<8)throw Error('Please enter a valid WhatsApp number with country code.');await putItem(p);e.target.reset();await render();alert('Your product is saved on this phone only. It is not public yet.');location.hash='#market';}catch(err){alert('Could not save: '+err.message);}finally{b.disabled=false;b.textContent='Save my product →';}});
+document.getElementById('search').addEventListener('input',render);document.getElementById('countryFilter').addEventListener('change',render);document.getElementById('sort').addEventListener('change',render);
+document.getElementById('categories').addEventListener('click',e=>{const b=e.target.closest('[data-category]');if(!b)return;activeCategory=b.dataset.category;document.querySelectorAll('.cat').forEach(x=>x.classList.toggle('active',x===b));render();});
+(async()=>{try{db=await openDB();await render();}catch(e){document.getElementById('count').textContent='Browser storage is unavailable. Open this website in Chrome and try again.';}})();
+</script>
+</body></html>
