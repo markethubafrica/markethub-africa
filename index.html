@@ -247,7 +247,7 @@ body[data-app-screen] .screen-heading{display:flex!important}
 body[data-app-screen="home"] main>#market{display:block!important}
 body[data-app-screen="home"] #market .searchrow{display:none!important}
 body[data-app-screen="home"] #market #products{padding-top:4px}
-body[data-app-screen="shop"] main>#categories,body[data-app-screen="shop"] main>#market{display:block!important}
+body[data-app-screen="items"] main>#itemsScreen{display:block!important}body[data-app-screen="shop"] main>#categories,body[data-app-screen="shop"] main>#market{display:block!important}
 body[data-app-screen="sell"] main>#sell,body[data-app-screen="sell"] main>#verification{display:block!important}
 body[data-app-screen="orders"] main>.orders-screen{display:block!important}
 body[data-app-screen="profile"] main>#account{display:block!important}
@@ -257,6 +257,23 @@ body[data-app-screen="home"] #market .productgrid{grid-template-columns:repeat(2
 body[data-app-screen="orders"] .orders-screen,body[data-app-screen="sell"] #sell,body[data-app-screen="profile"] #account{margin-top:0!important}
 @media(min-width:700px){body[data-app-screen="home"] #market .productgrid{grid-template-columns:repeat(4,minmax(0,1fr))}}
 </style>
+
+<style>
+body[data-app-screen="items"] main>#itemsScreen{display:block!important}
+body[data-app-screen="items"] main{padding-bottom:110px}
+.cart-line{display:grid;grid-template-columns:72px 1fr auto;gap:12px;align-items:center;padding:12px 0;border-bottom:1px solid var(--line)}
+.cart-line img{width:72px;height:72px;object-fit:cover;border-radius:10px;background:#eef3ee}
+.cart-line-title{font-weight:800;font-size:14px}
+.cart-line-controls{display:flex;align-items:center;gap:8px;margin-top:7px}
+.cart-line-controls button,.cart-remove{border:1px solid var(--line);background:#f7faf7;border-radius:8px;padding:6px 10px}
+.order-status{display:inline-block;padding:5px 9px;border-radius:30px;background:#fff3df;color:#80551c;font-size:11px;font-weight:800}
+.order-progress{display:flex;gap:4px;margin:10px 0}
+.order-progress span{height:5px;flex:1;border-radius:10px;background:#e7ece7}
+.order-progress span.done{background:#268553}
+.order-notice{position:fixed;z-index:2000;top:12px;left:12px;right:12px;max-width:520px;margin:auto;background:#123d2b;color:white;padding:13px 16px;border-radius:12px;box-shadow:0 8px 30px #0003;display:none}
+@media(max-width:420px){.cart-line{grid-template-columns:58px 1fr auto;gap:8px}.cart-line img{width:58px;height:58px}}
+</style>
+
 </head>
 <body id="home">
 <div class="topbar"><div class="container"><span>🌍 Connecting buyers and sellers across Africa</span><span>Shop smart · Support local businesses</span></div></div>
@@ -307,6 +324,23 @@ body[data-app-screen="orders"] .orders-screen,body[data-app-screen="sell"] #sell
   </div>
   <div class="productgrid" id="products"></div>
   <p class="small" id="count" style="margin:14px 0 0;color:var(--muted);font-size:11px"></p>
+ </section>
+
+ <section class="panel" id="itemsScreen" aria-label="Selected items">
+  <div class="panelhead"><h2>Your Items</h2><p>Review the goods you selected from Home before checkout.</p></div>
+  <div id="cartItems"><div class="empty">You have not selected any items yet. Go to Home and add goods.</div></div>
+  <div id="cartCheckout" style="display:none;border-top:1px solid var(--line);margin-top:16px;padding-top:16px">
+   <div id="cartTotal" style="font-size:20px;font-weight:900;margin-bottom:12px"></div>
+   <div class="formgrid">
+    <div class="field"><label for="checkoutName">Delivery name</label><input id="checkoutName" autocomplete="name" placeholder="Full name"></div>
+    <div class="field"><label for="checkoutPhone">Phone number</label><input id="checkoutPhone" autocomplete="tel" placeholder="Phone number"></div>
+    <div class="field full"><label for="checkoutAddress">Delivery address</label><textarea id="checkoutAddress" autocomplete="street-address" placeholder="Full delivery address"></textarea></div>
+    <div class="field full"><label for="checkoutNote">Delivery note (optional)</label><input id="checkoutNote" placeholder="Any delivery instructions"></div>
+   </div>
+   <div class="secure">Your order receives a unique order ID and appears in Orders. Online payment is not connected yet; do not send money directly to a seller.</div>
+   <button class="btn btnlime" id="placeCartOrder" type="button" style="width:100%">Place order</button>
+   <p id="checkoutMessage" class="small" aria-live="polite"></p>
+  </div>
  </section>
 
  <section class="panel" id="account">
@@ -580,6 +614,63 @@ async function renderMyProducts(){
  if(!data?.length){box.innerHTML='<div class="empty">You have not listed any products yet. Use “List a product” to get started.</div>';return;}
  box.innerHTML=data.map(p=>{const img=Array.isArray(p.image_paths)?p.image_paths[0]:p.image_paths;return '<article class="product"><div class="productphoto">'+(img?'<img src="'+esc(img)+'" alt="'+esc(p.title)+'">':'Photo not added')+'</div><div class="productbody"><h3>'+esc(p.title)+'</h3><div class="price">'+formatPrice(p.price,p.currency)+'</div><div class="productmeta">'+esc(p.category||'')+' · '+esc(p.city||'')+', '+esc(p.country||'')+'</div><span class="badge">'+esc((p.status||'pending').toUpperCase())+'</span></div></article>';}).join('');
 }
+
+let selectedItems=JSON.parse(localStorage.getItem('markethub_selected_items')||'[]');
+function saveSelectedItems(){localStorage.setItem('markethub_selected_items',JSON.stringify(selectedItems));}
+function addToItems(productId){
+ const product=productsCache.find(p=>p.id===productId);
+ if(!product){alert('This item is no longer available. Refresh and try again.');return;}
+ if(product.seller_id===currentUser?.id){alert('You cannot buy your own listing.');return;}
+ const found=selectedItems.find(x=>x.product_id===productId);
+ if(found)found.quantity=Math.min(1000,found.quantity+1);else selectedItems.push({product_id:productId,quantity:1});
+ saveSelectedItems();renderItems();showOrderNotice(product.title+' added to Items.');
+}
+function changeItemQuantity(productId,delta){const row=selectedItems.find(x=>x.product_id===productId);if(!row)return;row.quantity=Math.max(1,Math.min(1000,row.quantity+delta));saveSelectedItems();renderItems();}
+function removeItem(productId){selectedItems=selectedItems.filter(x=>x.product_id!==productId);saveSelectedItems();renderItems();}
+function renderItems(){
+ const box=$('cartItems'),checkout=$('cartCheckout'),totalBox=$('cartTotal');if(!box)return;
+ const rows=selectedItems.map(row=>({row,product:productsCache.find(p=>p.id===row.product_id)})).filter(x=>x.product);
+ selectedItems=rows.map(x=>x.row);saveSelectedItems();
+ if(!rows.length){box.innerHTML='<div class="empty">You have not selected any items yet. Go to Home and add goods.</div>';checkout.style.display='none';return;}
+ let total=0;
+ box.innerHTML=rows.map(({row,product})=>{
+  total+=Number(product.price)*row.quantity;
+  const image=Array.isArray(product.image_paths)?product.image_paths[0]:'';
+  const photo=image?'<img src="'+esc(image)+'" alt="'+esc(product.title)+'">':'<div class="productphoto" style="height:72px;border-radius:10px">🛍️</div>';
+  return '<div class="cart-line">'+photo+'<div><div class="cart-line-title">'+esc(product.title)+'</div><div class="productmeta">'+formatPrice(product.price,product.currency)+' each</div><div class="cart-line-controls"><button type="button" onclick="changeItemQuantity(\''+product.id+'\',-1)">−</button><strong>'+row.quantity+'</strong><button type="button" onclick="changeItemQuantity(\''+product.id+'\',1)">+</button></div></div><button class="cart-remove" type="button" onclick="removeItem(\''+product.id+'\')">Remove</button></div>';
+ }).join('');
+ const currency=rows[0].product.currency||'NGN';
+ totalBox.textContent='Estimated total: '+formatPrice(total,currency)+(rows.some(x=>x.product.currency!==currency)?' (multiple currencies)':'');
+ checkout.style.display='block';
+}
+function showOrderNotice(message){
+ let el=$('orderNotice');if(!el){el=document.createElement('div');el.id='orderNotice';el.className='order-notice';el.setAttribute('role','status');document.body.appendChild(el);}
+ el.textContent=message;el.style.display='block';clearTimeout(window.marketHubNoticeTimer);window.marketHubNoticeTimer=setTimeout(()=>el.style.display='none',5000);
+ if('Notification' in window&&Notification.permission==='granted'){try{new Notification('MarketHub Africa',{body:message});}catch(e){}}
+}
+async function placeSelectedOrders(){
+ const button=$('placeCartOrder'),message=$('checkoutMessage');
+ if(!currentUser){message.textContent='Please sign in before placing an order.';openScreen('profile');return;}
+ const name=$('checkoutName').value.trim(),phone=$('checkoutPhone').value.trim(),address=$('checkoutAddress').value.trim(),note=$('checkoutNote').value.trim();
+ if(!name||!phone||!address){message.textContent='Enter your delivery name, phone number and full address.';return;}
+ if(!selectedItems.length){message.textContent='Your Items list is empty.';return;}
+ const items=selectedItems.slice();button.disabled=true;button.textContent='Submitting order…';message.textContent='Creating your order records securely…';
+ try{
+  const created=[];
+  for(const item of items){
+   const {data,error}=await client.rpc('place_marketplace_order',{p_product_id:item.product_id,p_quantity:item.quantity,p_delivery_name:name,p_delivery_phone:phone,p_delivery_address:address,p_buyer_note:note});
+   if(error)throw error;
+   const order=Array.isArray(data)?data[0]:data;
+   if(!order?.order_number)throw new Error('The server did not confirm the order.');
+   created.push(order);
+  }
+  selectedItems=[];saveSelectedItems();renderItems();await renderOrders();openScreen('orders');
+  showOrderNotice('Order submitted. Awaiting seller approval and payment setup.');
+  alert('Your order request was submitted.\n'+created.map(o=>o.order_number+' — '+formatPrice(o.total_amount,o.currency)).join('\n')+'\n\nTrack each order in Orders. Online payment is not connected yet, so no payment has been taken.');
+ }catch(err){message.textContent='Could not complete checkout: '+err.message;}
+ finally{button.disabled=false;button.textContent='Place order';}
+}
+
 async function startOrder(productId){
  if(!currentUser){alert('Please sign in before placing an order.');$('account').scrollIntoView({behavior:'smooth'});return;}
  const product=productsCache.find(p=>p.id===productId);if(!product){alert('This product is no longer available. Refresh and try again.');return;}
@@ -659,8 +750,8 @@ async function refreshUser(){const {data,error}=await client.auth.getSession();i
 async function signUp(){const email=$('signupEmail').value.trim(),password=$('signupPassword').value,name=$('accountName').value.trim(),username=$('accountUsername').value.trim(),country=$('accountCountry').value.trim(),accountType=$('accountType').value;const sellerGender=$('sellerGender').value,sellerType=$('sellerType').value,sellerBusinessName=$('sellerBusinessName').value.trim(),sellerAbout=$('sellerAbout').value.trim();if(!$('termsAccepted').checked)throw Error('Please read and accept the Terms & Conditions and Privacy Policy before creating your account.');if(!accountType)throw Error('Please choose whether you are joining as a buyer or a seller.');if(!email||password.length<8||!name||!country||! /^[a-z0-9_]{3,20}$/i.test(username))throw Error('Enter your full name, a username (3–20 letters, numbers or underscores), country, email and a password of at least 8 characters.');if(accountType==='seller'&&(!sellerGender||!sellerType||!sellerAbout))throw Error('Sellers must select their gender, choose individual or business, and tell buyers a little about themselves and what they sell.');const metadata={display_name:name,username,country,account_type:accountType};if(accountType==='seller'){metadata.seller_gender=sellerGender;metadata.seller_type=sellerType;metadata.business_name=sellerBusinessName;metadata.seller_about=sellerAbout;}const {data,error}=await client.auth.signUp({email,password,options:{data:metadata,emailRedirectTo:'https://markethubafrica.github.io/markethub-africa/'}});if(error){if(/username/i.test(error.message)||/profiles_username_lower_unique/i.test(error.message))throw Error('That username is already taken. Please choose another one.');throw error;}if(data.session){currentUser=data.user;updateAuthUI();setAccountMessage('Account created as a '+accountType+'. Your username is @'+username+'.');}else{setAccountMessage('Your '+accountType+' account has been created as @'+username+'. Check your email to confirm it, then sign in.');}}
 async function signIn(){const email=$('signinEmail').value.trim(),password=$('signinPassword').value;if(!email||!password)throw Error('Enter your email and password.');const {data,error}=await client.auth.signInWithPassword({email,password});if(error)throw error;currentUser=data.user;updateAuthUI();await render();setAccountMessage('You are signed in.');}
 async function signOut(){const {error}=await client.auth.signOut();if(error)throw error;currentUser=null;updateAuthUI();await render();}
-async function loadProducts(){const {data,error}=await client.from('marketplace_products').select('*').order('created_at',{ascending:false});if(error)throw error;productsCache=data||[];}
-async function render(){try{await loadProducts();const reviewRows=(await client.from('product_reviews').select('product_id,rating')).data||[];const ratingMap={};reviewRows.forEach(r=>{const v=ratingMap[r.product_id]||(ratingMap[r.product_id]={sum:0,count:0});v.sum+=Number(r.rating);v.count++;});const followRows=currentUser?((await client.from('seller_follows').select('seller_id').eq('follower_id',currentUser.id)).data||[]):[];const followed=new Set(followRows.map(x=>x.seller_id));const q=$('search').value.trim().toLowerCase(),country=$('countryFilter').value,sort=$('sort').value;let list=productsCache.map(p=>({...p,name:p.title||p.name||'',image:(Array.isArray(p.image_paths)?p.image_paths[0]:p.image_paths)||'',created:new Date(p.created_at||0).getTime(),city:p.city||''})).filter(p=>(!q||[p.name,p.category,p.city,p.country,p.description].join(' ').toLowerCase().includes(q))&&(!country||p.country===country)&&(!activeCategory||p.category===activeCategory));if(sort==='low')list.sort((a,b)=>Number(a.price)-Number(b.price));else if(sort==='high')list.sort((a,b)=>Number(b.price)-Number(a.price));else list.sort((a,b)=>b.created-a.created);const sel=$('countryFilter'),old=sel.value,countries=[...new Set(productsCache.map(p=>p.country).filter(Boolean))].sort();sel.innerHTML='<option value="">All countries</option>'+countries.map(c=>'<option value="'+esc(c)+'">'+esc(c)+'</option>').join('');sel.value=countries.includes(old)?old:'';$('count').textContent=list.length+' visible listings · shared online';$('products').innerHTML=list.length?list.map(p=>'<article class="product"><div class="productphoto">'+(p.image?'<img src="'+esc(p.image)+'" alt="'+esc(p.name)+'">':'Photo not added')+'</div><div class="productbody"><h3>'+esc(p.name)+'</h3><div class="price">'+formatPrice(p.price,p.currency)+'</div><div class="productmeta">'+esc(p.category)+' · '+esc(p.city?p.city+', ':'')+esc(p.country)+'</div><p class="productdesc">'+esc(p.description)+'</p><span class="badge">'+(p.seller_is_verified?'✓ Verified seller':'Seller not verified')+'</span><div class="productmeta">Seller: '+esc(p.seller_display_name||p.seller_username||'MarketHub seller')+' · '+esc(p.seller_public_id||'')+'</div><div class="productmeta">Rating: '+(ratingMap[p.id]?(ratingMap[p.id].sum/ratingMap[p.id].count).toFixed(1)+' ★ · '+ratingMap[p.id].count+' reviews':'No ratings yet')+'</div>'+(p.seller_id!==currentUser?.id?'<button class="secondary" type="button" onclick="toggleSellerFollow(\''+esc(p.seller_id)+'\')">'+(followed.has(p.seller_id)?'Following ✓':'＋ Follow seller')+'</button>':'')+'<button class="btn btnlime" type="button" style="width:100%;margin:8px 0" onclick="startOrder(\''+esc(p.id)+'\')">Order now</button><a class="whatsapp" href="https://wa.me/'+encodeURIComponent(String(p.whatsapp||'').replace(/\D/g,''))+'" target="_blank" rel="noopener">Contact seller on WhatsApp</a></div></article>').join(''):'<div class="empty">🛍️<br><strong>No approved products found yet</strong><br>Approved seller listings will appear here.</div>';}catch(e){$('count').textContent='Could not load shared listings: '+e.message;$('products').innerHTML='<div class="empty">Marketplace connection needs attention. Please try again shortly.</div>';}}
+async function loadProducts(){const {data,error}=await client.from('products').select('*').eq('status','active').order('created_at',{ascending:false});if(error)throw error;productsCache=data||[];}
+async function render(){try{await loadProducts();const reviewRows=(await client.from('product_reviews').select('product_id,rating')).data||[];const ratingMap={};reviewRows.forEach(r=>{const v=ratingMap[r.product_id]||(ratingMap[r.product_id]={sum:0,count:0});v.sum+=Number(r.rating);v.count++;});const followRows=currentUser?((await client.from('seller_follows').select('seller_id').eq('follower_id',currentUser.id)).data||[]):[];const followed=new Set(followRows.map(x=>x.seller_id));const q=$('search').value.trim().toLowerCase(),country=$('countryFilter').value,sort=$('sort').value;let list=productsCache.map(p=>({...p,name:p.title||p.name||'',image:(Array.isArray(p.image_paths)?p.image_paths[0]:p.image_paths)||'',created:new Date(p.created_at||0).getTime(),city:p.city||''})).filter(p=>(!q||[p.name,p.category,p.city,p.country,p.description].join(' ').toLowerCase().includes(q))&&(!country||p.country===country)&&(!activeCategory||p.category===activeCategory));if(sort==='low')list.sort((a,b)=>Number(a.price)-Number(b.price));else if(sort==='high')list.sort((a,b)=>Number(b.price)-Number(a.price));else list.sort((a,b)=>b.created-a.created);const sel=$('countryFilter'),old=sel.value,countries=[...new Set(productsCache.map(p=>p.country).filter(Boolean))].sort();sel.innerHTML='<option value="">All countries</option>'+countries.map(c=>'<option value="'+esc(c)+'">'+esc(c)+'</option>').join('');sel.value=countries.includes(old)?old:'';$('count').textContent=list.length+' visible listings · shared online';$('products').innerHTML=list.length?list.map(p=>'<article class="product"><div class="productphoto">'+(p.image?'<img src="'+esc(p.image)+'" alt="'+esc(p.name)+'">':'Photo not added')+'</div><div class="productbody"><h3>'+esc(p.name)+'</h3><div class="price">'+formatPrice(p.price,p.currency)+'</div><div class="productmeta">'+esc(p.category)+' · '+esc(p.city?p.city+', ':'')+esc(p.country)+'</div><p class="productdesc">'+esc(p.description)+'</p><span class="badge">'+(p.seller_is_verified?'✓ Verified seller':'Seller not verified')+'</span><div class="productmeta">Seller: '+esc(p.seller_display_name||p.seller_username||'MarketHub seller')+' · '+esc(p.seller_public_id||'')+'</div><div class="productmeta">Rating: '+(ratingMap[p.id]?(ratingMap[p.id].sum/ratingMap[p.id].count).toFixed(1)+' ★ · '+ratingMap[p.id].count+' reviews':'No ratings yet')+'</div>'+(p.seller_id!==currentUser?.id?'<button class="secondary" type="button" onclick="toggleSellerFollow(\''+esc(p.seller_id)+'\')">'+(followed.has(p.seller_id)?'Following ✓':'＋ Follow seller')+'</button>':'')+'<button class="btn btnlime" type="button" style="width:100%;margin:8px 0" onclick="addToItems(\''+esc(p.id)+'\')">＋ Add to Items</button><a class="whatsapp" href="https://wa.me/'+encodeURIComponent(String(p.whatsapp||'').replace(/\D/g,''))+'" target="_blank" rel="noopener">Contact seller on WhatsApp</a></div></article>').join(''):'<div class="empty">🛍️<br><strong>No approved products found yet</strong><br>Approved seller listings will appear here.</div>';}catch(e){$('count').textContent='Could not load shared listings: '+e.message;$('products').innerHTML='<div class="empty">Marketplace connection needs attention. Please try again shortly.</div>';}}
 async function uploadProductPhoto(file){const ext=(file.name.split('.').pop()||'jpg').toLowerCase().replace(/[^a-z0-9]/g,'')||'jpg';const path=currentUser.id+'/'+crypto.randomUUID()+'.'+ext;const {error}=await client.storage.from('product-images').upload(path,file,{upsert:false,contentType:file.type||'image/jpeg'});if(error)throw error;const {data}=client.storage.from('product-images').getPublicUrl(path);return data.publicUrl;}
 async function submitVerification(e){e.preventDefault();const message=$('verificationMessage'),button=$('verificationBtn'),file=$('verificationPhoto').files[0];if(!currentUser){message.textContent='Please create an account or sign in first.';$('account').scrollIntoView({behavior:'smooth'});return;}if(!file||!$('verificationConsent').checked){message.textContent='Choose your photo and accept the consent statement.';return;}if(!['image/jpeg','image/png','image/webp'].includes(file.type)||file.size>5*1024*1024){message.textContent='Use a JPG, PNG or WebP photo under 5 MB.';return;}button.disabled=true;button.textContent='Submitting…';message.textContent='Uploading your private photo…';try{const ext=file.type==='image/png'?'png':file.type==='image/webp'?'webp':'jpg';const path=currentUser.id+'/'+crypto.randomUUID()+'.'+ext;const {error:uploadError}=await client.storage.from('seller-verification').upload(path,file,{upsert:false,contentType:file.type});if(uploadError)throw uploadError;const {error:rowError}=await client.from('seller_verification').insert({seller_id:currentUser.id,photo_path:path,status:'pending'});if(rowError){await client.storage.from('seller-verification').remove([path]);throw rowError;}e.target.reset();message.textContent='Your verification photo was submitted securely for manual review.';}catch(err){message.textContent='Could not submit verification: '+err.message;}finally{button.disabled=false;button.textContent='Submit for review';}}
 $('photo').addEventListener('change',e=>{const f=e.target.files[0],pr=$('preview');selectedImageFile=null;if(!f){pr.style.display='none';return;}if(!f.type.startsWith('image/')){alert('Please select an image.');e.target.value='';return;}selectedImageFile=f;pr.src=URL.createObjectURL(f);pr.style.display='block';});
@@ -689,8 +780,17 @@ $('verificationForm').addEventListener('submit',submitVerification);
 $('search').addEventListener('input',render);$('countryFilter').addEventListener('change',render);$('sort').addEventListener('change',render);
 $('categories').addEventListener('click',e=>{const b=e.target.closest('[data-category]');if(!b)return;activeCategory=b.dataset.category;document.querySelectorAll('.cat').forEach(x=>x.classList.toggle('active',x===b));render();});
  $('aiChatSend').addEventListener('click',sendAIChat);$('aiChatInput').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();sendAIChat();}});
-client.auth.onAuthStateChange((_event,session)=>{currentUser=session?.user||null;updateAuthUI();});
-(async()=>{try{await refreshUser();}catch(e){currentUser=null;updateAuthUI();setAccountMessage('Account status could not be checked: '+e.message,true);}await render();})();
+let orderRealtimeChannel=null;
+function watchOrderUpdates(){
+ if(orderRealtimeChannel){client.removeChannel(orderRealtimeChannel);orderRealtimeChannel=null;}
+ if(!currentUser)return;
+ orderRealtimeChannel=client.channel('marketplace-orders-'+currentUser.id)
+  .on('postgres_changes',{event:'*',schema:'public',table:'orders',filter:'buyer_id=eq.'+currentUser.id},payload=>{renderOrders();const row=payload.new||{};showOrderNotice('Order update: '+(row.order_number||'Your order')+' is now '+(row.order_status||'updated')+'.');})
+  .on('postgres_changes',{event:'*',schema:'public',table:'orders',filter:'seller_id=eq.'+currentUser.id},()=>{renderOrders();showOrderNotice('A customer order has been updated.');})
+  .subscribe();
+}
+client.auth.onAuthStateChange((_event,session)=>{currentUser=session?.user||null;updateAuthUI();watchOrderUpdates();if(currentUser)renderOrders();});
+(async()=>{try{await refreshUser();}catch(e){currentUser=null;updateAuthUI();setAccountMessage('Account status could not be checked: '+e.message,true);}await render();renderItems();if(currentUser){watchOrderUpdates();await renderOrders();}})();
 </script>
 <!-- MarketHub Africa: Supabase shared listings and private seller verification connected. -->
 
@@ -703,13 +803,13 @@ document.addEventListener('DOMContentLoaded',function(){
  mark('#market','home');mark('#categories','shop');mark('#sell','sell');mark('#verification','sell');
  mark('#account','profile');
  const orderPanel=document.querySelector('.orders-screen');if(orderPanel)orderPanel.setAttribute('data-app-screen-view','orders');
- const screens=['home','shop','sell','orders','profile'];
+ const screens=['home','items','sell','orders','profile'];
  nav.querySelectorAll('a').forEach((link,index)=>{link.href='#'+screens[index];link.dataset.screen=screens[index];});
  function openScreen(screen,options={}){
   if(!screens.includes(screen))screen='home';
   document.body.dataset.appScreen=screen;
   nav.querySelectorAll('a').forEach(link=>{const active=link.dataset.screen===screen;link.classList.toggle('active',active);if(active)link.setAttribute('aria-current','page');else link.removeAttribute('aria-current');});
-  const pages={home:['Home','Discover products from sellers across Africa.'],shop:['Shop','Browse categories, search and compare products.'],sell:['Sell','List and manage products in your shop.'],orders:['Orders','Track purchases, deliveries and returns.'],profile:['Profile','Manage your personal account and seller details.']};
+  const pages={home:['Home','Discover products from sellers across Africa.'],items:['Items','Review selected goods and place your order.'],sell:['Sell','List and manage products in your shop.'],orders:['Orders','Track order approval, packing and delivery.'],profile:['Profile','Manage your personal account and seller details.']};
   const page=pages[screen];
   const title=document.getElementById('screenTitle'),subtitle=document.getElementById('screenSubtitle');
   if(title)title.textContent=page[0];if(subtitle)subtitle.textContent=page[1];
@@ -718,18 +818,20 @@ document.addEventListener('DOMContentLoaded',function(){
   if(!options.fromHistory){const url='#'+screen;if(location.hash!==url)history.pushState({screen},'',url);}
  }
  nav.addEventListener('click',event=>{const link=event.target.closest('a[data-screen]');if(!link)return;event.preventDefault();openScreen(link.dataset.screen);});
- document.addEventListener('click',event=>{const link=event.target.closest('a[href^="#"]');if(!link||link.dataset.screen)return;const target=link.getAttribute('href').slice(1);const routes={market:'shop',categories:'shop',sell:'sell',verification:'sell',myOrders:'orders',sellerOrders:'orders',account:'profile',aiSupport:'profile',home:'home'};if(routes[target]){event.preventDefault();openScreen(routes[target]);}});
+ document.addEventListener('click',event=>{const link=event.target.closest('a[href^="#"]');if(!link||link.dataset.screen)return;const target=link.getAttribute('href').slice(1);const routes={market:'home',categories:'home',items:'items',sell:'sell',verification:'sell',myOrders:'orders',sellerOrders:'orders',account:'profile',aiSupport:'profile',home:'home'};if(routes[target]){event.preventDefault();openScreen(routes[target]);}});
  function syncFromHistory(){const screen=location.hash.slice(1);openScreen(screens.includes(screen)?screen:'home',{fromHistory:true});}
  window.addEventListener('popstate',syncFromHistory);
  window.addEventListener('hashchange',syncFromHistory);
  window.marketHubOpenScreen=openScreen;
  openScreen(screens.includes(location.hash.slice(1))?location.hash.slice(1):'home');
+ if($('placeCartOrder'))$('placeCartOrder').addEventListener('click',placeSelectedOrders);
+ renderItems();
 });
 </script>
 
 <nav class="bottom-nav" aria-label="Main navigation" style="grid-template-columns:repeat(5,minmax(0,1fr))">
  <a href="#home" class="active"><span>⌂</span><span>Home</span></a>
- <a href="#shop"><span>⌕</span><span>Shop</span></a>
+ <a href="#items"><span>🛒</span><span>Items</span></a>
  <a href="#sell"><span>＋</span><span>Sell</span></a>
  <a href="#orders"><span>▤</span><span>Orders</span></a>
  <a href="#profile"><span>♙</span><span>Profile</span></a>
