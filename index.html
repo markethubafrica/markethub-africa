@@ -485,7 +485,8 @@ $('signOutBtn').addEventListener('click',async()=>{try{await signOut();}catch(e)
 $('verificationForm').addEventListener('submit',submitVerification);
 $('search').addEventListener('input',render);$('countryFilter').addEventListener('change',render);$('sort').addEventListener('change',render);
 $('categories').addEventListener('click',e=>{const b=e.target.closest('[data-category]');if(!b)return;activeCategory=b.dataset.category;document.querySelectorAll('.cat').forEach(x=>x.classList.toggle('active',x===b));render();});
- $('aiChatSend').addEventListener('click',sendAIChat);$('aiChatInput').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();sendAIChat();}});\nclient.auth.onAuthStateChange((_event,session)=>{currentUser=session?.user||null;updateAuthUI();});
+ $('aiChatSend').addEventListener('click',sendAIChat);$('aiChatInput').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();sendAIChat();}});
+client.auth.onAuthStateChange((_event,session)=>{currentUser=session?.user||null;updateAuthUI();});
 (async()=>{try{await refreshUser();}catch(e){currentUser=null;updateAuthUI();setAccountMessage('Account status could not be checked: '+e.message,true);}await render();})();
 </script>
 <!-- MarketHub Africa: Supabase shared listings and private seller verification connected. -->
