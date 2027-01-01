@@ -1519,4 +1519,96 @@ body:not(.authenticated) main > .orders-screen,
 body:not(.authenticated) #buyerOrdersPanel,
 body:not(.authenticated) #sellerOrdersPanel {display:none!important}
 </style>
+
+<style id="mh-authenticated-app-polish">
+/* A consistent, calm and trustworthy workspace after sign-in. */
+body.authenticated[data-app-screen]{background:#f5f8f5;color:#17271f}
+body.authenticated[data-app-screen] main{max-width:1180px;padding:18px 18px 112px}
+body.authenticated[data-app-screen] #screenHeading{
+  position:relative;display:flex!important;align-items:center;min-height:112px;
+  margin:0 0 18px;padding:22px 22px 20px 92px;border:1px solid #e0e9e1;
+  border-radius:20px;background:linear-gradient(115deg,#fff 0%,#f0f7f0 100%);
+  box-shadow:0 5px 18px rgba(23,55,37,.045)
+}
+body.authenticated[data-app-screen] #screenHeading:before{
+  content:"M+";position:absolute;left:22px;top:50%;transform:translateY(-50%);
+  width:52px;height:52px;display:grid;place-items:center;border-radius:16px;
+  background:linear-gradient(145deg,#d7f59c,#8fcf57);color:#173b2a;
+  font-size:22px;font-weight:950;letter-spacing:-2px;box-shadow:0 5px 13px rgba(23,59,42,.12)
+}
+body.authenticated[data-app-screen] .screen-kicker{font-size:10px;font-weight:850;letter-spacing:1.5px;color:#438052;margin-bottom:5px}
+body.authenticated[data-app-screen] #screenTitle{font-size:clamp(24px,4vw,32px);line-height:1.15;letter-spacing:-.8px;color:#173b2a;margin:0}
+body.authenticated[data-app-screen] #screenSubtitle{font-size:13px;line-height:1.5;color:#66776c;margin:6px 0 0}
+body.authenticated[data-app-screen] main>.panel,
+body.authenticated[data-app-screen] main>.market,
+body.authenticated[data-app-screen] main>.orders-screen{
+  border:1px solid #e3ebe4;border-radius:18px;box-shadow:0 5px 18px rgba(23,55,37,.045);background:#fff
+}
+body.authenticated[data-app-screen] .panelhead{margin-bottom:17px}
+body.authenticated[data-app-screen] .panelhead h2,
+body.authenticated[data-app-screen] .sectionhead h2{color:#173b2a;letter-spacing:-.35px}
+body.authenticated[data-app-screen] .panelhead p,
+body.authenticated[data-app-screen] .sectionhead p{color:#718076;line-height:1.55}
+body.authenticated[data-app-screen] .product{
+  overflow:hidden;border:1px solid #e3ebe4;border-radius:16px;background:#fff;
+  box-shadow:0 3px 12px rgba(23,55,37,.045);transition:transform .18s ease,box-shadow .18s ease
+}
+body.authenticated[data-app-screen] .product:active{transform:scale(.99)}
+body.authenticated[data-app-screen] .productphoto{background:#f0f5f0}
+body.authenticated[data-app-screen] .productbody{padding:13px}
+body.authenticated[data-app-screen] .productbody h3{font-size:14px;line-height:1.4;color:#1d3025}
+body.authenticated[data-app-screen] .price{font-size:17px;color:#176b45}
+body.authenticated[data-app-screen] .badge{border-radius:999px;padding:5px 9px;background:#eef7ed;color:#286a42;font-weight:750}
+body.authenticated[data-app-screen] input,
+body.authenticated[data-app-screen] select,
+body.authenticated[data-app-screen] textarea{border-color:#dce6dd;border-radius:11px;background:#fff}
+body.authenticated[data-app-screen] input:focus,
+body.authenticated[data-app-screen] select:focus,
+body.authenticated[data-app-screen] textarea:focus{outline:3px solid rgba(143,207,87,.2);border-color:#70a85d}
+body.authenticated[data-app-screen] .btn,
+body.authenticated[data-app-screen] button.secondary{border-radius:11px;font-weight:750}
+body.authenticated[data-app-screen] .bottom-nav{
+  background:rgba(255,255,255,.97);border-top:1px solid #e1e9e2;
+  box-shadow:0 -5px 20px rgba(20,48,31,.055);backdrop-filter:blur(14px)
+}
+body.authenticated[data-app-screen] .bottom-nav a{min-height:52px;font-weight:750}
+body.authenticated[data-app-screen] .bottom-nav a.active{background:#edf7ef;color:#176b45}
+body.authenticated[data-app-screen="profile"] #account{border:1px solid #e3ebe4;box-shadow:0 5px 18px rgba(23,55,37,.045)}
+body.authenticated[data-app-screen="profile"] .profile-identity-card{border-radius:17px!important}
+body.authenticated[data-app-screen="profile"] .profile-stats>div{border-radius:13px;background:#f2f8f1;border-color:#e1ece0}
+body.authenticated[data-app-screen="orders"] .orders-screen{padding:18px}
+body.authenticated[data-app-screen="orders"] #buyerOrdersPanel,
+body.authenticated[data-app-screen="orders"] #sellerOrdersPanel{color:#26392d}
+body.authenticated[data-app-screen="sell"] #sell,
+body.authenticated[data-app-screen="sell"] #verification{padding:18px}
+body.authenticated[data-app-screen] .empty{border:1px dashed #d6e3d8;border-radius:14px;background:#f8fbf8;padding:22px;color:#6b7a70}
+@media(hover:hover){
+ body.authenticated[data-app-screen] .product:hover{transform:translateY(-2px);box-shadow:0 9px 22px rgba(23,55,37,.09)}
+}
+@media(max-width:520px){
+ body.authenticated[data-app-screen] main{padding:12px 12px 105px}
+ body.authenticated[data-app-screen] #screenHeading{min-height:94px;padding:16px 14px 16px 76px;border-radius:16px;margin-bottom:14px}
+ body.authenticated[data-app-screen] #screenHeading:before{left:14px;width:48px;height:48px;border-radius:14px}
+ body.authenticated[data-app-screen] #screenSubtitle{font-size:12px}
+ body.authenticated[data-app-screen] .productbody{padding:10px}
+}
+html[data-theme="dark"] body.authenticated[data-app-screen]{background:#101a14;color:#e5eee8}
+html[data-theme="dark"] body.authenticated[data-app-screen] #screenHeading,
+html[data-theme="dark"] body.authenticated[data-app-screen] main>.panel,
+html[data-theme="dark"] body.authenticated[data-app-screen] main>.market,
+html[data-theme="dark"] body.authenticated[data-app-screen] main>.orders-screen,
+html[data-theme="dark"] body.authenticated[data-app-screen] .product,
+html[data-theme="dark"] body.authenticated[data-app-screen="profile"] #account{background:#17231b;border-color:#304238;color:#e5eee8}
+html[data-theme="dark"] body.authenticated[data-app-screen] #screenTitle,
+html[data-theme="dark"] body.authenticated[data-app-screen] .panelhead h2,
+html[data-theme="dark"] body.authenticated[data-app-screen] .sectionhead h2,
+html[data-theme="dark"] body.authenticated[data-app-screen] .productbody h3{color:#e5eee8}
+html[data-theme="dark"] body.authenticated[data-app-screen] #screenSubtitle,
+html[data-theme="dark"] body.authenticated[data-app-screen] .panelhead p{color:#b3c2b8}
+html[data-theme="dark"] body.authenticated[data-app-screen] input,
+html[data-theme="dark"] body.authenticated[data-app-screen] select,
+html[data-theme="dark"] body.authenticated[data-app-screen] textarea{background:#101a14;border-color:#405348;color:#e5eee8}
+html[data-theme="dark"] body.authenticated[data-app-screen] .bottom-nav{background:rgba(17,28,21,.97)}
+</style>
+
 </body></html>
