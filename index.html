@@ -250,6 +250,21 @@ footer{background:var(--forest);color:#c9d8ce;padding:28px 0;font-size:12px}.foo
    <div class="field full" id="profileBusinessField" style="display:none"><label>Business or shop name</label><div id="profileBusinessValue">—</div></div>
    <div class="field full" id="profileAboutField" style="display:none"><label>About the seller</label><div id="profileAboutValue">—</div></div>
   </div>
+  <div class="panel" style="margin-top:12px;padding:16px;box-shadow:none">
+   <h3 style="margin:0 0 12px">Edit my profile</h3>
+   <div class="formgrid">
+    <div class="field"><label for="editProfileName">Full name</label><input id="editProfileName" maxlength="70"></div>
+    <div class="field"><label for="editProfileUsername">Username</label><input id="editProfileUsername" maxlength="20" minlength="3" pattern="[A-Za-z0-9_]{3,20}"></div>
+    <div class="field full"><label for="editProfileCountry">Country</label><input id="editProfileCountry" maxlength="70"></div>
+   </div>
+   <button class="btn btnlime" id="saveProfileBtn" type="button" onclick="saveProfile().catch(e=>setProfileEditMessage(e.message,true))">Save profile changes</button>
+   <p id="profileEditMessage" role="status" style="font-size:12px;color:var(--muted)"></p>
+  </div>
+  <div class="panel" style="margin-top:12px;padding:16px;box-shadow:none">
+   <h3 style="margin:0 0 5px">My products</h3>
+   <p style="font-size:12px;color:var(--muted);margin:0 0 12px">All products you have listed, including those awaiting approval.</p>
+   <div id="myProducts" class="productgrid"><div class="empty">Loading your products…</div></div>
+  </div>
   <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:10px">
    <button class="btn" type="button" onclick="signOut().catch(e=>setAccountMessage(e.message,true))" style="background:#edf2ee;color:var(--forest)">Sign out</button>
   </div>
@@ -331,6 +346,29 @@ async function uploadProfilePhoto(){
   $('profilePhotoInput').value='';
  }finally{$('uploadProfilePhotoBtn').disabled=false;}
 }
+function setProfileEditMessage(msg,isError=false){const el=$('profileEditMessage');if(el){el.textContent=msg;el.style.color=isError?'#a33':'var(--muted)';}}
+async function saveProfile(){
+ if(!currentUser)throw Error('Please sign in first.');
+ const display_name=$('editProfileName').value.trim(),username=$('editProfileUsername').value.trim(),country=$('editProfileCountry').value.trim();
+ if(!display_name||!country||! /^[a-z0-9_]{3,20}$/i.test(username))throw Error('Enter your name, country and a username with 3–20 letters, numbers or underscores.');
+ const btn=$('saveProfileBtn');btn.disabled=true;btn.textContent='Saving…';setProfileEditMessage('Saving your changes…');
+ try{
+  const {data,error}=await client.auth.updateUser({data:{display_name,full_name:display_name,username,country}});
+  if(error)throw error;
+  const {error:profileError}=await client.from('profiles').upsert({id:currentUser.id,display_name,country,username},{onConflict:'id'});
+  if(profileError)throw profileError;
+  currentUser=data.user||currentUser;updateAuthUI();setProfileEditMessage('Your profile has been updated.');
+ }finally{btn.disabled=false;btn.textContent='Save profile changes';}
+}
+async function renderMyProducts(){
+ const box=$('myProducts');if(!box)return;
+ if(!currentUser){box.innerHTML='';return;}
+ box.innerHTML='<div class="empty">Loading your products…</div>';
+ const {data,error}=await client.from('products').select('*').eq('seller_id',currentUser.id).order('created_at',{ascending:false});
+ if(error){box.innerHTML='<div class="empty">Could not load your products: '+esc(error.message)+'</div>';return;}
+ if(!data?.length){box.innerHTML='<div class="empty">You have not listed any products yet. Use “List a product” to get started.</div>';return;}
+ box.innerHTML=data.map(p=>{const img=Array.isArray(p.image_paths)?p.image_paths[0]:p.image_paths;return '<article class="product"><div class="productphoto">'+(img?'<img src="'+esc(img)+'" alt="'+esc(p.title)+'">':'Photo not added')+'</div><div class="productbody"><h3>'+esc(p.title)+'</h3><div class="price">'+formatPrice(p.price,p.currency)+'</div><div class="productmeta">'+esc(p.category||'')+' · '+esc(p.city||'')+', '+esc(p.country||'')+'</div><span class="badge">'+esc((p.status||'pending').toUpperCase())+'</span></div></article>';}).join('');
+}
 async function refreshUser(){const {data,error}=await client.auth.getSession();if(error)throw error;currentUser=data.session?.user||null;updateAuthUI();}
 async function signUp(){const email=$('signupEmail').value.trim(),password=$('signupPassword').value,name=$('accountName').value.trim(),username=$('accountUsername').value.trim(),country=$('accountCountry').value.trim(),accountType=$('accountType').value;const sellerGender=$('sellerGender').value,sellerType=$('sellerType').value,sellerBusinessName=$('sellerBusinessName').value.trim(),sellerAbout=$('sellerAbout').value.trim();if(!$('termsAccepted').checked)throw Error('Please read and accept the Terms & Conditions and Privacy Policy before creating your account.');if(!accountType)throw Error('Please choose whether you are joining as a buyer or a seller.');if(!email||password.length<8||!name||!country||! /^[a-z0-9_]{3,20}$/i.test(username))throw Error('Enter your full name, a username (3–20 letters, numbers or underscores), country, email and a password of at least 8 characters.');if(accountType==='seller'&&(!sellerGender||!sellerType||!sellerAbout))throw Error('Sellers must select their gender, choose individual or business, and tell buyers a little about themselves and what they sell.');const metadata={display_name:name,username,country,account_type:accountType};if(accountType==='seller'){metadata.seller_gender=sellerGender;metadata.seller_type=sellerType;metadata.business_name=sellerBusinessName;metadata.seller_about=sellerAbout;}const {data,error}=await client.auth.signUp({email,password,options:{data:metadata,emailRedirectTo:'https://markethubafrica.github.io/markethub-africa/'}});if(error){if(/username/i.test(error.message)||/profiles_username_lower_unique/i.test(error.message))throw Error('That username is already taken. Please choose another one.');throw error;}if(data.session){currentUser=data.user;updateAuthUI();setAccountMessage('Account created as a '+accountType+'. Your username is @'+username+'.');}else{setAccountMessage('Your '+accountType+' account has been created as @'+username+'. Check your email to confirm it, then sign in.');}}
 async function signIn(){const email=$('signinEmail').value.trim(),password=$('signinPassword').value;if(!email||!password)throw Error('Enter your email and password.');const {data,error}=await client.auth.signInWithPassword({email,password});if(error)throw error;currentUser=data.user;updateAuthUI();await render();setAccountMessage('You are signed in.');}
@@ -341,7 +379,7 @@ async function uploadProductPhoto(file){const ext=(file.name.split('.').pop()||'
 async function submitVerification(e){e.preventDefault();const message=$('verificationMessage'),button=$('verificationBtn'),file=$('verificationPhoto').files[0];if(!currentUser){message.textContent='Please create an account or sign in first.';$('account').scrollIntoView({behavior:'smooth'});return;}if(!file||!$('verificationConsent').checked){message.textContent='Choose your photo and accept the consent statement.';return;}if(!['image/jpeg','image/png','image/webp'].includes(file.type)||file.size>5*1024*1024){message.textContent='Use a JPG, PNG or WebP photo under 5 MB.';return;}button.disabled=true;button.textContent='Submitting…';message.textContent='Uploading your private photo…';try{const ext=file.type==='image/png'?'png':file.type==='image/webp'?'webp':'jpg';const path=currentUser.id+'/'+crypto.randomUUID()+'.'+ext;const {error:uploadError}=await client.storage.from('seller-verification').upload(path,file,{upsert:false,contentType:file.type});if(uploadError)throw uploadError;const {error:rowError}=await client.from('seller_verification').insert({seller_id:currentUser.id,photo_path:path,status:'pending'});if(rowError){await client.storage.from('seller-verification').remove([path]);throw rowError;}e.target.reset();message.textContent='Your verification photo was submitted securely for manual review.';}catch(err){message.textContent='Could not submit verification: '+err.message;}finally{button.disabled=false;button.textContent='Submit for review';}}
 $('photo').addEventListener('change',e=>{const f=e.target.files[0],pr=$('preview');selectedImageFile=null;if(!f){pr.style.display='none';return;}if(!f.type.startsWith('image/')){alert('Please select an image.');e.target.value='';return;}selectedImageFile=f;pr.src=URL.createObjectURL(f);pr.style.display='block';});
 $('productForm').addEventListener('reset',()=>{selectedImageFile=null;$('preview').style.display='none';$('preview').removeAttribute('src');});
-$('productForm').addEventListener('submit',async e=>{e.preventDefault();if(!currentUser){alert('Please create an account or sign in before listing a product.');$('account').scrollIntoView({behavior:'smooth'});return;}const b=$('submitBtn');b.disabled=true;b.textContent='Publishing…';try{let imagePaths=[];if(selectedImageFile)imagePaths=[await uploadProductPhoto(selectedImageFile)];const row={seller_id:currentUser.id,title:$('productName').value.trim(),description:$('description').value.trim(),category:$('category').value,price:Number($('price').value),currency:$('currency').value,country:$('country').value.trim(),city:$('city').value.trim(),whatsapp:$('whatsapp').value.trim(),image_paths:imagePaths,status:'pending'};const {error}=await client.from('products').insert(row);if(error)throw error;e.target.reset();await render();alert('Your listing was submitted for review. It will appear publicly after approval.');location.hash='#market';}catch(err){alert('Could not submit listing: '+err.message);}finally{b.disabled=false;b.textContent='Save my product →';}});
+$('productForm').addEventListener('submit',async e=>{e.preventDefault();if(!currentUser){alert('Please create an account or sign in before listing a product.');$('account').scrollIntoView({behavior:'smooth'});return;}const b=$('submitBtn');b.disabled=true;b.textContent='Publishing…';try{let imagePaths=[];if(selectedImageFile)imagePaths=[await uploadProductPhoto(selectedImageFile)];const row={seller_id:currentUser.id,title:$('productName').value.trim(),description:$('description').value.trim(),category:$('category').value,price:Number($('price').value),currency:$('currency').value,country:$('country').value.trim(),city:$('city').value.trim(),whatsapp:$('whatsapp').value.trim(),image_paths:imagePaths,status:'pending'};const {error}=await client.from('products').insert(row);if(error)throw error;e.target.reset();await render();if(currentUser)await renderMyProducts();alert('Your listing was submitted for review. It will appear publicly after approval.');location.hash='#market';}catch(err){alert('Could not submit listing: '+err.message);}finally{b.disabled=false;b.textContent='Save my product →';}});
 function updateSellerSignupFields(){const isSeller=$('accountType').value==='seller';document.querySelectorAll('.seller-only').forEach(el=>el.style.display=isSeller?'block':'none');$('sellerGender').required=isSeller;$('sellerType').required=isSeller;$('sellerAbout').required=isSeller;}
 function showAuthPanel(which){$('authChoice').style.display=which==='choice'?'block':'none';$('signUpPanel').style.display=which==='signup'?'block':'none';$('signInPanel').style.display=which==='signin'?'block':'none';setAccountMessage(which==='signup'?'Enter your details to create a new account.':which==='signin'?'Enter your email and password to sign in.':'Choose create account or sign in to continue.');}
 $('accountType').addEventListener('change',updateSellerSignupFields);
