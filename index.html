@@ -175,4 +175,5 @@ document.getElementById('search').addEventListener('input',render);document.getE
 document.getElementById('categories').addEventListener('click',e=>{const b=e.target.closest('[data-category]');if(!b)return;activeCategory=b.dataset.category;document.querySelectorAll('.cat').forEach(x=>x.classList.toggle('active',x===b));render();});
 (async()=>{try{db=await openDB();await render();}catch(e){document.getElementById('count').textContent='Browser storage is unavailable. Open this website in Chrome and try again.';}})();
 </script>
+<!-- GitHub write access confirmed; shared marketplace integration is the next implementation step. -->
 </body></html>
