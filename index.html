@@ -337,8 +337,8 @@ body[data-app-screen="items"] main{padding-bottom:110px}
     <div class="field full"><label for="checkoutAddress">Delivery address</label><textarea id="checkoutAddress" autocomplete="street-address" placeholder="Full delivery address"></textarea></div>
     <div class="field full"><label for="checkoutNote">Delivery note (optional)</label><input id="checkoutNote" placeholder="Any delivery instructions"></div>
    </div>
-   <div class="secure">Your order receives a unique order ID and appears in Orders. Online payment is not connected yet; do not send money directly to a seller.</div>
-   <button class="btn btnlime" id="placeCartOrder" type="button" style="width:100%">Place order</button>
+   <div class="secure" id="checkoutSafetyNotice">Checkout is temporarily unavailable while MarketHub connects a reliable delivery-quote service. Your delivery fee must be calculated from the seller's dispatch location and your destination before any order or payment can be confirmed. No guessed delivery charges and no payment will be taken.</div>
+   <button class="btn btnlime" id="placeCartOrder" type="button" style="width:100%" disabled aria-disabled="true">Checkout temporarily unavailable</button>
    <p id="checkoutMessage" class="small" aria-live="polite"></p>
   </div>
  </section>
@@ -609,9 +609,12 @@ function updateAuthUI(){
   $('editProfileCountry').value=meta.country||'';$('editProfileAge').value=meta.age||'';$('profileAgeValue').textContent=meta.age?meta.age+' years':'Not provided';
   $('profileAvatar').textContent=(String(name).trim().charAt(0)||'👤').toUpperCase();
   const avatarUrl=meta.avatar_url||'';
-  $('profileAvatar').style.display=avatarUrl?'none':'grid';
-  $('profileAvatarImage').style.display=avatarUrl?'block':'none';
-  $('profileAvatarImage').src=avatarUrl;
+  const avatarImage=$('profileAvatarImage'),avatarFallback=$('profileAvatar');
+  avatarFallback.style.display=avatarUrl?'none':'grid';
+  avatarImage.style.display='none';
+  avatarImage.onload=()=>{avatarImage.style.display='block';avatarFallback.style.display='none';};
+  avatarImage.onerror=()=>{avatarImage.style.display='none';avatarFallback.style.display='grid';};
+  if(avatarUrl)avatarImage.src=avatarUrl;else avatarImage.removeAttribute('src');
   $('profileUsername').textContent=meta.username?'@'+meta.username:'Username not set';
   $('profileRole').textContent=role.charAt(0).toUpperCase()+role.slice(1);
   $('profileNameValue').textContent=name;
@@ -634,26 +637,38 @@ function updateAuthUI(){
 function setProfilePhotoMessage(msg,isError=false){const el=$('profilePhotoMessage');if(el){el.textContent=msg;el.style.color=isError?'#a33':'var(--muted)';}}
 async function uploadProfilePhoto(){
  if(!currentUser)throw Error('Please sign in first.');
- const file=$('profilePhotoInput').files[0];
+ const input=$('profilePhotoInput'),button=$('uploadProfilePhotoBtn');
+ const file=input?.files?.[0];
  if(!file)throw Error('Choose a profile photo first.');
- if(!['image/jpeg','image/png','image/webp'].includes(file.type))throw Error('Please choose a JPG, PNG or WebP image.');
- if(file.size>5*1024*1024)throw Error('Your photo must be 5 MB or smaller.');
- const ext=file.type==='image/png'?'png':file.type==='image/webp'?'webp':'jpg';
- const path=currentUser.id+'/'+crypto.randomUUID()+'.'+ext;
- $('uploadProfilePhotoBtn').disabled=true;
- setProfilePhotoMessage('Uploading your photo…');
+ const filename=(file.name||'').toLowerCase();
+ const mime=file.type||(/\.png$/.test(filename)?'image/png':/\.webp$/.test(filename)?'image/webp':/\.(jpe?g)$/.test(filename)?'image/jpeg':'');
+ if(!['image/jpeg','image/png','image/webp'].includes(mime))throw Error('This image format is not supported. Choose a JPG, PNG or WebP photo.');
+ if(file.size<1||file.size>5*1024*1024)throw Error('Your photo must be between 1 byte and 5 MB.');
+ const ext=mime==='image/png'?'png':mime==='image/webp'?'webp':'jpg';
+ const path=currentUser.id+'/'+Date.now()+'-'+Math.random().toString(36).slice(2)+'.'+ext;
+ button.disabled=true;button.textContent='Uploading…';setProfilePhotoMessage('Uploading your photo securely…');
  try{
-  const {error:uploadError}=await client.storage.from('profile-photos').upload(path,file,{contentType:file.type,cacheControl:'3600',upsert:false});
-  if(uploadError)throw uploadError;
-  const {data}=client.storage.from('profile-photos').getPublicUrl(path);
-  const avatarUrl=data.publicUrl;
+  const {data:uploaded,error:uploadError}=await client.storage.from('profile-photos').upload(path,file,{contentType:mime,cacheControl:'60',upsert:false});
+  if(uploadError)throw new Error('Photo upload failed: '+uploadError.message);
+  const {data:publicData}=client.storage.from('profile-photos').getPublicUrl(uploaded.path);
+  if(!publicData?.publicUrl)throw new Error('The photo uploaded, but its display address could not be created.');
+  const avatarUrl=publicData.publicUrl+(publicData.publicUrl.includes('?')?'&':'?')+'v='+Date.now();
   const {data:updated,error:updateError}=await client.auth.updateUser({data:{avatar_url:avatarUrl}});
-  if(updateError)throw updateError;
-  currentUser=updated.user||currentUser;
+  if(updateError)throw new Error('The photo uploaded, but your profile could not be updated: '+updateError.message);
+  currentUser=updated?.user||currentUser;
+  if(!currentUser.user_metadata)currentUser.user_metadata={};
+  currentUser.user_metadata.avatar_url=avatarUrl;
+  const image=$('profileAvatarImage'),fallback=$('profileAvatar');
+  image.onload=()=>{image.style.display='block';fallback.style.display='none';};
+  image.onerror=()=>{image.style.display='none';fallback.style.display='grid';setProfilePhotoMessage('Your photo was saved, but it could not be displayed. Please refresh and try again.',true);};
+  image.src=avatarUrl;
   updateAuthUI();
-  setProfilePhotoMessage('Your profile photo has been updated.');
-  $('profilePhotoInput').value='';
- }finally{$('uploadProfilePhotoBtn').disabled=false;}
+  setProfilePhotoMessage('Your profile photo has been saved and updated.');
+  input.value='';
+ }catch(error){
+  setProfilePhotoMessage(error?.message||'Could not upload your photo. Please try again.',true);
+  throw error;
+ }finally{button.disabled=false;button.textContent='Upload profile photo';}
 }
 function setProfileEditMessage(msg,isError=false){const el=$('profileEditMessage');if(el){el.textContent=msg;el.style.color=isError?'#a33':'var(--muted)';}}
 async function saveProfile(){
@@ -728,6 +743,7 @@ function showOrderNotice(message){
 async function placeSelectedOrders(){
  const button=$('placeCartOrder'),message=$('checkoutMessage');
  if(!currentUser){message.textContent='Please sign in before placing an order.';openScreen('profile');return;}
+ if(button.disabled){message.textContent='Checkout is temporarily unavailable until a verified delivery quote can be calculated. No payment has been taken.';return;}
  const name=$('checkoutName').value.trim(),phone=$('checkoutPhone').value.trim(),address=$('checkoutAddress').value.trim(),note=$('checkoutNote').value.trim();
  if(!name||!phone||!address){message.textContent='Enter your delivery name, phone number and full address.';return;}
  if(!selectedItems.length){message.textContent='Your Items list is empty.';return;}
