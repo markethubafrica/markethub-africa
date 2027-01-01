@@ -272,6 +272,19 @@ footer{background:var(--forest);color:#c9d8ce;padding:28px 0;font-size:12px}.foo
  <section class="panel" style="margin-top:12px"><h3>My orders</h3><div id="myOrders">Your purchases will appear here.</div><h3 style="margin-top:18px">Orders for my shop</h3><div id="sellerOrders">Customer orders will appear here.</div><h3 style="margin-top:18px">Returns & damage reports</h3><div id="returnRequests">Return requests will appear here.</div></section>
  <div class="notice"><strong>Shop safely:</strong> Place orders through MarketHub Africa and wait for payment instructions shown for your order. Never share your password, OTP or card PIN with a seller.</div>
 </main>
+<section class="panel" id="aiSupport" style="margin:16px auto;max-width:1100px;padding:18px">
+ <h2 style="margin:0 0 6px">MarketHub AI Customer Care</h2>
+ <p style="color:var(--muted);font-size:13px">Ask our AI assistant about buying, selling, orders, delivery, payments and returns. For sensitive account issues, ask for a human support ticket.</p>
+ <div id="aiChatMessages" aria-live="polite" style="height:240px;overflow-y:auto;background:var(--soft);border-radius:12px;padding:12px;margin:12px 0">
+  <div style="padding:10px;background:white;border-radius:10px;margin-bottom:8px">Hello! I'm MarketHub AI Support. How can I help you today?</div>
+ </div>
+ <div style="display:flex;gap:8px;align-items:stretch">
+  <input id="aiChatInput" maxlength="2000" placeholder="Type your question…" style="flex:1;min-width:0">
+  <button class="btn btnlime" id="aiChatSend" type="button">Send</button>
+ </div>
+ <p id="aiChatStatus" role="status" style="font-size:12px;color:var(--muted);margin-bottom:0">Please sign in to chat with AI Support. AI replies may be imperfect; never share passwords or OTPs.</p>
+</section>
+
 <footer><div class="container footrow"><div><div class="footbrand">MarketHub <span>Africa</span></div><div>Discover. Connect. Trade.</div></div><div>Built to bring African buyers and sellers closer.<br>© 2027 MarketHub Africa · Prototype</div></div></footer>
 <script>
 const SUPABASE_URL='https://dxdkchakxmoszbkhspqw.supabase.co';
@@ -385,7 +398,31 @@ async function startOrder(productId){
  const note=prompt('Delivery note (optional):')||'';
  try{const {data,error}=await client.rpc('place_marketplace_order',{p_product_id:productId,p_quantity:quantity,p_delivery_name:deliveryName.trim(),p_delivery_phone:deliveryPhone.trim(),p_delivery_address:deliveryAddress.trim(),p_buyer_note:note});if(error)throw error;const order=data?.[0];if(!order)throw Error('Order could not be created.');alert('Order placed. Order ID: '+order.order_number+'\nTotal: '+formatPrice(order.total_amount,order.currency)+'\nPayment is not collected yet; online payment setup is still required.');await renderOrders();}catch(err){alert('Could not place order: '+err.message);}
 }
-async function setFulfillmentStatus(orderId,status){
+
+let aiSupportHistory=[];
+function addAIChatMessage(role,message){
+ const box=$('aiChatMessages'),item=document.createElement('div');
+ item.style.cssText='padding:10px;background:'+(role==='user'?'#e7f4d8':'white')+';border-radius:10px;margin-bottom:8px;white-space:pre-wrap;overflow-wrap:anywhere';
+ item.textContent=(role==='user'?'You: ':'MarketHub AI: ')+message;
+ box.appendChild(item);box.scrollTop=box.scrollHeight;
+}
+async function sendAIChat(){
+ const input=$('aiChatInput'),button=$('aiChatSend'),status=$('aiChatStatus'),message=input.value.trim();
+ if(!message)return;
+ if(!currentUser){status.textContent='Please sign in first to use AI Customer Care.';$('account').scrollIntoView({behavior:'smooth'});return;}
+ addAIChatMessage('user',message);input.value='';button.disabled=true;status.textContent='MarketHub AI is typing…';
+ try{
+  const {data,error}=await client.functions.invoke('markethub-ai-support',{body:{message,history:aiSupportHistory}});
+  if(error)throw error;
+  if(data?.error)throw new Error(data.error);
+  const reply=data?.reply||'Sorry, I could not prepare a reply. Please try again.';
+  aiSupportHistory.push({role:'user',content:message},{role:'assistant',content:reply});
+  aiSupportHistory=aiSupportHistory.slice(-8);
+  addAIChatMessage('assistant',reply);status.textContent='You are chatting with MarketHub AI Support.';
+ }catch(err){status.textContent='AI Support could not respond: '+(err.message||'Please try again later.');}
+ finally{button.disabled=false;input.focus();}
+}
+\nasync function setFulfillmentStatus(orderId,status){
  try{
   const carrier=prompt('Delivery company / carrier name (optional):')||'';
   const tracking=prompt('Tracking number (optional):')||'';
@@ -448,7 +485,7 @@ $('signOutBtn').addEventListener('click',async()=>{try{await signOut();}catch(e)
 $('verificationForm').addEventListener('submit',submitVerification);
 $('search').addEventListener('input',render);$('countryFilter').addEventListener('change',render);$('sort').addEventListener('change',render);
 $('categories').addEventListener('click',e=>{const b=e.target.closest('[data-category]');if(!b)return;activeCategory=b.dataset.category;document.querySelectorAll('.cat').forEach(x=>x.classList.toggle('active',x===b));render();});
-client.auth.onAuthStateChange((_event,session)=>{currentUser=session?.user||null;updateAuthUI();});
+ $('aiChatSend').addEventListener('click',sendAIChat);$('aiChatInput').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();sendAIChat();}});\nclient.auth.onAuthStateChange((_event,session)=>{currentUser=session?.user||null;updateAuthUI();});
 (async()=>{try{await refreshUser();}catch(e){currentUser=null;updateAuthUI();setAccountMessage('Account status could not be checked: '+e.message,true);}await render();})();
 </script>
 <!-- MarketHub Africa: Supabase shared listings and private seller verification connected. -->
