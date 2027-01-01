@@ -422,7 +422,8 @@ async function sendAIChat(){
  }catch(err){status.textContent='AI Support could not respond: '+(err.message||'Please try again later.');}
  finally{button.disabled=false;input.focus();}
 }
-\nasync function setFulfillmentStatus(orderId,status){
+
+async function setFulfillmentStatus(orderId,status){
  try{
   const carrier=prompt('Delivery company / carrier name (optional):')||'';
   const tracking=prompt('Tracking number (optional):')||'';
