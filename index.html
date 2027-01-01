@@ -567,6 +567,9 @@ html[data-theme="dark"] #themeDarkBtn[aria-pressed="false"]{background:#24372b!i
   <div id="sellerModeTools" style="display:none;margin-top:12px">
    <button id="marketplaceModeSwitch" class="btn" type="button" onclick="toggleMarketplaceMode()" style="background:#edf2ee;color:var(--forest)">Switch to Buyer mode</button>
   </div>
+  <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:10px">
+   <button class="btn" type="button" onclick="signOut().catch(e=>setAccountMessage(e.message,true))" style="background:#edf2ee;color:var(--forest)">Sign out</button>
+  </div>
   <div class="profile-section-divider" aria-hidden="true"></div>
   <section class="profile-settings-card" id="appearanceSettings" aria-labelledby="appearanceTitle">
    <div class="profile-settings-icon" aria-hidden="true">⚙️</div>
@@ -577,9 +580,6 @@ html[data-theme="dark"] #themeDarkBtn[aria-pressed="false"]{background:#24372b!i
    </div>
    <p id="themeSettingStatus" role="status" class="small">Light mode is selected. Your choice is saved on this device.</p>
   </section>
-  <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:10px">
-   <button class="btn" type="button" onclick="signOut().catch(e=>setAccountMessage(e.message,true))" style="background:#edf2ee;color:var(--forest)">Sign out</button>
-  </div>
  </section>
  <section class="panel orders-screen" style="margin-top:12px">
  <div id="buyerOrdersPanel"><h3>🛍️ My purchases</h3><div id="myOrders">Your purchases will appear here.</div></div>
@@ -851,19 +851,23 @@ function addAIChatMessage(role,message){
 }
 async function sendAIChat(){
  const input=$('aiChatInput'),button=$('aiChatSend'),status=$('aiChatStatus'),message=input.value.trim();
- if(!message)return;
+ if(!message||button.disabled)return;
  if(!currentUser){status.textContent='Please sign in first to use AI Customer Care.';$('account').scrollIntoView({behavior:'smooth'});return;}
- addAIChatMessage('user',message);input.value='';button.disabled=true;status.textContent='MarketHub AI is typing…';
+ button.disabled=true;status.textContent='MarketHub AI is preparing your answer…';
  try{
   const {data,error}=await client.functions.invoke('markethub-ai-support',{body:{message,history:aiSupportHistory}});
-  if(error)throw error;
+  if(error)throw new Error(error.message||'The support service could not be reached.');
   if(data?.error)throw new Error(data.error);
   const reply=data?.reply||'Sorry, I could not prepare a reply. Please try again.';
+  addAIChatMessage('user',message);
+  addAIChatMessage('assistant',reply);
   aiSupportHistory.push({role:'user',content:message},{role:'assistant',content:reply});
   aiSupportHistory=aiSupportHistory.slice(-8);
-  addAIChatMessage('assistant',reply);status.textContent='You are chatting with MarketHub AI Support.';
- }catch(err){status.textContent='AI Support could not respond: '+(err.message||'Please try again later.');}
- finally{button.disabled=false;input.focus();}
+  input.value='';
+  status.textContent='You are chatting with MarketHub AI Support.';
+ }catch(err){
+  status.textContent='AI Support is temporarily unavailable. Your message is still in the box, so you can try again. ('+(err.message||'Connection error')+')';
+ }finally{button.disabled=false;input.focus();}
 }
 
 async function setFulfillmentStatus(orderId,status){
@@ -1241,6 +1245,20 @@ body[data-app-screen="profile"] #personalProfile .profile-stats>div{min-width:0}
  body[data-app-screen="profile"] #account{padding:12px}
  body[data-app-screen="profile"] .profile-identity-card{gap:11px!important}
  body[data-app-screen="profile"] #personalProfile>.formgrid{padding:12px 11px 0}
+}
+</style>
+
+<style>
+/* Make the customer-care chat usable on small screens and visually consistent. */
+#aiSupport{border:1px solid var(--line);border-radius:18px}
+#aiChatMessages{overscroll-behavior:contain;scroll-behavior:smooth}
+#aiChatInput{min-height:46px;border:1px solid var(--line);border-radius:12px;padding:10px 12px}
+#aiChatSend{min-width:78px}
+#aiChatSend:disabled{opacity:.6;cursor:wait}
+@media(max-width:480px){
+ body[data-app-screen="chat"] #aiSupport{padding:12px!important;margin:0!important;border-radius:14px}
+ body[data-app-screen="chat"] #aiChatMessages{height:calc(100dvh - 270px);min-height:200px}
+ #aiChatInput{font-size:16px}
 }
 </style>
 
