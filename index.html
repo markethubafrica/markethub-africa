@@ -767,6 +767,10 @@ function orderProgress(status){
 }
 async function renderOrders(){
  if(!currentUser)return;
+ const role=currentUser.user_metadata?.account_type||'buyer';
+ const buyerPanel=$('buyerOrdersPanel'),sellerPanel=$('sellerOrdersPanel');
+ if(buyerPanel)buyerPanel.style.display=role==='seller'?'none':'block';
+ if(sellerPanel)sellerPanel.style.display=role==='seller'?'block':'none';
  const [buyer,seller,returns]=await Promise.all([
   client.from('orders').select('*').eq('buyer_id',currentUser.id).order('created_at',{ascending:false}),
   client.from('orders').select('*').eq('seller_id',currentUser.id).order('created_at',{ascending:false}),
@@ -859,6 +863,7 @@ document.addEventListener('DOMContentLoaded',function(){
  window.addEventListener('hashchange',syncFromHistory);
  window.marketHubOpenScreen=openScreen;
  openScreen(screens.includes(location.hash.slice(1))?location.hash.slice(1):'home');
+ if(currentUser)updateAuthUI();
  if($('placeCartOrder'))$('placeCartOrder').addEventListener('click',placeSelectedOrders);
 });
 </script>
