@@ -793,6 +793,27 @@ async function setFulfillmentStatus(orderId,status){
   alert('Order tracking updated.');await renderOrders();
  }catch(err){alert('Could not update order: '+err.message);}
 }
+async function requestDeliveryCode(orderId){
+ try{
+  const {data,error}=await client.rpc('buyer_issue_delivery_code',{p_order_id:orderId});
+  if(error)throw error;
+  if(!data)throw Error('Could not create a delivery code. Please try again.');
+  alert('YOUR DELIVERY CONFIRMATION CODE: '+data+'\\n\\nGive this code to the courier only when your parcel is physically handed to you. It expires after 24 hours. Do not share it over chat or before receiving your order.');
+  await renderOrders();
+ }catch(err){alert('Could not get delivery code: '+err.message);}
+}
+async function confirmBuyerReceipt(orderId){
+ try{
+  const code=prompt('Enter the 6-digit code shown by the buyer AFTER you hand over the parcel:');
+  if(!code)return;
+  if(!/^\\d{6}$/.test(code.trim()))throw Error('Enter the 6-digit delivery code.');
+  const {data,error}=await client.rpc('seller_confirm_delivery',{p_order_id:orderId,p_delivery_code:code.trim()});
+  if(error)throw error;
+  if(data!==true)throw Error('Code is incorrect, expired, or locked. Ask the buyer to generate a new code if it has expired.');
+  alert('Delivery confirmed. The order is now marked as delivered.');
+  await renderOrders();
+ }catch(err){alert('Could not confirm delivery: '+err.message);}
+}
 async function requestOrderReturn(orderId){
  try{
   const reason=prompt('Reason: type damaged, wrong_item, missing_parts, not_as_described, or other','damaged');
@@ -826,8 +847,8 @@ async function renderOrders(){
  ]);
  const date=v=>v?new Date(v).toLocaleString():'Not yet';
  const timeline=o=>'<div style="font-size:12px;color:var(--muted);margin-top:6px">Ordered: '+date(o.created_at)+'<br>Confirmed: '+date(o.confirmed_at)+'<br>Packaged: '+date(o.packaged_at)+'<br>Shipped: '+date(o.shipped_at)+'<br>Delivered: '+date(o.delivered_at)+(o.carrier_name?'<br>Carrier: '+esc(o.carrier_name):'')+(o.tracking_number?'<br>Tracking ID: '+esc(o.tracking_number):'')+'</div>';
- const drawBuyer=rows=>rows?.length?rows.map(o=>'<div style="padding:12px 0;border-bottom:1px solid var(--line)"><strong>'+esc(o.order_number)+'</strong> · '+esc(o.product_title)+'<div style="font-size:12px;color:var(--muted)">Qty '+o.quantity+' · '+formatPrice(o.total_amount,o.currency)+' · '+esc(orderStatusLabel(o.order_status))+' · Payment: '+esc(o.payment_status)+'</div>'+orderProgress(o.order_status)+timeline(o)+(o.order_status==='delivered'?'<button class="secondary" onclick="requestOrderReturn(\''+o.id+'\')">Report damage / request return</button> <button class="secondary" onclick="rateOrder(\''+o.id+'\',\''+o.product_id+'\',\''+o.seller_id+'\')">Rate product</button>':'')+'</div>').join(''):'<div class="empty">No orders yet.</div>';
- const drawSeller=rows=>rows?.length?rows.map(o=>'<div style="padding:12px 0;border-bottom:1px solid var(--line)"><strong>'+esc(o.order_number)+'</strong> · '+esc(o.product_title)+'<div style="font-size:12px;color:var(--muted)">Qty '+o.quantity+' · '+formatPrice(o.total_amount,o.currency)+' · '+esc(orderStatusLabel(o.order_status))+' · Payment: '+esc(o.payment_status)+'</div>'+'<div style="margin-top:8px;padding:10px;background:#f4f8f4;border-radius:10px;font-size:12px"><strong>Buyer delivery details for this order</strong><br>Name: '+esc(o.delivery_name||'Not provided')+'<br>Phone: '+esc(o.delivery_phone||'Not provided')+'<br>Address: '+esc(o.delivery_address||'Not provided')+'</div>'+orderProgress(o.order_status)+timeline(o)+(o.payment_status==='paid'&&o.order_status==='placed'?'<button class="secondary" onclick="setFulfillmentStatus(\''+o.id+'\',\'accepted\')">Confirm order</button>':'')+(o.payment_status==='paid'&&o.order_status==='accepted'?'<button class="secondary" onclick="setFulfillmentStatus(\''+o.id+'\',\'processing\')">Mark packaged</button>':'')+(o.payment_status==='paid'&&o.order_status==='processing'?'<button class="secondary" onclick="setFulfillmentStatus(\''+o.id+'\',\'shipped\')">Mark shipped</button>':'')+(o.payment_status==='paid'&&o.order_status==='shipped'?'<button class="secondary" onclick="setFulfillmentStatus(\''+o.id+'\',\'delivered\')">Mark delivered</button>':'')+'</div>').join(''):'<div class="empty">No shop orders yet.</div>';
+ const drawBuyer=rows=>rows?.length?rows.map(o=>'<div style="padding:12px 0;border-bottom:1px solid var(--line)"><strong>'+esc(o.order_number)+'</strong> · '+esc(o.product_title)+'<div style="font-size:12px;color:var(--muted)">Qty '+o.quantity+' · '+formatPrice(o.total_amount,o.currency)+' · '+esc(orderStatusLabel(o.order_status))+' · Payment: '+esc(o.payment_status)+'</div>'+orderProgress(o.order_status)+timeline(o)+(o.payment_status==='paid'&&o.order_status==='shipped'?'<button class="secondary" onclick="requestDeliveryCode(\''+o.id+'\')">Get delivery confirmation code</button><div style="font-size:11px;color:var(--muted)">Show this code to the courier only when your parcel is physically handed to you.</div>':'')+(o.order_status==='delivered'?'<button class="secondary" onclick="requestOrderReturn(\''+o.id+'\')">Report damage / request return</button> <button class="secondary" onclick="rateOrder(\''+o.id+'\',\''+o.product_id+'\',\''+o.seller_id+'\')">Rate product</button>':'')+'</div>').join(''):'<div class="empty">No orders yet.</div>';
+ const drawSeller=rows=>rows?.length?rows.map(o=>'<div style="padding:12px 0;border-bottom:1px solid var(--line)"><strong>'+esc(o.order_number)+'</strong> · '+esc(o.product_title)+'<div style="font-size:12px;color:var(--muted)">Qty '+o.quantity+' · '+formatPrice(o.total_amount,o.currency)+' · '+esc(orderStatusLabel(o.order_status))+' · Payment: '+esc(o.payment_status)+'</div>'+'<div style="margin-top:8px;padding:10px;background:#f4f8f4;border-radius:10px;font-size:12px"><strong>Buyer delivery details for this order</strong><br>Name: '+esc(o.delivery_name||'Not provided')+'<br>Phone: '+esc(o.delivery_phone||'Not provided')+'<br>Address: '+esc(o.delivery_address||'Not provided')+'</div>'+orderProgress(o.order_status)+timeline(o)+(o.payment_status==='paid'&&o.order_status==='placed'?'<button class="secondary" onclick="setFulfillmentStatus(\''+o.id+'\',\'accepted\')">Confirm order</button>':'')+(o.payment_status==='paid'&&o.order_status==='accepted'?'<button class="secondary" onclick="setFulfillmentStatus(\''+o.id+'\',\'processing\')">Mark packaged</button>':'')+(o.payment_status==='paid'&&o.order_status==='processing'?'<button class="secondary" onclick="setFulfillmentStatus(\''+o.id+'\',\'shipped\')">Mark shipped</button>':'')+(o.payment_status==='paid'&&o.order_status==='shipped'?'<button class="secondary" onclick="confirmBuyerReceipt(\''+o.id+'\')">Confirm buyer received order</button><div style="font-size:11px;color:var(--muted)">Only enter the buyer’s code after handing over the parcel.</div>':'')+'</div>').join(''):'<div class="empty">No shop orders yet.</div>';
  $('myOrders').innerHTML=buyer.error?'<div class="empty">Could not load orders.</div>':drawBuyer(buyer.data);
  $('sellerOrders').innerHTML=seller.error?'<div class="empty">Could not load shop orders.</div>':drawSeller(seller.data);
  if($('returnRequests'))$('returnRequests').innerHTML=returns.error?'<div class="empty">Could not load return requests.</div>':(returns.data?.length?returns.data.map(r=>'<div style="padding:8px 0;border-bottom:1px solid var(--line)"><strong>'+esc(r.return_number)+'</strong> · '+esc(r.reason)+' · '+esc(r.status)+'<div>'+esc(r.description)+'</div></div>').join(''):'<div class="empty">No return requests.</div>');
