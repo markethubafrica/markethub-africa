@@ -140,8 +140,62 @@ footer{margin-top:25px}
 }
 @media(max-width:380px){.trust small{display:none}.hero h1{font-size:34px}}
 </style>
+
+<style>
+/* Compact home layout and fixed app navigation */
+html{scroll-padding-top:18px}
+body{padding-bottom:76px}
+.hero{padding-top:28px;padding-bottom:30px}
+.hero h1{font-size:clamp(32px,4.5vw,50px);margin:12px 0 10px}
+.hero p{margin-bottom:16px}
+.hero-card{display:none}
+main{padding-top:16px}
+.trust-row{gap:8px;margin-bottom:16px}
+.trust{padding:10px 12px}
+.trusticon{width:34px;height:34px}
+.sectionhead{margin:18px 0 10px}
+.sectionhead h2{font-size:21px}
+.categories{grid-template-columns:repeat(6,minmax(105px,1fr));gap:8px;overflow-x:auto;padding:2px 1px 8px;scrollbar-width:thin}
+.cat{padding:10px 7px;border-radius:12px}
+.cat .ico{width:34px;height:34px;margin-bottom:5px;font-size:18px}
+.market{margin-top:16px;padding:15px}
+.marketbar{margin-bottom:8px}
+.marketbar h2{font-size:21px}
+.searchrow{margin:10px 0;gap:8px}
+.productgrid{gap:10px}
+.productphoto{height:135px}
+.productbody{padding:10px}
+.panel{margin-top:16px;padding:16px}
+#account,#sell,#verification,#myOrders,#aiSupport{scroll-margin-top:18px}
+.bottom-nav{position:fixed;z-index:1000;left:0;right:0;bottom:0;display:grid;grid-template-columns:repeat(5,1fr);gap:2px;padding:7px 6px calc(7px + env(safe-area-inset-bottom));background:rgba(255,255,255,.97);border-top:1px solid #dfe8e0;box-shadow:0 -5px 22px rgba(16,39,31,.10);backdrop-filter:blur(12px)}
+.bottom-nav a{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-height:48px;text-decoration:none;color:#607168;font-size:10px;font-weight:750;border-radius:10px}
+.bottom-nav a span:first-child{font-size:19px;line-height:1.2}
+.bottom-nav a.active,.bottom-nav a:hover{color:#176b45;background:#edf7ef}
+@media(max-width:650px){
+ body{padding-bottom:75px}
+ .hero{padding:22px 0 24px}
+ .hero h1{font-size:32px;letter-spacing:-1.2px}
+ .hero p{font-size:13px;line-height:1.5;margin-bottom:12px}
+ .heroactions .btn{padding:10px 13px;font-size:12px}
+ .trust-row{grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin-bottom:12px}
+ .trust{padding:8px 5px;text-align:center}
+ .trusticon{width:30px;height:30px;margin:0 auto 4px;font-size:16px}
+ .trust strong{font-size:10px}
+ .trust small{display:none}
+ .sectionhead{margin:14px 0 8px}
+ .categories{grid-template-columns:repeat(6,100px)}
+ .market{margin-top:12px}
+ .marketbar h2{font-size:19px}
+ .productphoto{height:112px}
+ .productbody h3{font-size:12px;min-height:0}
+ .price{font-size:16px}
+ .productdesc{font-size:11px}
+ .bottom-nav a{font-size:9px}
+}
+</style>
+
 </head>
-<body>
+<body id="home">
 <div class="topbar"><div class="container"><span>🌍 Connecting buyers and sellers across Africa</span><span>Shop smart · Support local businesses</span></div></div>
 <header>
  <div class="container">
@@ -553,4 +607,13 @@ client.auth.onAuthStateChange((_event,session)=>{currentUser=session?.user||null
 (async()=>{try{await refreshUser();}catch(e){currentUser=null;updateAuthUI();setAccountMessage('Account status could not be checked: '+e.message,true);}await render();})();
 </script>
 <!-- MarketHub Africa: Supabase shared listings and private seller verification connected. -->
+
+<nav class="bottom-nav" aria-label="Main navigation">
+ <a href="#home" class="active"><span>⌂</span><span>Home</span></a>
+ <a href="#market"><span>⌕</span><span>Shop</span></a>
+ <a href="#sell"><span>＋</span><span>Sell</span></a>
+ <a href="#myOrders"><span>▤</span><span>Orders</span></a>
+ <a href="#account"><span>♙</span><span>Profile</span></a>
+</nav>
+
 </body></html>
