@@ -629,18 +629,19 @@ html[data-theme="dark"] #themeDarkBtn[aria-pressed="false"]{background:#24372b!i
 </div>
 
 <section class="panel" id="aiSupport" style="margin:16px auto;max-width:1100px;padding:18px">
- <h2 style="margin:0 0 6px">MarketHub AI Customer Care</h2>
- <p style="color:var(--muted);font-size:13px">Ask our AI assistant about buying, selling, orders, delivery, payments and returns. For sensitive account issues, ask for a human support ticket.</p>
+ <h2 style="margin:0 0 6px">MarketHub Support</h2>
+ <p style="color:var(--muted);font-size:13px">Get help with your account, orders, buying and selling. Never share your password, PIN or one-time codes.</p>
  <div id="aiChatMessages" aria-live="polite" style="height:240px;overflow-y:auto;background:var(--soft);border-radius:12px;padding:12px;margin:12px 0">
-  <div style="padding:10px;background:white;border-radius:10px;margin-bottom:8px">Hello! I'm MarketHub AI Support. How can I help you today?</div>
+  <div style="padding:10px;background:white;border-radius:10px;margin-bottom:8px">Welcome to MarketHub Support. How can we help you today?</div>
  </div>
  <div style="display:flex;gap:8px;align-items:stretch">
   <input id="aiChatInput" maxlength="2000" placeholder="Type your question…" style="flex:1;min-width:0">
   <button class="btn btnlime" id="aiChatSend" type="button">Send</button>
  </div>
- <p id="aiChatStatus" role="status" style="font-size:12px;color:var(--muted);margin-bottom:0">Please sign in to chat with AI Support. AI replies may be imperfect; never share passwords or OTPs.</p>
+ <p id="aiChatStatus" role="status" style="font-size:12px;color:var(--muted);margin-bottom:0">Sign in to use support. Never share your password, PIN or one-time codes.</p>
 </section>
 
+<style id="mh-support-private-screen">/* Keep the support workspace off the public welcome and sign-up pages. It is shown only when a signed-in user opens the Support tab. */body:not([data-app-screen="chat"]) #aiSupport{display:none!important}body:not(.authenticated) #aiSupport{display:none!important}</style>
 <footer><div class="container footrow"><div><div class="footbrand">MarketHub <span>Africa</span></div><div>Discover. Connect. Trade.</div><div class="mh-official-badge" aria-label="Official MarketHub Africa website"><span class="mh-badge-check">✓</span><span><strong>Official MarketHub Africa</strong><small>You’re on our real website</small></span></div></div><div>Built to bring African buyers and sellers closer.<br>© 2027 MarketHub Africa</div></div></footer>
 <style id="mh-official-footer-badge">
 .mh-official-badge{display:inline-flex;align-items:center;gap:10px;margin-top:16px;padding:9px 13px;border:1px solid rgba(34,197,94,.35);border-radius:999px;background:rgba(34,197,94,.08);color:var(--text);font-size:12px}
