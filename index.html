@@ -679,33 +679,32 @@ client.auth.onAuthStateChange((_event,session)=>{currentUser=session?.user||null
  if(!main||!nav)return;
  const mark=(selector,screen)=>{const el=document.querySelector(selector);if(el)el.setAttribute('data-app-screen-view',screen);};
  mark('#market','home');mark('#categories','shop');mark('#sell','sell');mark('#verification','sell');
- mark('#account','profile');mark('#aiSupport','chat');
+ mark('#account','profile');
  const orderPanel=document.querySelector('.orders-screen');if(orderPanel)orderPanel.setAttribute('data-app-screen-view','orders');
- const screens=['home','shop','sell','orders','chat','profile'];
+ const screens=['home','shop','sell','orders','profile'];
  nav.querySelectorAll('a').forEach((link,index)=>{link.href='#'+screens[index];link.dataset.screen=screens[index];});
  function openScreen(screen){
   if(!screens.includes(screen))screen='home';
   document.body.dataset.appScreen=screen;
   nav.querySelectorAll('a').forEach(link=>link.classList.toggle('active',link.dataset.screen===screen));
-  const titles={home:'Home',shop:'Shop',sell:'Sell',orders:'Orders',chat:'Customer Care',profile:'Profile'};
+  const titles={home:'Home',shop:'Shop',sell:'Sell',orders:'Orders',profile:'Profile'};
   document.title=titles[screen]+' | MarketHub Africa';
   window.scrollTo({top:0,behavior:'instant'});
   history.replaceState(null,'','#'+screen);
  }
  nav.addEventListener('click',event=>{const link=event.target.closest('a[data-screen]');if(!link)return;event.preventDefault();openScreen(link.dataset.screen);});
- document.addEventListener('click',event=>{const link=event.target.closest('a[href^="#"]');if(!link||link.dataset.screen)return;const target=link.getAttribute('href').slice(1);const routes={market:'shop',categories:'shop',sell:'sell',verification:'sell',myOrders:'orders',sellerOrders:'orders',account:'profile',aiSupport:'chat',home:'home'};if(routes[target]){event.preventDefault();openScreen(routes[target]);}});
+ document.addEventListener('click',event=>{const link=event.target.closest('a[href^="#"]');if(!link||link.dataset.screen)return;const target=link.getAttribute('href').slice(1);const routes={market:'shop',categories:'shop',sell:'sell',verification:'sell',myOrders:'orders',sellerOrders:'orders',account:'profile',aiSupport:'profile',home:'home'};if(routes[target]){event.preventDefault();openScreen(routes[target]);}});
  window.addEventListener('hashchange',()=>{const screen=location.hash.slice(1);if(screens.includes(screen))openScreen(screen);});
  window.marketHubOpenScreen=openScreen;
  openScreen(screens.includes(location.hash.slice(1))?location.hash.slice(1):'home');
 })();
 </script>
 
-<nav class="bottom-nav" aria-label="Main navigation" style="grid-template-columns:repeat(6,minmax(0,1fr))">
+<nav class="bottom-nav" aria-label="Main navigation" style="grid-template-columns:repeat(5,minmax(0,1fr))">
  <a href="#home" class="active"><span>⌂</span><span>Home</span></a>
  <a href="#shop"><span>⌕</span><span>Shop</span></a>
  <a href="#sell"><span>＋</span><span>Sell</span></a>
  <a href="#orders"><span>▤</span><span>Orders</span></a>
- <a href="#chat"><span>✉</span><span>Chat</span></a>
  <a href="#profile"><span>♙</span><span>Profile</span></a>
 </nav>
 
