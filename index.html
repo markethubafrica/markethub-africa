@@ -901,6 +901,7 @@ document.addEventListener('DOMContentLoaded',function(){
   if(!screens.includes(screen))screen='home';
   document.body.dataset.appScreen=screen;
   if(screen==='orders'&&currentUser)renderOrders();
+  if(screen==='sell'&&currentUser&&typeof loadSellerVerificationStatus==='function')loadSellerVerificationStatus();
   nav.querySelectorAll('a').forEach(link=>{const active=link.dataset.screen===screen;link.classList.toggle('active',active);if(active)link.setAttribute('aria-current','page');else link.removeAttribute('aria-current');});
   const pages={home:['Home','Discover products from sellers across Africa.'],items:['Items','Review selected goods and place your order.'],sell:['Sell','List and manage products in your shop.'],orders:['Orders','Track order approval, packing and delivery.'],profile:['Profile','Manage your personal account and seller details.']};
   const page=pages[screen];
