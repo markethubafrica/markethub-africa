@@ -274,6 +274,57 @@ body[data-app-screen="items"] main{padding-bottom:110px}
 @media(max-width:420px){.cart-line{grid-template-columns:58px 1fr auto;gap:8px}.cart-line img{width:58px;height:58px}}
 </style>
 
+
+<style id="markethub-theme-styles">
+html[data-theme="dark"]{color-scheme:dark}
+html[data-theme="dark"] body{background:#0d1511!important;color:#e5eee8!important}
+html[data-theme="dark"] main{color:#e5eee8}
+html[data-theme="dark"] .panel,
+html[data-theme="dark"] .market,
+html[data-theme="dark"] .trust,
+html[data-theme="dark"] .cat,
+html[data-theme="dark"] .product,
+html[data-theme="dark"] .cart-line,
+html[data-theme="dark"] .order-card,
+html[data-theme="dark"] .orders-screen,
+html[data-theme="dark"] #appearanceSettings{background:#17231c!important;color:#e5eee8!important;border-color:#304238!important}
+html[data-theme="dark"] .panelhead p,
+html[data-theme="dark"] .sectionhead p,
+html[data-theme="dark"] .marketbar p,
+html[data-theme="dark"] .productmeta,
+html[data-theme="dark"] .productdesc,
+html[data-theme="dark"] .field small,
+html[data-theme="dark"] .small,
+html[data-theme="dark"] .muted{color:#a9b9af!important}
+html[data-theme="dark"] input,
+html[data-theme="dark"] select,
+html[data-theme="dark"] textarea{background:#0f1913!important;color:#e5eee8!important;border-color:#405347!important}
+html[data-theme="dark"] input::placeholder,
+html[data-theme="dark"] textarea::placeholder{color:#91a397}
+html[data-theme="dark"] .productphoto,
+html[data-theme="dark"] .cat .ico,
+html[data-theme="dark"] .trusticon{background:#24372b!important;color:#dce9df}
+html[data-theme="dark"] .secure{background:#203629!important;border-color:#365744!important;color:#d7eadc!important}
+html[data-theme="dark"] .notice{background:#3a3020!important;border-color:#69542d!important;color:#f4dfb5!important}
+html[data-theme="dark"] .bottom-nav{background:#111c15!important;border-color:#304238!important}
+html[data-theme="dark"] .bottom-nav a{color:#c4d2c8!important}
+html[data-theme="dark"] .bottom-nav a.active{color:#c8ed83!important}
+html[data-theme="dark"] .cart-line,
+html[data-theme="dark"] .order-progress span{border-color:#304238!important}
+html[data-theme="dark"] #themeLightBtn[aria-pressed="true"]{background:#c8ed83!important;color:#10271f!important}
+html[data-theme="dark"] #themeDarkBtn[aria-pressed="true"]{background:#c8ed83!important;color:#10271f!important}
+html[data-theme="dark"] #themeLightBtn[aria-pressed="false"]{background:#24372b!important;color:#e5eee8!important}
+html[data-theme="dark"] #themeDarkBtn[aria-pressed="false"]{background:#24372b!important;color:#e5eee8!important}
+</style>
+<script>
+(function(){
+ try{
+  var saved=localStorage.getItem('markethub_theme');
+  if(saved==='dark'||saved==='light')document.documentElement.setAttribute('data-theme',saved);
+ }catch(e){}
+})();
+</script>
+
 </head>
 <body id="home">
 <div class="topbar"><div class="container"><span>🌍 Connecting buyers and sellers across Africa</span><span>Shop smart · Support local businesses</span></div></div>
@@ -344,6 +395,15 @@ body[data-app-screen="items"] main{padding-bottom:110px}
  </section>
 
  <section class="panel" id="account">
+<section class="panel" id="appearanceSettings" aria-labelledby="appearanceTitle">
+  <div class="panelhead"><h2 id="appearanceTitle">⚙️ Appearance settings</h2><p>Choose how MarketHub Africa looks on this device.</p></div>
+  <div style="display:flex;gap:10px;flex-wrap:wrap">
+   <button class="btn btnlime" id="themeLightBtn" type="button" aria-pressed="true">☀️ Light mode</button>
+   <button class="btn" id="themeDarkBtn" type="button" style="background:#183b2e;color:#fff" aria-pressed="false">🌙 Dark mode</button>
+  </div>
+  <p id="themeSettingStatus" role="status" class="small" style="margin:10px 0 0;color:var(--muted)">Light mode is selected.</p>
+ </section>
+ 
   <div id="signedInPanel" style="display:none">
    <div class="panelhead"><h2 id="welcomeTitle">Welcome to MarketHub Africa 👋</h2><p id="welcomeSubtitle">Your marketplace is ready.</p></div>
    <div style="display:flex;gap:10px;flex-wrap:wrap">
@@ -766,6 +826,8 @@ async function placeSelectedOrders(){
 }
 
 async function startOrder(productId){
+ alert('Ordering is temporarily unavailable. MarketHub must calculate and confirm a real delivery fee before creating an order or taking payment. Please try again when checkout is ready.');
+ return;
  if(!currentUser){alert('Please sign in before placing an order.');$('account').scrollIntoView({behavior:'smooth'});return;}
  const product=productsCache.find(p=>p.id===productId);if(!product){alert('This product is no longer available. Refresh and try again.');return;}
  if((currentUser.user_metadata||{}).account_type==='seller'){alert('Please use a buyer account to place an order.');return;}
@@ -1118,6 +1180,33 @@ document.getElementById('adminDashboard')?.addEventListener('click',async e=>{
 });
 client.auth.onAuthStateChange(()=>setTimeout(checkMarketHubAdminAccess,0));
 document.addEventListener('DOMContentLoaded',()=>setTimeout(checkMarketHubAdminAccess,0));
+</script>
+
+
+<script>
+document.addEventListener('DOMContentLoaded',function(){
+ const light=document.getElementById('themeLightBtn');
+ const dark=document.getElementById('themeDarkBtn');
+ const status=document.getElementById('themeSettingStatus');
+ if(!light||!dark)return;
+ function applyTheme(theme){
+  const selected=theme==='dark'?'dark':'light';
+  document.documentElement.setAttribute('data-theme',selected);
+  try{localStorage.setItem('markethub_theme',selected);}catch(e){}
+  light.setAttribute('aria-pressed',String(selected==='light'));
+  dark.setAttribute('aria-pressed',String(selected==='dark'));
+  light.classList.toggle('btnlime',selected==='light');
+  dark.classList.toggle('btnlime',selected==='dark');
+  status.textContent=(selected==='dark'?'Dark':'Light')+' mode is selected. Your choice is saved on this device.';
+  const meta=document.querySelector('meta[name="theme-color"]');
+  if(meta)meta.content=selected==='dark'?'#0d1511':'#10271f';
+ }
+ light.addEventListener('click',()=>applyTheme('light'));
+ dark.addEventListener('click',()=>applyTheme('dark'));
+ let initial='light';
+ try{const saved=localStorage.getItem('markethub_theme');if(saved==='dark'||saved==='light')initial=saved;}catch(e){}
+ applyTheme(initial);
+});
 </script>
 
 </body></html>
