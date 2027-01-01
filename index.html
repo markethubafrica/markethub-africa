@@ -351,6 +351,7 @@ body[data-app-screen="items"] main{padding-bottom:110px}
     <a class="btn" href="#sell" style="background:#edf2ee;color:var(--forest)">＋ List a product</a>
     <a class="btn" href="#verification" style="background:#edf2ee;color:var(--forest)">🛡️ Seller verification</a>
    </div>
+   <button class="btn" id="adminOpenBtn" type="button" style="display:none;margin-top:12px;background:#123b2b;color:white" onclick="openAdminDashboard()">🛡️ MarketHub Admin Dashboard</button>
    <div class="secure" style="margin-top:16px">Your account is connected. Browse approved listings, contact sellers directly, or manage your own listings below.</div>
   </div>
   <div id="authChoice">
@@ -522,6 +523,26 @@ body[data-app-screen="items"] main{padding-bottom:110px}
 </section>
  <div class="notice"><strong>Shop safely:</strong> Place orders through MarketHub Africa and wait for payment instructions shown for your order. Never share your password, OTP or card PIN with a seller.</div>
 </main>
+ 
+<div id="adminDashboard" role="dialog" aria-modal="true" aria-labelledby="adminDashboardTitle" style="display:none;position:fixed;inset:0;z-index:5000;background:#06170feF;overflow:auto;padding:14px">
+ <div style="max-width:1100px;margin:18px auto;background:#f7faf7;color:#173326;border-radius:18px;padding:18px;min-height:80vh">
+  <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap">
+   <div><div style="font-size:11px;letter-spacing:2px;font-weight:800;color:#557365">MARKETHUB AFRICA</div><h2 id="adminDashboardTitle" style="margin:4px 0">Admin Dashboard</h2><p style="margin:0;color:#64766b">Private marketplace operations and safety controls.</p></div>
+   <button class="btn" type="button" onclick="closeAdminDashboard()" style="background:#e5eee8;color:#173326">Close ✕</button>
+  </div>
+  <div id="adminStatus" role="status" style="margin:14px 0;padding:12px;background:#eaf3ed;border-radius:10px">Loading secure admin workspace…</div>
+  <div id="adminStats" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:9px;margin:12px 0"></div>
+  <div style="display:grid;gap:14px">
+   <section style="background:white;border:1px solid #dce8df;border-radius:14px;padding:14px"><h3>🪪 Seller verification queue</h3><div id="adminVerifications">Loading…</div></section>
+   <section style="background:white;border:1px solid #dce8df;border-radius:14px;padding:14px"><h3>🛍️ Product moderation</h3><div id="adminProducts">Loading…</div></section>
+   <section style="background:white;border:1px solid #dce8df;border-radius:14px;padding:14px"><h3>📦 Marketplace orders</h3><div id="adminOrders">Loading…</div></section>
+   <section style="background:white;border:1px solid #dce8df;border-radius:14px;padding:14px"><h3>↩️ Returns and complaints</h3><div id="adminReturns">Loading…</div></section>
+   <section style="background:white;border:1px solid #dce8df;border-radius:14px;padding:14px"><h3>🧾 Admin activity log</h3><div id="adminAudit">Loading…</div></section>
+  </div>
+  <p style="font-size:12px;color:#64766b;margin:16px 0 0">Admin access is restricted by database permissions. Identity photos are private. Refunds cannot be marked complete here until a payment provider is connected and the refund is confirmed.</p>
+ </div>
+</div>
+
 <section class="panel" id="aiSupport" style="margin:16px auto;max-width:1100px;padding:18px">
  <h2 style="margin:0 0 6px">MarketHub AI Customer Care</h2>
  <p style="color:var(--muted);font-size:13px">Ask our AI assistant about buying, selling, orders, delivery, payments and returns. For sensitive account issues, ask for a human support ticket.</p>
@@ -989,4 +1010,76 @@ function viewSellerProfile(productId){
  box.innerHTML='<div style="padding:14px;background:#edf7ef;border-radius:14px"><strong style="font-size:19px">'+esc(p.seller_display_name||p.seller_username||"MarketHub seller")+'</strong><div>@'+esc(p.seller_username||"seller")+' · '+esc(p.seller_public_id||"MarketHub member")+'</div><p>'+(p.seller_is_verified?"✓ Verified seller":"Seller not yet verified")+'</p></div><p><b>Store:</b> '+esc(p.business_name||p.seller_business_name||"Independent seller")+'</p><p><b>Location:</b> '+esc([p.city,p.country].filter(Boolean).join(", ")||"Not provided")+'</p><p><b>About:</b> '+esc(p.seller_about||"No public introduction added.")+'</p><p><b>Active listings:</b> '+rows.length+'</p><h3>Products from this seller</h3>'+(rows.map(x=>'<p>'+esc(x.title||x.name)+' · '+formatPrice(x.price,x.currency)+'</p>').join("")||'<p>No active listings.</p>');
  document.getElementById("publicSellerProfile").style.display="flex";
 }
-</script></body></html>
+</script>
+<script>
+async function checkMarketHubAdminAccess(){
+ const button=document.getElementById('adminOpenBtn');
+ if(!button)return;
+ button.style.display='none';
+ if(!currentUser)return;
+ try{
+  const {data,error}=await client.from('admin_users').select('user_id,role').eq('user_id',currentUser.id).maybeSingle();
+  if(error)throw error;
+  button.style.display=data?'inline-flex':'none';
+ }catch(e){console.warn('Admin access check unavailable:',e.message);}
+}
+function openAdminDashboard(){
+ if(!currentUser){alert('Please sign in first.');return;}
+ const modal=document.getElementById('adminDashboard');
+ if(modal)modal.style.display='block';
+ loadAdminDashboard().catch(e=>{document.getElementById('adminStatus').textContent='Could not load admin data: '+e.message;});
+}
+function closeAdminDashboard(){const modal=document.getElementById('adminDashboard');if(modal)modal.style.display='none';}
+function adminCard(title,value){return '<div style="background:white;border:1px solid #dce8df;border-radius:12px;padding:12px"><div style="font-size:12px;color:#64766b">'+esc(title)+'</div><strong style="font-size:24px">'+esc(value)+'</strong></div>';}
+function adminEmpty(text){return '<p style="color:#64766b">'+esc(text)+'</p>';}
+async function loadAdminDashboard(){
+ const status=document.getElementById('adminStatus');status.textContent='Checking your administrator permissions…';
+ const {data:admin,error:adminError}=await client.from('admin_users').select('role').eq('user_id',currentUser.id).maybeSingle();
+ if(adminError)throw adminError;
+ if(!admin){status.textContent='This account has not been granted administrator access.';return;}
+ status.textContent='Signed in with '+admin.role.replace('_',' ')+' permissions. Sensitive actions are recorded.';
+ const [profiles,products,verifications,orders,returns,audit]=await Promise.all([
+  client.from('profiles').select('id,display_name,username,public_id,country,account_type,is_verified,created_at').order('created_at',{ascending:false}).limit(100),
+  client.from('products').select('id,seller_id,title,category,price,currency,country,status,created_at').order('created_at',{ascending:false}).limit(100),
+  client.from('seller_verification').select('id,seller_id,photo_path,status,submitted_at').order('submitted_at',{ascending:false}).limit(100),
+  client.from('orders').select('id,order_number,buyer_id,seller_id,product_title,quantity,total_amount,currency,delivery_name,delivery_phone,delivery_address,payment_status,order_status,created_at').order('created_at',{ascending:false}).limit(50),
+  client.from('return_requests').select('id,return_number,order_id,buyer_id,seller_id,reason,description,status,resolution_note,created_at').order('created_at',{ascending:false}).limit(50),
+  client.from('admin_audit').select('action,target_type,target_id,details,created_at').order('created_at',{ascending:false}).limit(20)
+ ]);
+ for(const x of [profiles,products,verifications,orders,returns,audit])if(x.error)throw x.error;
+ const ps=profiles.data||[],goods=products.data||[],vs=verifications.data||[],os=orders.data||[],rs=returns.data||[],logs=audit.data||[];
+ const people=Object.fromEntries(ps.map(p=>[p.id,p]));
+ document.getElementById('adminStats').innerHTML=[
+  adminCard('Members',ps.length),adminCard('Sellers',ps.filter(p=>p.account_type==='seller').length),
+  adminCard('Products',goods.length),adminCard('Pending selfies',vs.filter(v=>v.status==='pending').length),
+  adminCard('Orders',os.length),adminCard('Open returns',rs.filter(r=>!['closed','rejected','refunded'].includes(r.status)).length)
+ ].join('');
+ document.getElementById('adminVerifications').innerHTML=vs.length?vs.map(v=>{
+  const p=people[v.seller_id]||{},label=p.display_name||p.username||'Seller';
+  return '<article style="padding:12px 0;border-bottom:1px solid #e5eee8"><b>'+esc(label)+'</b> · '+esc(p.public_id||'No public ID')+'<div style="font-size:12px;color:#64766b">'+esc(p.country||'Country not set')+' · '+esc(v.status)+' · '+esc(new Date(v.submitted_at).toLocaleString())+'</div><div id="adminPhoto_'+esc(v.id)+'" style="margin:8px 0"></div>'+(v.status==='pending'?'<button class="btn btnlime" type="button" data-admin-action="verify" data-id="'+esc(v.id)+'" data-status="approved">Approve seller</button> <button class="btn" type="button" data-admin-action="verify" data-id="'+esc(v.id)+'" data-status="rejected" style="background:#fbeaea;color:#8d2525">Reject</button>':'')+'</article>';
+ }).join(''):adminEmpty('No seller verification submissions yet.');
+ for(const v of vs){if(v.photo_path){const {data,error}=await client.storage.from('seller-verification').createSignedUrl(v.photo_path,60);const target=document.getElementById('adminPhoto_'+v.id);if(target)target.innerHTML=error?'<small>Private photo unavailable</small>':'<a href="'+esc(data.signedUrl)+'" target="_blank" rel="noopener">Open private selfie (60-second link)</a>';}}
+ document.getElementById('adminProducts').innerHTML=goods.length?goods.map(p=>'<article style="padding:10px 0;border-bottom:1px solid #e5eee8"><b>'+esc(p.title)+'</b><div style="font-size:12px;color:#64766b">'+esc(people[p.seller_id]?.display_name||'Seller')+' · '+esc(p.category)+' · '+esc(p.country)+' · '+esc(formatPrice(p.price,p.currency))+' · '+esc(p.status)+'</div><div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:7px">'+(p.status!=='active'?'<button class="btn btnlime" type="button" data-admin-action="product" data-id="'+esc(p.id)+'" data-status="active">Approve / publish</button>':'')+(p.status!=='rejected'?'<button class="btn" type="button" data-admin-action="product" data-id="'+esc(p.id)+'" data-status="rejected" style="background:#fbeaea;color:#8d2525">Reject / hide</button>':'')+'</div></article>').join(''):adminEmpty('No products have been listed yet.');
+ document.getElementById('adminOrders').innerHTML=os.length?os.map(o=>'<article style="padding:10px 0;border-bottom:1px solid #e5eee8"><b>'+esc(o.order_number)+'</b> · '+esc(o.product_title)+'<div style="font-size:12px;color:#64766b">'+esc(o.order_status)+' · '+esc(o.payment_status)+' · '+esc(formatPrice(o.total_amount,o.currency))+' · '+esc(new Date(o.created_at).toLocaleString())+'</div><div style="font-size:13px;margin-top:5px"><b>Buyer:</b> '+esc(people[o.buyer_id]?.display_name||o.delivery_name||'Buyer')+' · '+esc(o.delivery_phone||'No phone')+'<br><b>Delivery:</b> '+esc(o.delivery_address||'No address')+'<br><b>Seller:</b> '+esc(people[o.seller_id]?.display_name||'Seller')+'</div></article>').join(''):adminEmpty('No orders have been placed.');
+ document.getElementById('adminReturns').innerHTML=rs.length?rs.map(r=>'<article style="padding:10px 0;border-bottom:1px solid #e5eee8"><b>'+esc(r.return_number)+'</b> · '+esc(r.reason)+' · '+esc(r.status)+'<div style="font-size:13px">'+esc(r.description||'No description')+'</div><div style="font-size:12px;color:#64766b">Buyer: '+esc(people[r.buyer_id]?.display_name||'Buyer')+' · Seller: '+esc(people[r.seller_id]?.display_name||'Seller')+'</div>'+(r.status!=='closed'&&r.status!=='rejected'?'<div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:7px"><button class="btn btnlime" data-admin-action="return" data-id="'+esc(r.id)+'" data-status="approved">Approve</button><button class="btn" data-admin-action="return" data-id="'+esc(r.id)+'" data-status="rejected" style="background:#fbeaea;color:#8d2525">Reject</button><button class="btn" data-admin-action="return" data-id="'+esc(r.id)+'" data-status="received" style="background:#eaf1ee;color:#173326">Mark received</button><button class="btn" data-admin-action="return" data-id="'+esc(r.id)+'" data-status="closed" style="background:#eaf1ee;color:#173326">Close case</button></div>':'')+'</article>').join(''):adminEmpty('No return requests.');
+ document.getElementById('adminAudit').innerHTML=logs.length?logs.map(a=>'<div style="padding:7px 0;border-bottom:1px solid #e5eee8"><b>'+esc(a.action)+'</b> · '+esc(a.target_type)+' · '+esc(a.target_id)+'<div style="font-size:12px;color:#64766b">'+esc(new Date(a.created_at).toLocaleString())+'</div></div>').join(''):adminEmpty('No admin actions recorded yet.');
+}
+document.getElementById('adminDashboard')?.addEventListener('click',async e=>{
+ const b=e.target.closest('[data-admin-action]');if(!b)return;
+ const action=b.dataset.adminAction,id=b.dataset.id,status=b.dataset.status;
+ if(!confirm('Confirm admin action: '+action+' → '+status+'?'))return;
+ b.disabled=true;
+ try{
+  let result;
+  if(action==='verify')result=await client.rpc('admin_review_seller_verification',{p_verification_id:id,p_status:status});
+  else if(action==='product')result=await client.rpc('admin_moderate_product',{p_product_id:id,p_status:status});
+  else if(action==='return'){const note=prompt('Add a short case note (optional):')||'';result=await client.rpc('admin_update_return',{p_return_id:id,p_status:status,p_note:note});}
+  if(result?.error)throw result.error;
+  await loadAdminDashboard();
+ }catch(err){alert('Admin action failed: '+err.message);b.disabled=false;}
+});
+client.auth.onAuthStateChange(()=>setTimeout(checkMarketHubAdminAccess,0));
+document.addEventListener('DOMContentLoaded',()=>setTimeout(checkMarketHubAdminAccess,0));
+</script>
+
+</body></html>
