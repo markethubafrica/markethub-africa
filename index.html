@@ -693,6 +693,7 @@ client.auth.onAuthStateChange((_event,session)=>{currentUser=session?.user||null
   history.replaceState(null,'','#'+screen);
  }
  nav.addEventListener('click',event=>{const link=event.target.closest('a[data-screen]');if(!link)return;event.preventDefault();openScreen(link.dataset.screen);});
+ document.addEventListener('click',event=>{const link=event.target.closest('a[href^="#"]');if(!link||link.dataset.screen)return;const target=link.getAttribute('href').slice(1);const routes={market:'shop',categories:'shop',sell:'sell',verification:'sell',myOrders:'orders',sellerOrders:'orders',account:'profile',aiSupport:'chat',home:'home'};if(routes[target]){event.preventDefault();openScreen(routes[target]);}});
  window.addEventListener('hashchange',()=>{const screen=location.hash.slice(1);if(screens.includes(screen))openScreen(screen);});
  window.marketHubOpenScreen=openScreen;
  openScreen(screens.includes(location.hash.slice(1))?location.hash.slice(1):'home');
