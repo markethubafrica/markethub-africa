@@ -490,11 +490,11 @@ body[data-app-screen="items"] main{padding-bottom:110px}
      <div class="formgrid">
       <div class="field full"><label for="checkoutName">Recipient's full name *</label><input id="checkoutName" autocomplete="name" placeholder="Enter the name of the person receiving the order"></div>
       <div class="field full"><label for="checkoutPhone">Phone number *</label><input id="checkoutPhone" autocomplete="tel" inputmode="tel" placeholder="Phone number the seller can reach you on"></div>
-      <div class="field full"><label for="checkoutState">State *</label><input id="checkoutState" autocomplete="address-level1" placeholder="e.g. Edo"></div><div class="field full"><label for="checkoutCity">City / town *</label><input id="checkoutCity" autocomplete="address-level2" placeholder="e.g. Ubiaja"></div><div class="field full"><label for="checkoutAddress">Delivery address *</label><textarea id="checkoutAddress" autocomplete="street-address" placeholder="House number, street, area, city and state"></textarea></div>
+      <div class="field full"><label for="checkoutState">State *</label><input id="checkoutState" autocomplete="address-level1" placeholder="e.g. Edo" onchange="previewDeliveryTotal()"></div><div class="field full"><label for="checkoutCity">City / town *</label><input id="checkoutCity" autocomplete="address-level2" placeholder="e.g. Ubiaja" onchange="previewDeliveryTotal()"></div><div class="field full"><label for="checkoutAddress">Delivery address *</label><textarea id="checkoutAddress" autocomplete="street-address" placeholder="House number, street, area, city and state"></textarea></div>
       <div class="field full"><label for="checkoutNote">Extra delivery instructions <span>(optional)</span></label><input id="checkoutNote" placeholder="Landmark or other helpful directions"></div>
      </div>
      <div class="mh-order-explain"><b>What happens next?</b><ol><li>Send your order request.</li><li>The seller confirms availability and delivery fee.</li><li>Review the final amount before making payment.</li></ol><small>Sending this request does not charge your account.</small></div>
-     <button class="btn btnlime mh-place-order" id="placeCartOrder" type="button" onclick="placeSelectedOrders()">Pay for order <span>→</span></button>
+     <button class="btn btnlime mh-place-order" id="placeCartOrder" type="button" onclick="placeSelectedOrders()">Place order & continue to payment <span>→</span></button>
      <p id="checkoutMessage" class="small" aria-live="polite"></p>
     </div>
    </div>
@@ -967,6 +967,22 @@ function addToItems(productId){
 }
 function changeItemQuantity(productId,delta){const row=selectedItems.find(x=>x.product_id===productId);if(!row)return;row.quantity=Math.max(1,Math.min(1000,row.quantity+delta));saveSelectedItems();renderItems();}
 function removeItem(productId){selectedItems=selectedItems.filter(x=>x.product_id!==productId);saveSelectedItems();renderItems();}
+async function previewDeliveryTotal(){
+ const box=$('cartTotal');if(!box)return;
+ const state=$('checkoutState')?.value.trim(),city=$('checkoutCity')?.value.trim();
+ const rows=selectedItems.map(row=>({row,product:productsCache.find(p=>p.id===row.product_id)})).filter(x=>x.product);
+ if(!rows.length)return;
+ const subtotal=rows.reduce((n,x)=>n+Number(x.product.price)*Number(x.row.quantity||1),0);
+ const currency=rows[0].product.currency||'NGN';
+ if(!state||!city){box.textContent='Items: '+formatPrice(subtotal,currency)+' · Enter city and state to calculate delivery';return;}
+ try{
+  const {data,error}=await client.from('delivery_rates').select('city,fee,currency').eq('country','Nigeria').ilike('state',state).eq('currency',currency).eq('is_active',true);
+  if(error)throw error;
+  const match=(data||[]).filter(r=>!r.city||r.city.toLowerCase()===city.toLowerCase()).sort((a,b)=>(b.city?1:0)-(a.city?1:0))[0];
+  if(!match){box.textContent='Items: '+formatPrice(subtotal,currency)+' · Delivery unavailable for this destination';return;}
+  box.innerHTML='Items: '+formatPrice(subtotal,currency)+'<br>Delivery: '+formatPrice(match.fee,currency)+'<br><strong>Total: '+formatPrice(subtotal+Number(match.fee),currency)+'</strong>';
+ }catch(e){box.textContent='Could not calculate delivery right now. Please try again.';}
+}
 function renderItems(){
  const box=$('cartItems'),checkout=$('cartCheckout'),totalBox=$('cartTotal');if(!box)return;
  if(!productsLoaded){box.innerHTML='<div class="empty">Loading your cart…</div>';return;}
