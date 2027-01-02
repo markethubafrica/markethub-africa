@@ -335,6 +335,49 @@ html[data-theme="dark"] #themeDarkBtn[aria-pressed="false"]{background:#24372b!i
 @media(prefers-reduced-motion:reduce){.mh-splash-logo{animation:none}}
 </style>
 <style id="mh-password-toggle-style">.mh-password-wrap{position:relative;display:flex;align-items:center;width:100%}.mh-password-wrap input{width:100%;padding-right:76px!important}.mh-password-toggle{position:absolute;right:9px;top:50%;transform:translateY(-50%);border:1px solid #d7e3d8;border-radius:8px;background:#f1f7f0;color:#245a38;font-size:12px;font-weight:800;padding:6px 10px;min-width:52px;cursor:pointer}.mh-password-toggle:focus-visible{outline:2px solid #6caa45;outline-offset:2px}html[data-theme="dark"] .mh-password-toggle{background:#263b30;border-color:#49614f;color:#e3f3e3}</style>
+
+<style id="mh-professional-cart">
+body[data-app-screen="items"] main>#itemsScreen{display:block!important}
+body[data-app-screen="items"] main{padding-bottom:110px}
+.mh-cart-page{padding:22px!important;margin-top:0!important;background:#fff}
+.mh-cart-top{display:flex;align-items:flex-start;justify-content:space-between;gap:14px;margin-bottom:18px}
+.mh-cart-eyebrow{display:block;color:#398257;font-size:10px;font-weight:900;letter-spacing:1.5px;margin-bottom:5px}
+.mh-cart-top h2{font-size:27px;margin:0 0 5px;color:#183c2c}
+.mh-cart-top p{font-size:13px;color:#758078;margin:0;line-height:1.5}
+.mh-cart-count{background:#eff7ef;color:#24623d;padding:8px 12px;border-radius:20px;font-size:12px;font-weight:800;white-space:nowrap}
+.mh-cart-steps{display:flex;align-items:center;gap:7px;margin:18px 0 22px;color:#87928a;font-size:10px;font-weight:700}
+.mh-cart-steps span{display:flex;align-items:center;gap:5px;white-space:nowrap}
+.mh-cart-steps b{width:21px;height:21px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;background:#edf2ee;color:#607267;font-size:10px}
+.mh-cart-steps span.active{color:#236b43}.mh-cart-steps span.active b{background:#d9f2a0;color:#173b29}
+.mh-cart-steps i{height:1px;background:#e2e9e3;flex:1}
+.mh-cart-layout{display:grid;grid-template-columns:minmax(0,1fr) 255px;gap:20px;align-items:start}
+.mh-cart-main{min-width:0}.mh-cart-section-title{display:flex;justify-content:space-between;align-items:center;gap:8px;margin:0 0 12px}
+.mh-cart-section-title h3,.mh-cart-summary h3{font-size:16px;color:#1b382a;margin:0}
+.mh-cart-section-title>span,.mh-cart-section-title .mh-required{font-size:10px;color:#7d8981}
+.mh-cart-item{display:grid;grid-template-columns:92px minmax(0,1fr) auto;gap:13px;align-items:center;padding:14px 0;border-bottom:1px solid #edf0ed}
+.mh-cart-item img{width:92px;height:92px;object-fit:cover;border-radius:12px;background:#f2f5f2}
+.mh-cart-item-title{font-size:15px;font-weight:800;color:#1d3327;margin-bottom:5px}
+.mh-cart-item-price{font-size:14px;font-weight:800;color:#245b3b}
+.mh-cart-item-sub{font-size:11px;color:#78837b;margin-top:4px}
+.mh-cart-qty{display:flex;align-items:center;gap:12px;margin-top:10px}
+.mh-cart-qty button{width:30px;height:30px;border:1px solid #dfe7e0;background:#f7faf7;border-radius:8px;font-size:18px;color:#214b33}
+.mh-cart-qty strong{font-size:13px;min-width:12px;text-align:center}
+.mh-cart-remove{border:0;background:transparent;color:#b04c45;font-size:11px;font-weight:800;padding:8px}
+.mh-delivery-card{margin-top:24px;padding:18px;border:1px solid #e5ece6;border-radius:16px;background:#fbfdfb}
+.mh-delivery-help{font-size:12px;line-height:1.55;color:#718078;margin:8px 0 16px}
+.mh-delivery-card .field{margin-bottom:13px}.mh-delivery-card .field label{font-size:12px;color:#273c30}.mh-delivery-card .field label span{font-weight:500;color:#879188}
+.mh-delivery-card input,.mh-delivery-card textarea{border-radius:11px;min-height:48px}
+.mh-delivery-card textarea{min-height:88px}
+.mh-order-explain{background:#f0f7ee;border:1px solid #dcebd9;border-radius:12px;padding:13px;margin:14px 0;color:#365640;font-size:12px}
+.mh-order-explain ol{padding-left:18px;margin:8px 0}.mh-order-explain li{margin:5px 0}.mh-order-explain small{font-size:10px;color:#64766a}
+.mh-place-order{width:100%;display:flex;justify-content:center;align-items:center;gap:10px;min-height:50px;font-size:14px}
+.mh-cart-summary{position:sticky;top:15px;padding:17px;border:1px solid #e4ebe4;border-radius:15px;background:#fbfdfb}
+.mh-cart-summary #cartTotal{font-size:20px;font-weight:900;color:#183e2b;margin:16px 0 8px}
+.mh-cart-summary>p{font-size:11px;line-height:1.5;color:#77847b;margin:0 0 15px}
+.mh-summary-safe{display:flex;gap:8px;align-items:center;padding:10px;background:#edf6ed;border-radius:9px;color:#42664b;font-size:10px}
+.mh-continue-shopping{width:100%;margin-top:13px;background:#edf3ee!important;color:#214c34!important;font-size:12px}
+@media(max-width:700px){.mh-cart-layout{grid-template-columns:1fr}.mh-cart-summary{position:static;order:-1;display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:13px}.mh-cart-summary h3{width:100%}.mh-cart-summary #cartTotal{font-size:18px;margin:0 auto 0 0}.mh-cart-summary>p{width:100%;margin:0}.mh-summary-safe{flex:1}.mh-continue-shopping{width:auto;margin:0}.mh-cart-item{grid-template-columns:76px minmax(0,1fr) auto;gap:10px}.mh-cart-item img{width:76px;height:76px}.mh-cart-page{padding:16px!important}.mh-cart-top h2{font-size:24px}}
+</style>
 </head>
 <body id="home">
 <div id="mh-brand-splash" role="status" aria-label="MarketHub Africa" aria-live="polite">
@@ -431,20 +474,37 @@ html[data-theme="dark"] #themeDarkBtn[aria-pressed="false"]{background:#24372b!i
   <p class="small" id="count" style="margin:14px 0 0;color:var(--muted);font-size:11px"></p>
  </section>
 
- <section class="panel" id="itemsScreen" aria-label="Selected items">
-  <div class="panelhead"><h2>Your Items</h2><p>Review the goods you selected from Home before checkout.</p></div>
-  <div id="cartItems"><div class="empty">You have not selected any items yet. Go to Home and add goods.</div></div>
-  <div id="cartCheckout" style="display:none;border-top:1px solid var(--line);margin-top:16px;padding-top:16px">
-   <div id="cartTotal" style="font-size:20px;font-weight:900;margin-bottom:12px"></div>
-   <div class="formgrid">
-    <div class="field"><label for="checkoutName">Delivery name</label><input id="checkoutName" autocomplete="name" placeholder="Full name"></div>
-    <div class="field"><label for="checkoutPhone">Phone number</label><input id="checkoutPhone" autocomplete="tel" placeholder="Phone number"></div>
-    <div class="field full"><label for="checkoutAddress">Delivery address</label><textarea id="checkoutAddress" autocomplete="street-address" placeholder="Full delivery address"></textarea></div>
-    <div class="field full"><label for="checkoutNote">Delivery note (optional)</label><input id="checkoutNote" placeholder="Any delivery instructions"></div>
+ <section class="panel mh-cart-page" id="itemsScreen" aria-label="Shopping cart">
+  <div class="mh-cart-top">
+   <div><span class="mh-cart-eyebrow">YOUR SHOPPING CART</span><h2>Shopping cart</h2><p>Check your items, then enter where you want them delivered.</p></div>
+   <div class="mh-cart-count" id="mhCartCount">0 items</div>
+  </div>
+  <div class="mh-cart-steps"><span class="active"><b>1</b> Cart</span><i></i><span><b>2</b> Delivery</span><i></i><span><b>3</b> Order review</span></div>
+  <div class="mh-cart-layout">
+   <div class="mh-cart-main">
+    <div class="mh-cart-section-title"><h3>Items you selected</h3><span>Change quantity or remove an item</span></div>
+    <div id="cartItems"><div class="empty">Your cart is empty. Browse products and tap Add to cart.</div></div>
+    <div class="mh-delivery-card" id="cartCheckout" style="display:none">
+     <div class="mh-cart-section-title"><div><span class="mh-cart-eyebrow">DELIVERY DETAILS</span><h3>Where should we deliver?</h3></div><span class="mh-required">* Required</span></div>
+     <p class="mh-delivery-help">Enter your contact and delivery information. The seller will review your request and confirm the delivery fee before you pay.</p>
+     <div class="formgrid">
+      <div class="field full"><label for="checkoutName">Recipient's full name *</label><input id="checkoutName" autocomplete="name" placeholder="Enter the name of the person receiving the order"></div>
+      <div class="field full"><label for="checkoutPhone">Phone number *</label><input id="checkoutPhone" autocomplete="tel" inputmode="tel" placeholder="Phone number the seller can reach you on"></div>
+      <div class="field full"><label for="checkoutAddress">Delivery address *</label><textarea id="checkoutAddress" autocomplete="street-address" placeholder="House number, street, area, city and state"></textarea></div>
+      <div class="field full"><label for="checkoutNote">Extra delivery instructions <span>(optional)</span></label><input id="checkoutNote" placeholder="Landmark or other helpful directions"></div>
+     </div>
+     <div class="mh-order-explain"><b>What happens next?</b><ol><li>Send your order request.</li><li>The seller confirms availability and delivery fee.</li><li>Review the final amount before making payment.</li></ol><small>Sending this request does not charge your account.</small></div>
+     <button class="btn btnlime mh-place-order" id="placeCartOrder" type="button" onclick="placeSelectedOrders()">Continue to order review <span>→</span></button>
+     <p id="checkoutMessage" class="small" aria-live="polite"></p>
+    </div>
    </div>
-   <div class="secure" id="checkoutSafetyNotice">Place an order request first. The seller will calculate a delivery fee for your address and send you the quote. You must accept the quote before secure payment becomes available. No delivery fee is guessed or charged in advance.</div>
-   <button class="btn btnlime" id="placeCartOrder" type="button" style="width:100%">Send order request</button>
-   <p id="checkoutMessage" class="small" aria-live="polite"></p>
+   <aside class="mh-cart-summary" id="mhCartSummary">
+    <h3>Order summary</h3>
+    <div id="cartTotal">Your total will appear here</div>
+    <p>Delivery fee is confirmed by the seller and is not included yet.</p>
+    <div class="mh-summary-safe">🔒 <span>No payment is taken at this step.</span></div>
+    <button class="btn mh-continue-shopping" type="button" onclick="openScreen('home')">← Continue shopping</button>
+   </aside>
   </div>
  </section>
 
@@ -909,19 +969,21 @@ function changeItemQuantity(productId,delta){const row=selectedItems.find(x=>x.p
 function removeItem(productId){selectedItems=selectedItems.filter(x=>x.product_id!==productId);saveSelectedItems();renderItems();}
 function renderItems(){
  const box=$('cartItems'),checkout=$('cartCheckout'),totalBox=$('cartTotal');if(!box)return;
- if(!productsLoaded){box.innerHTML='<div class="empty">Loading your selected items…</div>';return;}
+ if(!productsLoaded){box.innerHTML='<div class="empty">Loading your cart…</div>';return;}
  const rows=selectedItems.map(row=>({row,product:productsCache.find(p=>p.id===row.product_id)})).filter(x=>x.product);
  selectedItems=rows.map(x=>x.row);saveSelectedItems();
- if(!rows.length){box.innerHTML='<div class="empty">You have not selected any items yet. Go to Home and add goods.</div>';checkout.style.display='none';return;}
+ const count=rows.reduce((n,x)=>n+Number(x.row.quantity||1),0);
+ const countEl=$('mhCartCount');if(countEl)countEl.textContent=count+' '+(count===1?'item':'items');
+ if(!rows.length){box.innerHTML='<div class="empty" style="padding:35px 12px"><div style="font-size:35px;margin-bottom:10px">🛒</div><b>Your cart is empty</b><p style="font-weight:400">Browse the marketplace and add products you would like to buy.</p><button class="btn btnlime" type="button" onclick="openScreen(\'home\')">Explore products</button></div>';checkout.style.display='none';totalBox.textContent='Your total will appear here';return;}
  let total=0;
  box.innerHTML=rows.map(({row,product})=>{
   total+=Number(product.price)*row.quantity;
   const image=Array.isArray(product.image_paths)?product.image_paths[0]:'';
-  const photo=image?'<img src="'+esc(image)+'" alt="'+esc(product.title)+'">':'<div class="productphoto" style="height:72px;border-radius:10px">🛍️</div>';
-  return '<div class="cart-line">'+photo+'<div><div class="cart-line-title">'+esc(product.title)+'</div><div class="productmeta">'+formatPrice(product.price,product.currency)+' each</div><div class="cart-line-controls"><button type="button" onclick="changeItemQuantity(\''+product.id+'\',-1)">−</button><strong>'+row.quantity+'</strong><button type="button" onclick="changeItemQuantity(\''+product.id+'\',1)">+</button></div></div><button class="cart-remove" type="button" onclick="removeItem(\''+product.id+'\')">Remove</button></div>';
+  const photo=image?'<img src="'+esc(image)+'" alt="'+esc(product.title)+'">':'<div style="width:92px;height:92px;border-radius:12px;background:#f1f5f1;display:grid;place-items:center">🛍️</div>';
+  return '<article class="mh-cart-item">'+photo+'<div><div class="mh-cart-item-title">'+esc(product.title)+'</div><div class="mh-cart-item-price">'+formatPrice(product.price,product.currency)+'</div><div class="mh-cart-item-sub">Seller price · '+formatPrice(product.price,product.currency)+' each</div><div class="mh-cart-qty"><button type="button" aria-label="Decrease quantity" onclick="changeItemQuantity(\''+product.id+'\',-1)">−</button><strong>'+row.quantity+'</strong><button type="button" aria-label="Increase quantity" onclick="changeItemQuantity(\''+product.id+'\',1)">+</button></div></div><button class="mh-cart-remove" type="button" onclick="removeItem(\''+product.id+'\')">Remove</button></article>';
  }).join('');
  const currency=rows[0].product.currency||'NGN';
- totalBox.textContent='Estimated total: '+formatPrice(total,currency)+(rows.some(x=>x.product.currency!==currency)?' (multiple currencies)':'');
+ totalBox.textContent='Subtotal: '+formatPrice(total,currency)+(rows.some(x=>x.product.currency!==currency)?' · multiple currencies':'');
  checkout.style.display='block';
 }
 function showOrderNotice(message){
@@ -951,7 +1013,7 @@ async function placeSelectedOrders(){
   showOrderNotice('Order submitted. Awaiting seller approval and payment setup.');
   alert('Your order request was submitted.\n'+created.map(o=>o.order_number+' — '+formatPrice(o.total_amount,o.currency)).join('\n')+'\n\nTrack each order in Orders. Online payment is not connected yet, so no payment has been taken.');
  }catch(err){message.textContent='Could not complete checkout: '+err.message;}
- finally{button.disabled=false;button.textContent='Place order';}
+ finally{button.disabled=false;button.innerHTML='Continue to order review <span>→</span>';}
 }
 
 async function startOrder(productId){
