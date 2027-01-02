@@ -511,10 +511,10 @@ html[data-theme="dark"] #themeDarkBtn[aria-pressed="false"]{background:#24372b!i
    <button class="btn btnlime" id="saveRecoveryPasswordBtn" type="button" onclick="saveRecoveredPassword().catch(e=>setAccountMessage(e.message,true))">Save new password</button>
   </div>
   <div id="emailOtpPanel" style="display:none;padding:20px;border:1px solid #dce9dd;border-radius:14px;background:#f7fbf7">
-   <div class="panelhead"><h2>Verify your email</h2><p>Enter the 6-digit code sent to <strong id="otpEmailLabel">your email</strong>.</p></div>
-   <div class="field"><label for="signupOtp">6-digit verification code</label><input id="signupOtp" inputmode="numeric" autocomplete="one-time-code" maxlength="6" pattern="[0-9]{6}" placeholder="000000"></div>
-   <div style="display:flex;gap:10px;flex-wrap:wrap"><button class="btn btnlime" id="verifySignupOtpBtn" type="button" onclick="verifySignupOtp().catch(e=>setAccountMessage(e.message,true))">Verify code</button><button class="btn" id="resendSignupOtpBtn" type="button" onclick="resendSignupOtp().catch(e=>setAccountMessage(e.message,true))">Resend code</button></div>
-   <p class="small" style="margin:10px 0 0;color:var(--muted)">Check your Gmail inbox and Spam folder. Never share this code with anyone.</p>
+   <div class="panelhead"><h2>Verify your email</h2><p>We’ve sent a confirmation email to <strong id="otpEmailLabel">your email</strong>.</p></div>
+   <p>Open Gmail, find the message from MarketHub Africa, and tap <strong>Confirm your email</strong>. You’ll return to MarketHub automatically.</p>
+   <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:14px"><a class="btn btnlime" href="https://mail.google.com/" target="_blank" rel="noopener">Open Gmail</a><button class="btn" id="resendSignupOtpBtn" type="button" onclick="resendSignupOtp().catch(e=>setAccountMessage(e.message,true))">Resend confirmation email</button></div>
+   <p class="small" style="margin:10px 0 0;color:var(--muted)">If you don’t see it, check Spam or Promotions. Never share a verification code or confirmation link.</p>
   </div>
   <button class="btn" id="signOutBtn" type="button" style="background:#edf2ee;color:var(--forest);display:none">Sign out</button>
   <p id="accountMessage" class="small" role="status" style="margin-top:12px;color:var(--muted)">Choose create account or sign in to continue.</p>
@@ -1048,7 +1048,7 @@ async function signUp(){
    throw error;
   }
   if(data.session){showMarketHubSplash(1500);currentUser=data.user;updateAuthUI();setAccountMessage('Account created as a '+accountType+'. Your username is @'+username+'.');}
-  else{$('emailOtpPanel').style.display='block';$('authChoice').style.display='none';$('signUpPanel').style.display='none';$('signInPanel').style.display='none';$('otpEmailLabel').textContent=email;setAccountMessage('Check your inbox for MarketHub’s confirmation email. If it contains a 6-digit code, enter it below. If it contains a Confirm your email button or link, open that link instead.');}
+  else{$('emailOtpPanel').style.display='block';$('authChoice').style.display='none';$('signUpPanel').style.display='none';$('signInPanel').style.display='none';$('otpEmailLabel').textContent=email;setAccountMessage('Your account is almost ready. Open Gmail and tap the Confirm your email link in the message from MarketHub Africa.');}
  }catch(error){setAccountMessage(error.message||'We could not create your account. Please try again.',true);throw error;}
  finally{button.disabled=false;button.textContent=originalLabel;}
 }
