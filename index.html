@@ -1264,6 +1264,45 @@ $('search').addEventListener('input',render);$('countryFilter').addEventListener
 $('categories').addEventListener('click',e=>{const b=e.target.closest('[data-category]');if(!b)return;activeCategory=b.dataset.category;document.querySelectorAll('.cat').forEach(x=>x.classList.toggle('active',x===b));render();});
  $('aiChatSend').addEventListener('click',sendAIChat);$('aiChatInput').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();sendAIChat();}});
 let orderRealtimeChannel=null;
+let userNotificationChannel=null,userNotificationRows=[];
+function ensureNotificationCenter(){
+ let button=document.getElementById('mhNotificationBell');
+ if(button)return button;
+ button=document.createElement('button');
+ button.id='mhNotificationBell';button.type='button';button.setAttribute('aria-label','Notifications');
+ button.style.cssText='position:fixed;right:14px;top:14px;z-index:1800;border:1px solid #d8e7dc;background:#fff;color:#174b34;border-radius:999px;width:46px;height:46px;box-shadow:0 4px 18px #10271f22;font-size:20px;font-weight:800';
+ button.innerHTML='♧ <span id="mhNotificationCount" style="position:absolute;right:-4px;top:-5px;background:#d9f27b;color:#173326;border-radius:99px;min-width:18px;padding:2px 4px;font-size:10px">0</span>';
+ button.addEventListener('click',()=>{const panel=document.getElementById('mhNotificationPanel');if(panel){panel.style.display=panel.style.display==='none'?'block':'none';renderNotificationCenter();}});
+ document.body.appendChild(button);
+ const panel=document.createElement('section');panel.id='mhNotificationPanel';
+ panel.style.cssText='display:none;position:fixed;right:12px;top:68px;z-index:1801;width:min(360px,calc(100vw - 24px));max-height:70vh;overflow:auto;background:#fff;color:#173326;border:1px solid #dce8df;border-radius:16px;box-shadow:0 12px 36px #10271f33;padding:14px';
+ document.body.appendChild(panel);return button;
+}
+function renderNotificationCenter(){
+ const panel=document.getElementById('mhNotificationPanel');if(!panel)return;
+ const unread=userNotificationRows.filter(n=>!n.is_read).length;
+ const count=document.getElementById('mhNotificationCount');if(count)count.textContent=unread>99?'99+':String(unread);
+ panel.innerHTML='<div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><strong style="font-size:17px">Notifications</strong><button type="button" id="mhEnableAlerts" style="border:0;background:#edf6ef;padding:7px 9px;border-radius:8px;color:#174b34;font-weight:700">Enable alerts</button></div>'+
+ (userNotificationRows.length?userNotificationRows.map(n=>'<article style="padding:11px 0;border-bottom:1px solid #e7eee8"><strong>'+esc(n.title)+'</strong><div style="font-size:13px;margin:5px 0">'+esc(n.message)+'</div><small style="color:#68796f">'+new Date(n.created_at).toLocaleString()+'</small>'+(n.is_read?'':' <button type="button" data-read-notification="'+esc(n.id)+'" style="border:0;background:#eaf5ed;border-radius:7px;padding:5px 8px;color:#17583b">Mark read</button>')+'</article>').join(''):'<p style="color:#68796f">You have no notifications yet.</p>');
+ const enable=document.getElementById('mhEnableAlerts');
+ if(enable)enable.onclick=async()=>{if(!('Notification'in window)){alert('This browser does not support browser alerts.');return;}const permission=await Notification.requestPermission();enable.textContent=permission==='granted'?'Alerts enabled': 'Permission not enabled';};
+ panel.querySelectorAll('[data-read-notification]').forEach(b=>b.addEventListener('click',async()=>{const id=b.getAttribute('data-read-notification');const {error}=await client.from('user_notifications').update({is_read:true}).eq('id',id);if(!error){userNotificationRows=userNotificationRows.map(n=>n.id===id?{...n,is_read:true}:n);renderNotificationCenter();}}));
+}
+async function watchUserNotifications(){
+ if(userNotificationChannel){client.removeChannel(userNotificationChannel);userNotificationChannel=null;}
+ if(!currentUser){document.getElementById('mhNotificationBell')?.remove();document.getElementById('mhNotificationPanel')?.remove();userNotificationRows=[];return;}
+ ensureNotificationCenter();
+ const {data,error}=await client.from('user_notifications').select('id,title,message,notification_type,order_id,is_read,created_at').eq('user_id',currentUser.id).order('created_at',{ascending:false}).limit(30);
+ if(!error){userNotificationRows=data||[];renderNotificationCenter();}
+ userNotificationChannel=client.channel('marketplace-notifications-'+currentUser.id)
+  .on('postgres_changes',{event:'INSERT',schema:'public',table:'user_notifications',filter:'user_id=eq.'+currentUser.id},payload=>{
+   const row=payload.new;if(!row?.id)return;
+   userNotificationRows=[row,...userNotificationRows.filter(n=>n.id!==row.id)].slice(0,30);
+   renderNotificationCenter();showOrderNotice(row.title+': '+row.message);
+   if('Notification'in window&&Notification.permission==='granted'){try{new Notification(row.title,{body:row.message,tag:row.id});}catch(_){}}
+  })
+  .subscribe();
+}
 function watchOrderUpdates(){
  if(orderRealtimeChannel){client.removeChannel(orderRealtimeChannel);orderRealtimeChannel=null;}
  if(!currentUser)return;
@@ -1272,8 +1311,8 @@ function watchOrderUpdates(){
   .on('postgres_changes',{event:'*',schema:'public',table:'orders',filter:'seller_id=eq.'+currentUser.id},()=>{renderOrders();showOrderNotice('A customer order has been updated.');})
   .subscribe();
 }
-client.auth.onAuthStateChange((event,session)=>{currentUser=session?.user||null;updateAuthUI();watchOrderUpdates();if(currentUser)renderOrders();if(event==='SIGNED_IN'&&currentUser){try{sessionStorage.removeItem('mh_pending_signup_email');}catch(_){}showMarketHubSplash(1500);if(window.marketHubOpenScreen)setTimeout(()=>window.marketHubOpenScreen('profile'),0);}if(event==='PASSWORD_RECOVERY'){$('authChoice').style.display='none';$('signUpPanel').style.display='none';$('signInPanel').style.display='none';$('emailConfirmationPanel').style.display='none';$('passwordRecoveryPanel').style.display='block';setAccountMessage('Your password-reset link is verified. Choose a new password below.');}});
-(async()=>{try{await refreshUser();}catch(e){currentUser=null;updateAuthUI();setAccountMessage('Account status could not be checked: '+e.message,true);}await render();renderItems();if(currentUser){watchOrderUpdates();await renderOrders();if((currentUser.user_metadata||{}).account_type==='seller')await renderMyProducts();}})();
+client.auth.onAuthStateChange((event,session)=>{currentUser=session?.user||null;updateAuthUI();watchOrderUpdates();watchUserNotifications();if(currentUser)renderOrders();if(event==='SIGNED_IN'&&currentUser){try{sessionStorage.removeItem('mh_pending_signup_email');}catch(_){}showMarketHubSplash(1500);if(window.marketHubOpenScreen)setTimeout(()=>window.marketHubOpenScreen('profile'),0);}if(event==='PASSWORD_RECOVERY'){$('authChoice').style.display='none';$('signUpPanel').style.display='none';$('signInPanel').style.display='none';$('emailConfirmationPanel').style.display='none';$('passwordRecoveryPanel').style.display='block';setAccountMessage('Your password-reset link is verified. Choose a new password below.');}});
+(async()=>{try{await refreshUser();}catch(e){currentUser=null;updateAuthUI();setAccountMessage('Account status could not be checked: '+e.message,true);}await render();renderItems();if(currentUser){watchOrderUpdates();await watchUserNotifications();await renderOrders();if((currentUser.user_metadata||{}).account_type==='seller')await renderMyProducts();}})();
 </script>
 <!-- MarketHub Africa: Supabase shared listings and private seller verification connected. -->
 
