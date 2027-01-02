@@ -486,14 +486,14 @@ body[data-app-screen="items"] main{padding-bottom:110px}
     <div id="cartItems"><div class="empty">Your cart is empty. Browse products and tap Add to cart.</div></div>
     <div class="mh-delivery-card" id="cartCheckout" style="display:none">
      <div class="mh-cart-section-title"><div><span class="mh-cart-eyebrow">DELIVERY DETAILS</span><h3>Where should we deliver?</h3></div><span class="mh-required">* Required</span></div>
-     <p class="mh-delivery-help">Enter your contact and delivery information. The seller will add the delivery fee. You can review the final total and pay securely after accepting the quote in Orders.</p>
+     <p class="mh-delivery-help">Enter your delivery country and address. MarketHub checks the admin-set delivery rate and shows the full total before you place the order.</p>
      <div class="formgrid">
       <div class="field full"><label for="checkoutName">Recipient's full name *</label><input id="checkoutName" autocomplete="name" placeholder="Enter the name of the person receiving the order"></div>
       <div class="field full"><label for="checkoutPhone">Phone number *</label><input id="checkoutPhone" autocomplete="tel" inputmode="tel" placeholder="Phone number the seller can reach you on"></div>
       <div class="field full"><label for="checkoutCountry">Country *</label><input id="checkoutCountry" autocomplete="country-name" value="Nigeria" placeholder="e.g. Nigeria, Ghana, Kenya" onchange="previewDeliveryTotal()"></div><div class="field full"><label for="checkoutState">State / Province / Region *</label><input id="checkoutState" autocomplete="address-level1" placeholder="e.g. Edo" onchange="previewDeliveryTotal()"></div><div class="field full"><label for="checkoutCity">City / town *</label><input id="checkoutCity" autocomplete="address-level2" placeholder="e.g. Ubiaja" onchange="previewDeliveryTotal()"></div><div class="field full"><label for="checkoutAddress">Delivery address *</label><textarea id="checkoutAddress" autocomplete="street-address" placeholder="House number, street, area, city and state"></textarea></div>
       <div class="field full"><label for="checkoutNote">Extra delivery instructions <span>(optional)</span></label><input id="checkoutNote" placeholder="Landmark or other helpful directions"></div>
      </div>
-     <div class="mh-order-explain"><b>What happens next?</b><ol><li>Send your order request.</li><li>The seller confirms availability and delivery fee.</li><li>Review the final amount before making payment.</li></ol><small>Sending this request does not charge your account.</small></div>
+     <div class="mh-order-explain"><b>What happens next?</b><ol><li>Enter your delivery destination.</li><li>MarketHub calculates the delivery charge.</li><li>Review the total, then continue to secure payment.</li></ol><small>Sending this request does not charge your account.</small></div>
      <button class="btn btnlime mh-place-order" id="placeCartOrder" type="button" onclick="placeSelectedOrders()">Place order & continue to payment <span>→</span></button>
      <p id="checkoutMessage" class="small" aria-live="polite"></p>
     </div>
@@ -501,7 +501,7 @@ body[data-app-screen="items"] main{padding-bottom:110px}
    <aside class="mh-cart-summary" id="mhCartSummary">
     <h3>Order summary</h3>
     <div id="cartTotal">Your total will appear here</div>
-    <p>Delivery is calculated automatically from your destination. The total shown includes delivery.</p>
+    <p>Delivery is calculated from the country, region and city you enter. The total includes the configured delivery fee.</p>
     <div class="mh-summary-safe">🔒 <span>No payment is taken at this step.</span></div>
     <button class="btn mh-continue-shopping" type="button" onclick="openScreen('home')">← Continue shopping</button>
    </aside>
