@@ -985,7 +985,7 @@ function orderProgress(status){
 }
 async function renderOrders(){
  if(!currentUser)return;
- const role=currentUser.user_metadata?.account_type||'buyer';
+ const meta=currentUser.user_metadata||{};const role=meta.active_mode||(meta.account_type||'buyer');
  const buyerPanel=$('buyerOrdersPanel'),sellerPanel=$('sellerOrdersPanel');
  if(buyerPanel)buyerPanel.style.display=role==='seller'?'none':'block';
  if(sellerPanel)sellerPanel.style.display=role==='seller'?'block':'none';
