@@ -749,6 +749,11 @@ function updateAuthUI(){
  document.body.classList.toggle('authenticated',loggedIn);
  $('signedInPanel').style.display=loggedIn?'block':'none';
  $('authChoice').style.display=loggedIn?'none':'block';
+ /* Guests can browse Home and Items; account-only workspaces stay behind sign-in. */
+ const guestNav=document.querySelectorAll('.bottom-nav a[data-screen="sell"],.bottom-nav a[data-screen="orders"]');
+ guestNav.forEach(link=>link.style.display=loggedIn?'flex':'none');
+ const bottomNav=document.querySelector('.bottom-nav');
+ if(bottomNav)bottomNav.style.gridTemplateColumns=loggedIn?'repeat(5,minmax(0,1fr))':'repeat(3,minmax(0,1fr))';
  $('signUpPanel').style.display='none';
  $('signInPanel').style.display='none';
  $('signOutBtn').style.display=loggedIn?'inline-flex':'none';
@@ -1238,6 +1243,8 @@ document.addEventListener('DOMContentLoaded',function(){
  function openScreen(screen,options={}){
   if(screen==='items')screen='shop';
   if(!screens.includes(screen))screen='home';
+  /* Public visitors may browse Home and Items without an account. */
+  if(!currentUser&&(screen==='sell'||screen==='orders'))screen='profile';
   document.body.dataset.appScreen=screen;
   if(screen==='orders'&&currentUser)renderOrders();
   if(screen==='sell'&&currentUser&&typeof loadSellerVerificationStatus==='function')loadSellerVerificationStatus();
@@ -1256,7 +1263,7 @@ document.addEventListener('DOMContentLoaded',function(){
  window.addEventListener('popstate',syncFromHistory);
  window.addEventListener('hashchange',syncFromHistory);
  window.marketHubOpenScreen=openScreen;
- openScreen(screens.includes(location.hash.slice(1))?location.hash.slice(1):(currentUser?'profile':'home'));
+ openScreen(screens.includes(location.hash.slice(1))?location.hash.slice(1):'home');
  if(currentUser)updateAuthUI();
  if($('placeCartOrder'))$('placeCartOrder').addEventListener('click',placeSelectedOrders);
 });
