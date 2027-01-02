@@ -1042,7 +1042,7 @@ async function mhRunEmailRequest(action,email,button,work){
  if(mhAuthRequests.has(action+':'+normalized))throw Error('Your request is already being processed. Please wait.');
  const original=button?.textContent;
  if(button){button.disabled=true;button.textContent='Sending…';}
- const pending=(async()=>{try{const result=await work();mhStartEmailCooldown(action,normalized,60);return result;}catch(error){mhStartEmailCooldown(action,normalized,60);if(error?.code==='over_email_send_rate_limit'||/email rate limit exceeded/i.test(error?.message||''))throw Error('Supabase has temporarily limited MarketHub email delivery. Please wait before trying again.');throw error;}finally{mhAuthRequests.delete(action+':'+normalized);if(button){button.disabled=false;button.textContent=original||'Send';}}})();
+ const pending=(async()=>{try{const result=await work();mhStartEmailCooldown(action,normalized,60);return result;}catch(error){mhStartEmailCooldown(action,normalized,60);if(error?.code==='over_email_send_rate_limit'||/email rate limit exceeded/i.test(error?.message||''))throw Error('MarketHub email delivery is temporarily limited by Supabase. This affects confirmation and password-reset emails, not your password or sign-in credentials. Please check your inbox and Spam folder before requesting another email. Production email delivery needs custom SMTP to avoid the shared sender limit.');throw error;}finally{mhAuthRequests.delete(action+':'+normalized);if(button){button.disabled=false;button.textContent=original||'Send';}}})();
  mhAuthRequests.set(action+':'+normalized,pending);
  return pending;
 }
@@ -1111,7 +1111,7 @@ async function signIn(){
   if(error){
    if(error.code==='email_not_confirmed'||/email not confirmed/i.test(error.message||'')){
     $('resendConfirmationBtn').style.display='inline-flex';
-    setAccountMessage('This email is not confirmed yet. Choose “Resend confirmation email”, then open the newest MarketHub email.',true);return;
+    setAccountMessage('Your MarketHub account exists, but its email address has not been confirmed yet. Sign in cannot send a confirmation email. Choose “Resend confirmation email” below, then open the newest MarketHub message. If sending is temporarily limited, wait until email delivery is available again.',true);return;
    }
    if(error.code==='invalid_credentials'||/invalid login credentials/i.test(error.message||''))throw Error('The email or password is incorrect. Check both and try again, or choose Forgot password?');
    throw error;
@@ -1213,6 +1213,7 @@ document.addEventListener('DOMContentLoaded',function(){
  const screens=['home','shop','sell','orders','profile'];
  nav.querySelectorAll('a').forEach((link,index)=>{link.href='#'+screens[index];link.dataset.screen=screens[index];});
  function openScreen(screen,options={}){
+  if(screen==='items')screen='shop';
   if(!screens.includes(screen))screen='home';
   document.body.dataset.appScreen=screen;
   if(screen==='orders'&&currentUser)renderOrders();
