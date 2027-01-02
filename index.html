@@ -1010,7 +1010,34 @@ function showMarketHubSplash(duration=1500){
  window.__mhSplashTimer=window.setTimeout(()=>splash.classList.add('mh-splash-hide'),Math.min(1500,Math.max(0,Number(duration)||1500)));
 }
 async function refreshUser(){const {data,error}=await client.auth.getSession();if(error)throw error;currentUser=data.session?.user||null;updateAuthUI();}
-async function signUp(){const email=$('signupEmail').value.trim(),password=$('signupPassword').value,name=$('accountName').value.trim(),username=$('accountUsername').value.trim(),country=$('accountCountry').value.trim(),accountType=$('accountType').value;const sellerGender=$('sellerGender').value,sellerType=$('sellerType').value,sellerBusinessName=$('sellerBusinessName').value.trim(),sellerAbout=$('sellerAbout').value.trim();if(!$('termsAccepted').checked)throw Error('Please read and accept the Terms & Conditions and Privacy Policy before creating your account.');if(!accountType)throw Error('Please choose whether you are joining as a buyer or a seller.');if(!email||password.length<8||!name||!country||! /^[a-z0-9_]{3,20}$/i.test(username))throw Error('Enter your full name, a username (3–20 letters, numbers or underscores), country, email and a password of at least 8 characters.');if(accountType==='seller'&&(!sellerGender||!sellerType||!sellerAbout))throw Error('Choose your gender, seller type, and tell buyers what you sell.');const metadata={display_name:name,username,country,account_type:accountType};if(accountType==='seller'){metadata.seller_gender=sellerGender;metadata.seller_type=sellerType;metadata.business_name=sellerBusinessName;metadata.seller_about=sellerAbout;}const {data,error}=await client.auth.signUp({email,password,options:{data:metadata,emailRedirectTo:'https://markethubafrica.github.io/markethub-africa/'}});if(error){if(/username/i.test(error.message)||/profiles_username_lower_unique/i.test(error.message))throw Error('That username is already taken. Please choose another one.');throw error;}if(data.session){showMarketHubSplash(1500);currentUser=data.user;updateAuthUI();setAccountMessage('Account created as a '+accountType+'. Your username is @'+username+'.');}else{setAccountMessage('Your '+accountType+' account has been created as @'+username+'. Check your email to confirm it, then sign in.');}}
+async function signUp(){
+ const button=$('signUpBtn');
+ if(button.disabled)return;
+ button.disabled=true;
+ const originalLabel=button.textContent;
+ button.textContent='Creating account…';
+ try{
+  const email=$('signupEmail').value.trim(),password=$('signupPassword').value,name=$('accountName').value.trim(),username=$('accountUsername').value.trim(),country=$('accountCountry').value.trim(),accountType=$('accountType').value;
+  const sellerGender=$('sellerGender').value,sellerType=$('sellerType').value,sellerBusinessName=$('sellerBusinessName').value.trim(),sellerAbout=$('sellerAbout').value.trim();
+  if(!$('termsAccepted').checked)throw Error('Please read and accept the Terms & Conditions and Privacy Policy before creating your account.');
+  if(!accountType)throw Error('Please choose whether you are joining as a buyer or a seller.');
+  if(!email||password.length<8||!name||!country||! /^[a-z0-9_]{3,20}$/i.test(username))throw Error('Enter your full name, a username (3–20 letters, numbers or underscores), country, email and a password of at least 8 characters.');
+  if(accountType==='seller'&&(!sellerGender||!sellerType||!sellerAbout))throw Error('Choose your gender, seller type, and tell buyers what you sell.');
+  const metadata={display_name:name,username,country,account_type:accountType};
+  if(accountType==='seller'){metadata.seller_gender=sellerGender;metadata.seller_type=sellerType;metadata.business_name=sellerBusinessName;metadata.seller_about=sellerAbout;}
+  const {data,error}=await client.auth.signUp({email,password,options:{data:metadata,emailRedirectTo:'https://markethubafrica.github.io/markethub-africa/'}});
+  if(error){
+   const message=String(error.message||'');
+   if(/users_email_partial_key|already registered|already exists|user already registered/i.test(message))throw Error('This email already has a MarketHub account. Please go back and choose “I already have an account — Sign in”.');
+   if(/username/i.test(message)||/profiles_username_lower_unique/i.test(message))throw Error('That username is already taken. Please choose another one.');
+   if(/over_email_send_rate_limit|security purposes.*request this after/i.test(message))throw Error('A confirmation email was requested recently. Please wait for the timer to finish and check your inbox before trying again.');
+   throw error;
+  }
+  if(data.session){showMarketHubSplash(1500);currentUser=data.user;updateAuthUI();setAccountMessage('Account created as a '+accountType+'. Your username is @'+username+'.');}
+  else{setAccountMessage('Your '+accountType+' account has been created as @'+username+'. Check your email to confirm it, then sign in. Do not create the account again.');}
+ }catch(error){setAccountMessage(error.message||'We could not create your account. Please try again.',true);throw error;}
+ finally{button.disabled=false;button.textContent=originalLabel;}
+}
 async function signIn(){const email=$('signinEmail').value.trim(),password=$('signinPassword').value;if(!email||!password)throw Error('Enter your email and password.');const {data,error}=await client.auth.signInWithPassword({email,password});if(error)throw error;showMarketHubSplash(3000);currentUser=data.user;updateAuthUI();await render();if((currentUser.user_metadata||{}).account_type==='seller')await renderMyProducts();setAccountMessage('You are signed in.');}
 async function signOut(){const {error}=await client.auth.signOut();if(error)throw error;currentUser=null;updateAuthUI();await render();}
 async function loadProducts(){const {data,error}=await client.from('products').select('*').eq('status','active').order('created_at',{ascending:false});if(error)throw error;productsCache=data||[];productsLoaded=true;}
