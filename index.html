@@ -1266,7 +1266,10 @@ document.addEventListener('DOMContentLoaded',function(){
  window.addEventListener('popstate',syncFromHistory);
  window.addEventListener('hashchange',syncFromHistory);
  window.marketHubOpenScreen=openScreen;
- openScreen(screens.includes(location.hash.slice(1))?location.hash.slice(1):'home');
+ const requestedScreen=location.hash.slice(1);
+ // Public visitors opening a shared link should see the marketplace home first.
+ const initialScreen=(!currentUser&&requestedScreen==='profile')?'home':(screens.includes(requestedScreen)?requestedScreen:'home');
+ openScreen(initialScreen);
  if(currentUser)updateAuthUI();
  if($('placeCartOrder'))$('placeCartOrder').addEventListener('click',placeSelectedOrders);
 });
