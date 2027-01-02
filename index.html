@@ -1039,7 +1039,7 @@ async function signUp(){
   if(accountType==='seller'&&(!sellerGender||!sellerType||!sellerAbout))throw Error('Choose your gender, seller type, and tell buyers what you sell.');
   const metadata={display_name:name,username,country,account_type:accountType};
   if(accountType==='seller'){metadata.seller_gender=sellerGender;metadata.seller_type=sellerType;metadata.business_name=sellerBusinessName;metadata.seller_about=sellerAbout;}
-  pendingSignupEmail=email;const {data,error}=await client.auth.signUp({email,password,options:{data:metadata}});
+  pendingSignupEmail=email;try{sessionStorage.setItem('mh_pending_signup_email',email);}catch(_){}const emailRedirectTo=window.location.origin+window.location.pathname;const {data,error}=await client.auth.signUp({email,password,options:{data:metadata,emailRedirectTo}});
   if(error){
    const message=String(error.message||'');
    if(/users_email_partial_key|already registered|already exists|user already registered/i.test(message))throw Error('This email already has a MarketHub account. Please go back and choose “I already have an account — Sign in”.');
@@ -1048,11 +1048,11 @@ async function signUp(){
    throw error;
   }
   if(data.session){showMarketHubSplash(1500);currentUser=data.user;updateAuthUI();setAccountMessage('Account created as a '+accountType+'. Your username is @'+username+'.');}
-  else{$('emailOtpPanel').style.display='block';$('authChoice').style.display='none';$('signUpPanel').style.display='none';$('signInPanel').style.display='none';$('otpEmailLabel').textContent=email;setAccountMessage('We sent a 6-digit verification code to '+email+'. Enter it below to activate your account.');}
+  else{$('emailOtpPanel').style.display='block';$('authChoice').style.display='none';$('signUpPanel').style.display='none';$('signInPanel').style.display='none';$('otpEmailLabel').textContent=email;setAccountMessage('Check your inbox for MarketHub’s confirmation email. If it contains a 6-digit code, enter it below. If it contains a Confirm your email button or link, open that link instead.');}
  }catch(error){setAccountMessage(error.message||'We could not create your account. Please try again.',true);throw error;}
  finally{button.disabled=false;button.textContent=originalLabel;}
 }
-let pendingSignupEmail='';
+let pendingSignupEmail='';try{pendingSignupEmail=sessionStorage.getItem('mh_pending_signup_email')||'';}catch(_){}
 async function verifySignupOtp(){
  const email=pendingSignupEmail||$('signupEmail').value.trim(),token=$('signupOtp').value.trim();
  if(!email)throw Error('Enter the email address used to register.');
@@ -1061,7 +1061,7 @@ async function verifySignupOtp(){
  try{
   const {data,error}=await client.auth.verifyOtp({email,token,type:'signup'});
   if(error)throw error;
-  currentUser=data.user;showMarketHubSplash(1500);updateAuthUI();
+  currentUser=data.user;try{sessionStorage.removeItem('mh_pending_signup_email');}catch(_){}showMarketHubSplash(1500);updateAuthUI();
   if(window.marketHubOpenScreen)window.marketHubOpenScreen('profile');
   setAccountMessage('Email verified. Your MarketHub account is now active.');
  }finally{button.disabled=false;button.textContent='Verify code';}
@@ -1152,7 +1152,7 @@ function watchOrderUpdates(){
   .on('postgres_changes',{event:'*',schema:'public',table:'orders',filter:'seller_id=eq.'+currentUser.id},()=>{renderOrders();showOrderNotice('A customer order has been updated.');})
   .subscribe();
 }
-client.auth.onAuthStateChange((event,session)=>{currentUser=session?.user||null;updateAuthUI();watchOrderUpdates();if(currentUser)renderOrders();if(event==='PASSWORD_RECOVERY'){$('authChoice').style.display='none';$('signUpPanel').style.display='none';$('signInPanel').style.display='none';$('emailOtpPanel').style.display='none';$('passwordRecoveryPanel').style.display='block';setAccountMessage('Your password-reset link is verified. Choose a new password below.');}});
+client.auth.onAuthStateChange((event,session)=>{currentUser=session?.user||null;updateAuthUI();watchOrderUpdates();if(currentUser)renderOrders();if(event==='SIGNED_IN'&&currentUser){try{sessionStorage.removeItem('mh_pending_signup_email');}catch(_){}showMarketHubSplash(1500);if(window.marketHubOpenScreen)setTimeout(()=>window.marketHubOpenScreen('profile'),0);}if(event==='PASSWORD_RECOVERY'){$('authChoice').style.display='none';$('signUpPanel').style.display='none';$('signInPanel').style.display='none';$('emailOtpPanel').style.display='none';$('passwordRecoveryPanel').style.display='block';setAccountMessage('Your password-reset link is verified. Choose a new password below.');}});
 (async()=>{try{await refreshUser();}catch(e){currentUser=null;updateAuthUI();setAccountMessage('Account status could not be checked: '+e.message,true);}await render();renderItems();if(currentUser){watchOrderUpdates();await renderOrders();if((currentUser.user_metadata||{}).account_type==='seller')await renderMyProducts();}})();
 </script>
 <!-- MarketHub Africa: Supabase shared listings and private seller verification connected. -->
