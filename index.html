@@ -493,7 +493,7 @@ html[data-theme="dark"] #themeDarkBtn[aria-pressed="false"]{background:#24372b!i
      <span>I have read and agree to the <strong>Terms &amp; Conditions</strong> and acknowledge the <strong>Privacy Policy</strong>. I understand that ticking this box means I accept these rules.</span>
     </label>
    </div>
-   <div style="display:flex;gap:10px;flex-wrap:wrap"><button class="btn btnlime" id="signUpBtn" type="button" onclick="signUp().catch(e=>setAccountMessage(e.message,true))">Create account</button><button class="btn" id="backToAuth" type="button" style="background:#edf2ee;color:var(--forest)" onclick="showAuthPanel('choice')">Back</button></div>
+   <div style="display:flex;gap:10px;flex-wrap:wrap"><button class="btn btnlime" id="signUpBtn" type="button">Create account</button><button class="btn" id="backToAuth" type="button" style="background:#edf2ee;color:var(--forest)" onclick="showAuthPanel('choice')">Back</button></div>
   </div>
   <div id="signInPanel" style="display:none">
    <div class="panelhead"><h2>Sign in</h2><p>Welcome back. Enter your account details to continue.</p></div>
@@ -501,7 +501,7 @@ html[data-theme="dark"] #themeDarkBtn[aria-pressed="false"]{background:#24372b!i
     <div class="field full"><label for="signinEmail">Email address</label><input id="signinEmail" type="email" autocomplete="email" placeholder="you@example.com"></div>
     <div class="field full"><label for="signinPassword">Password</label><div class="mh-password-wrap"><input id="signinPassword" type="password" autocomplete="current-password" placeholder="Your password"><button class="mh-password-toggle" type="button" onclick="togglePasswordVisibility('signinPassword',this)" aria-label="Show password" aria-pressed="false">Show</button></div></div>
    </div>
-   <div style="display:flex;gap:10px;flex-wrap:wrap"><button class="btn btnlime" id="signInBtn" type="button" onclick="signIn().catch(e=>setAccountMessage(e.message,true))">Sign in</button><button class="btn" id="backToAuth2" type="button" style="background:#edf2ee;color:var(--forest)" onclick="showAuthPanel('choice')">Back</button></div>
+   <div style="display:flex;gap:10px;flex-wrap:wrap"><button class="btn btnlime" id="signInBtn" type="button">Sign in</button><button class="btn" id="backToAuth2" type="button" style="background:#edf2ee;color:var(--forest)" onclick="showAuthPanel('choice')">Back</button></div>
    <div style="display:flex;gap:12px;flex-wrap:wrap;margin-top:12px"><button type="button" class="text-button" style="border:0;background:transparent;color:var(--forest);text-decoration:underline;padding:4px 0" onclick="sendPasswordReset().catch(e=>setAccountMessage(e.message,true))">Forgot password?</button><button type="button" id="resendConfirmationBtn" style="display:none;border:0;background:transparent;color:var(--forest);text-decoration:underline;padding:4px 0" onclick="resendConfirmationEmail().catch(e=>setAccountMessage(e.message,true))">Resend confirmation email</button></div>
   </div>
   <div id="passwordRecoveryPanel" style="display:none;padding:20px;border:1px solid #dce9dd;border-radius:14px;background:#f7fbf7;margin-top:14px">
@@ -702,7 +702,7 @@ html[data-theme="dark"] #themeDarkBtn[aria-pressed="false"]{background:#24372b!i
 const SUPABASE_URL='https://dxdkchakxmoszbkhspqw.supabase.co';
 const SUPABASE_ANON_KEY='sb_publishable_TZ8cAU5Q_4_4nfZ3OZMtoA_4PaBRmet';
 const { createClient } = supabase;
-const client=createClient(SUPABASE_URL,SUPABASE_ANON_KEY);
+const client=createClient(SUPABASE_URL,SUPABASE_ANON_KEY,{auth:{flowType:'implicit',detectSessionInUrl:true,persistSession:true,autoRefreshToken:true}});
 let activeCategory='',selectedImageFiles=[],currentUser=null,productsCache=[],productsLoaded=false;
 const $=id=>document.getElementById(id);
 function esc(v){return String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
@@ -1026,6 +1026,7 @@ function showMarketHubSplash(duration=1500){
 
 // MarketHub auth request guard: prevents accidental double taps and repeated email sends.
 const mhAuthRequests=new Map();
+let mhSignInPending=false;
 function mhEmailCooldownKey(action,email){return 'mh_auth_cd_'+action+'_'+String(email||'').trim().toLowerCase();}
 function mhStartEmailCooldown(action,email,seconds=60){
  try{localStorage.setItem(mhEmailCooldownKey(action,email),String(Date.now()+seconds*1000));}catch(_){}
@@ -1055,6 +1056,7 @@ async function signUp(){
  button.textContent='Creating account…';
  try{
   const email=$('signupEmail').value.trim(),password=$('signupPassword').value,name=$('accountName').value.trim(),username=$('accountUsername').value.trim(),country=$('accountCountry').value.trim(),accountType=$('accountType').value;
+  const emailWait=mhEmailCooldownRemaining('confirm',email);if(emailWait>0)throw Error('Please wait '+emailWait+' seconds before trying to send another confirmation email.');
   const sellerGender=$('sellerGender').value,sellerType=$('sellerType').value,sellerBusinessName=$('sellerBusinessName').value.trim(),sellerAbout=$('sellerAbout').value.trim();
   if(!$('termsAccepted').checked)throw Error('Please read and accept the Terms & Conditions and Privacy Policy before creating your account.');
   if(!accountType)throw Error('Please choose whether you are joining as a buyer or a seller.');
@@ -1065,12 +1067,14 @@ async function signUp(){
   pendingSignupEmail=email;try{sessionStorage.setItem('mh_pending_signup_email',email);}catch(_){}const emailRedirectTo=window.location.origin+window.location.pathname;const {data,error}=await client.auth.signUp({email,password,options:{data:metadata,emailRedirectTo}});
   if(error){
    const message=String(error.message||'');
+   if(error.code==='over_email_send_rate_limit'||/email rate limit exceeded/i.test(message)){mhStartEmailCooldown('confirm',email,60);throw Error('MarketHub email sending is temporarily rate-limited by Supabase. Please wait before retrying.');}
    if(/users_email_partial_key|already registered|already exists|user already registered/i.test(message))throw Error('This email already has a MarketHub account. Please go back and choose “I already have an account — Sign in”.');
    if(/username/i.test(message)||/profiles_username_lower_unique/i.test(message))throw Error('That username is already taken. Please choose another one.');
    if(/over_email_send_rate_limit|security purposes.*request this after/i.test(message))throw Error('A confirmation email was requested recently. Please wait for the timer to finish and check your inbox before trying again.');
    throw error;
   }
-  if(data.session){showMarketHubSplash(1500);currentUser=data.user;updateAuthUI();setAccountMessage('Account created as a '+accountType+'. Your username is @'+username+'.');}
+  mhStartEmailCooldown('confirm',email,60);
+  if(data.session){try{sessionStorage.removeItem('mh_pending_signup_email');}catch(_){}showMarketHubSplash(1500);currentUser=data.user;updateAuthUI();setAccountMessage('Account created as a '+accountType+'. Your username is @'+username+'.');}
   else{$('emailOtpPanel').style.display='block';$('authChoice').style.display='none';$('signUpPanel').style.display='none';$('signInPanel').style.display='none';$('otpEmailLabel').textContent=email;setAccountMessage('Your account is almost ready. Open Gmail and tap the Confirm your email link in the message from MarketHub Africa.');}
  }catch(error){setAccountMessage(error.message||'We could not create your account. Please try again.',true);throw error;}
  finally{button.disabled=false;button.textContent=originalLabel;}
@@ -1096,7 +1100,28 @@ async function resendSignupOtp(){
  setAccountMessage('A confirmation email request was accepted for '+email+'. Open the latest MarketHub email and tap Confirm your email. Check Spam if needed.');
 }
 function togglePasswordVisibility(inputId,button){const input=document.getElementById(inputId);if(!input||!button)return;const showing=input.type==='password';input.type=showing?'text':'password';button.textContent=showing?'Hide':'Show';button.setAttribute('aria-label',showing?'Hide password':'Show password');button.setAttribute('aria-pressed',String(showing));}
-async function signIn(){const email=$('signinEmail').value.trim(),password=$('signinPassword').value;if(!email||!password)throw Error('Enter your email and password.');const {data,error}=await client.auth.signInWithPassword({email,password});if(error){if(error.code==='email_not_confirmed'||/email not confirmed/i.test(error.message||'')){$('resendConfirmationBtn').style.display='inline-flex';setAccountMessage('This email still needs confirmation. Use “Resend confirmation email” below, then open the latest message from MarketHub.',true);return;}throw error;}$('resendConfirmationBtn').style.display='none';showMarketHubSplash(1500);currentUser=data.user;updateAuthUI();await render();if((currentUser.user_metadata||{}).account_type==='seller')await renderMyProducts();if(window.marketHubOpenScreen)window.marketHubOpenScreen('profile');setAccountMessage('You are signed in. Your account profile is open.');}
+async function signIn(){
+ if(mhSignInPending)return;
+ const email=$('signinEmail').value.trim(),password=$('signinPassword').value;
+ if(!email||!password)throw Error('Enter your email address and password.');
+ mhSignInPending=true;
+ const button=$('signInBtn');if(button){button.disabled=true;button.textContent='Signing in…';}
+ try{
+  const {data,error}=await client.auth.signInWithPassword({email,password});
+  if(error){
+   if(error.code==='email_not_confirmed'||/email not confirmed/i.test(error.message||'')){
+    $('resendConfirmationBtn').style.display='inline-flex';
+    setAccountMessage('This email is not confirmed yet. Choose “Resend confirmation email”, then open the newest MarketHub email.',true);return;
+   }
+   if(error.code==='invalid_credentials'||/invalid login credentials/i.test(error.message||''))throw Error('The email or password is incorrect. Check both and try again, or choose Forgot password?');
+   throw error;
+  }
+  $('resendConfirmationBtn').style.display='none';showMarketHubSplash(1500);currentUser=data.user;updateAuthUI();
+  try{await render();if((currentUser.user_metadata||{}).account_type==='seller')await renderMyProducts();}catch(loadError){console.error('Signed in, but account data did not finish loading:',loadError);}
+  if(window.marketHubOpenScreen)window.marketHubOpenScreen('profile');
+  setAccountMessage('You are signed in. Your account profile is open.');
+ }finally{mhSignInPending=false;if(button){button.disabled=!!currentUser;button.textContent='Sign in';}}
+}
 async function sendPasswordReset(){const email=$('signinEmail').value.trim();if(!email)throw Error('Enter your account email address in the Email address field first.');await mhRunEmailRequest('recover',email,null,async()=>{const redirectTo=window.location.origin+window.location.pathname;const {error}=await client.auth.resetPasswordForEmail(email,{redirectTo});if(error)throw error;});setAccountMessage('If an account exists for this email, MarketHub has requested a password-reset email. Check your inbox and Spam folder. Please wait 60 seconds before another request.');}
 async function saveRecoveredPassword(){const password=$('recoveryPassword').value,confirm=$('recoveryPasswordConfirm').value;if(password.length<8)throw Error('Your new password must be at least 8 characters.');if(password!==confirm)throw Error('The two passwords do not match.');const button=$('saveRecoveryPasswordBtn');button.disabled=true;button.textContent='Saving…';try{const {error}=await client.auth.updateUser({password});if(error)throw error;$('passwordRecoveryPanel').style.display='none';$('signInPanel').style.display='block';$('authChoice').style.display='none';setAccountMessage('Your password has been changed. You can now sign in with your new password.');$('signinEmail').value=currentUser?.email||$('signinEmail').value;$('signinPassword').value='';}finally{button.disabled=false;button.textContent='Save new password';}}
 async function resendConfirmationEmail(){const email=$('signinEmail').value.trim();const button=$('resendConfirmationBtn');await mhRunEmailRequest('confirm',email,button,async()=>{const {error}=await client.auth.resend({type:'signup',email});if(error)throw error;});setAccountMessage('A confirmation email request was accepted. Check your inbox and Spam folder. If it does not arrive, wait before requesting another.');button.style.display='none';}
