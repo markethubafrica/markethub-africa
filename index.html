@@ -502,7 +502,7 @@ html[data-theme="dark"] #themeDarkBtn[aria-pressed="false"]{background:#24372b!i
     <div class="field full"><label for="signinPassword">Password</label><div class="mh-password-wrap"><input id="signinPassword" type="password" autocomplete="current-password" placeholder="Your password"><button class="mh-password-toggle" type="button" onclick="togglePasswordVisibility('signinPassword',this)" aria-label="Show password" aria-pressed="false">Show</button></div></div>
    </div>
    <div style="display:flex;gap:10px;flex-wrap:wrap"><button class="btn btnlime" id="signInBtn" type="button">Sign in</button><button class="btn" id="backToAuth2" type="button" style="background:#edf2ee;color:var(--forest)" onclick="showAuthPanel('choice')">Back</button></div>
-   <div style="display:flex;gap:12px;flex-wrap:wrap;margin-top:12px"><button type="button" class="text-button" style="border:0;background:transparent;color:var(--forest);text-decoration:underline;padding:4px 0" onclick="sendPasswordReset().catch(e=>setAccountMessage(e.message,true))">Forgot password?</button><button type="button" id="resendConfirmationBtn" style="display:none;border:0;background:transparent;color:var(--forest);text-decoration:underline;padding:4px 0" onclick="resendConfirmationEmail().catch(e=>setAccountMessage(e.message,true))">Resend confirmation email</button></div>
+   <div style="display:flex;gap:12px;flex-wrap:wrap;margin-top:12px"><button type="button" class="text-button" style="border:0;background:transparent;color:var(--forest);text-decoration:underline;padding:4px 0" onclick="sendPasswordReset().catch(e=>setAccountMessage(e.message,true))">Forgot password?</button><button type="button" id="resendConfirmationBtn" style="display:none;border:0;background:transparent;color:var(--forest);text-decoration:underline;padding:4px 0" onclick="resendConfirmationEmail().catch(e=>setAccountMessage(e.message,true))">Resend confirmation link</button></div>
   </div>
   <div id="passwordRecoveryPanel" style="display:none;padding:20px;border:1px solid #dce9dd;border-radius:14px;background:#f7fbf7;margin-top:14px">
    <div class="panelhead"><h2>Choose a new password</h2><p>Enter a new password for your MarketHub account.</p></div>
@@ -510,11 +510,11 @@ html[data-theme="dark"] #themeDarkBtn[aria-pressed="false"]{background:#24372b!i
    <div class="field"><label for="recoveryPasswordConfirm">Confirm new password</label><div class="mh-password-wrap"><input id="recoveryPasswordConfirm" type="password" autocomplete="new-password" minlength="8" placeholder="Enter it again"><button class="mh-password-toggle" type="button" onclick="togglePasswordVisibility('recoveryPasswordConfirm',this)" aria-label="Show password" aria-pressed="false">Show</button></div></div>
    <button class="btn btnlime" id="saveRecoveryPasswordBtn" type="button" onclick="saveRecoveredPassword().catch(e=>setAccountMessage(e.message,true))">Save new password</button>
   </div>
-  <div id="emailOtpPanel" style="display:none;padding:20px;border:1px solid #dce9dd;border-radius:14px;background:#f7fbf7">
-   <div class="panelhead"><h2>Verify your email</h2><p>We’ve sent a confirmation email to <strong id="otpEmailLabel">your email</strong>.</p></div>
+  <div id="emailConfirmationPanel" style="display:none;padding:20px;border:1px solid #dce9dd;border-radius:14px;background:#f7fbf7">
+   <div class="panelhead"><h2>Confirm your email</h2><p>We’ve sent a confirmation link to <strong id="confirmationEmailLabel">your email</strong>.</p></div>
    <p>Open Gmail, find the message from MarketHub Africa, and tap <strong>Confirm your email</strong>. You’ll return to MarketHub automatically.</p>
-   <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:14px"><a class="btn btnlime" href="https://mail.google.com/" target="_blank" rel="noopener">Open Gmail</a><button class="btn" id="resendSignupOtpBtn" type="button" onclick="resendSignupOtp().catch(e=>setAccountMessage(e.message,true))">Resend confirmation email</button></div>
-   <p class="small" style="margin:10px 0 0;color:var(--muted)">If you don’t see it, check Spam or Promotions. Never share a verification code or confirmation link.</p>
+   <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:14px"><a class="btn btnlime" href="https://mail.google.com/" target="_blank" rel="noopener">Open Gmail</a><button class="btn" id="resendConfirmationLinkBtn" type="button" onclick="resendSignupConfirmationLink().catch(e=>setAccountMessage(e.message,true))">Resend confirmation email</button></div>
+   <p class="small" style="margin:10px 0 0;color:var(--muted)">If you don’t see it, check Spam or Promotions. Never share your confirmation link.</p>
   </div>
   <button class="btn" id="signOutBtn" type="button" style="background:#edf2ee;color:var(--forest);display:none">Sign out</button>
   <p id="accountMessage" class="small" role="status" style="margin-top:12px;color:var(--muted)">Choose create account or sign in to continue.</p>
@@ -1075,27 +1075,14 @@ async function signUp(){
   }
   mhStartEmailCooldown('confirm',email,60);
   if(data.session){try{sessionStorage.removeItem('mh_pending_signup_email');}catch(_){}showMarketHubSplash(1500);currentUser=data.user;updateAuthUI();setAccountMessage('Account created as a '+accountType+'. Your username is @'+username+'.');}
-  else{$('emailOtpPanel').style.display='block';$('authChoice').style.display='none';$('signUpPanel').style.display='none';$('signInPanel').style.display='none';$('otpEmailLabel').textContent=email;setAccountMessage('Your account is almost ready. Open Gmail and tap the Confirm your email link in the message from MarketHub Africa.');}
+  else{$('emailConfirmationPanel').style.display='block';$('authChoice').style.display='none';$('signUpPanel').style.display='none';$('signInPanel').style.display='none';$('confirmationEmailLabel').textContent=email;setAccountMessage('Your account is almost ready. Open Gmail and tap the Confirm My Account button in the email from MarketHub Africa. You’ll return here automatically.');}
  }catch(error){setAccountMessage(error.message||'We could not create your account. Please try again.',true);throw error;}
  finally{button.disabled=false;button.textContent=originalLabel;}
 }
 let pendingSignupEmail='';try{pendingSignupEmail=sessionStorage.getItem('mh_pending_signup_email')||'';}catch(_){}
-async function verifySignupOtp(){
- const email=pendingSignupEmail||$('signupEmail').value.trim(),token=$('signupOtp').value.trim();
- if(!email)throw Error('Enter the email address used to register.');
- if(!/^\\d{6}$/.test(token))throw Error('Enter the 6-digit code from your email.');
- const button=$('verifySignupOtpBtn');button.disabled=true;button.textContent='Verifying…';
- try{
-  const {data,error}=await client.auth.verifyOtp({email,token,type:'signup'});
-  if(error)throw error;
-  currentUser=data.user;try{sessionStorage.removeItem('mh_pending_signup_email');}catch(_){}showMarketHubSplash(1500);updateAuthUI();
-  if(window.marketHubOpenScreen)window.marketHubOpenScreen('profile');
-  setAccountMessage('Email verified. Your MarketHub account is now active.');
- }finally{button.disabled=false;button.textContent='Verify code';}
-}
-async function resendSignupOtp(){
+async function resendSignupConfirmationLink(){
  const email=pendingSignupEmail||$('signupEmail').value.trim();
- const button=$('resendSignupOtpBtn');
+ const button=$('resendConfirmationLinkBtn');
  await mhRunEmailRequest('confirm',email,button,async()=>{const {error}=await client.auth.resend({type:'signup',email});if(error)throw error;});
  setAccountMessage('A confirmation email request was accepted for '+email+'. Open the latest MarketHub email and tap Confirm your email. Check Spam if needed.');
 }
