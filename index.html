@@ -372,19 +372,18 @@ html[data-theme="dark"] #themeDarkBtn[aria-pressed="false"]{background:#24372b!i
 <main class="container">
  <section id="mh-official-home" aria-label="MarketHub shopping home">
   <div class="mh-temu-top">
-   <a class="mh-temu-brand" href="#home"><span class="mh-temu-logo">M</span>MarketHub</a>
-   <a class="mh-temu-toplink" href="#orders" aria-label="Orders">▤</a>
-   <a class="mh-temu-toplink" href="#profile" aria-label="Profile">♙</a>
+   <a class="mh-temu-brand" href="#home"><span class="mh-temu-logo">M</span><span class="mh-brand-copy">MarketHub<small>AFRICA’S MARKETPLACE</small></span></a>
+   <a class="mh-temu-toplink" href="#profile" aria-label="Your account">♙</a>
   </div>
   <form id="mhOfficialSearchForm" class="mh-temu-search" role="search">
    <span>⌕</span><input id="mhOfficialSearchInput" type="search" placeholder="Search products, brands and more" aria-label="Search products"><button type="submit">Search</button>
   </form>
-  <div class="mh-temu-promo-strip">🔥 GREAT FINDS • GREAT PRICES <span>Shop across Africa</span></div>
+  <div class="mh-temu-promo-strip"><span class="mh-strip-dot"></span> MADE FOR AFRICA <span>Discover. Connect. Trade.</span></div>
   <div class="mh-temu-hero">
-   <div class="mh-temu-hero-copy"><span>MARKETHUB AFRICA</span><h1>Big finds.<br>Better prices.</h1><p>Discover deals from sellers across Africa.</p><a href="#market" data-mh-shop>Shop now&nbsp; ›</a></div>
+   <div class="mh-temu-hero-copy"><span>WELCOME TO MARKETHUB AFRICA</span><h1>Discover more.<br><em>Shop smarter.</em></h1><p>Explore products from local businesses and sellers across Africa.</p><a href="#market" data-mh-shop>Explore marketplace&nbsp; →</a></div>
    <div class="mh-temu-hero-art" aria-hidden="true"><span class="mh-temu-bag">🛍️</span><span class="mh-temu-spark">✦</span><span class="mh-temu-tag">AFRICA<br>MARKET</span></div>
   </div>
-  <div class="mh-temu-benefits"><span>✓ Local sellers</span><span>✓ Great finds</span><span>✓ Shop by country</span></div>
+  <div class="mh-temu-benefits"><span>✦ Discover local sellers</span><span>✦ Shop across Africa</span><span>✦ Connect directly</span></div>
   <div class="mh-temu-category-head"><h2>Browse categories</h2><a href="#items">See all&nbsp;›</a></div>
   <div class="mh-temu-categories">
    <button type="button" data-category="Phones & Electronics"><span>📱</span>Phones</button>
@@ -394,7 +393,7 @@ html[data-theme="dark"] #themeDarkBtn[aria-pressed="false"]{background:#24372b!i
    <button type="button" data-category="Vehicles"><span>🚗</span>Vehicles</button>
    <button type="button" data-category="Food & Agriculture"><span>🌾</span>Food</button>
   </div>
-  <div class="mh-temu-dealbar"><div><small>DISCOVER SOMETHING NEW</small><h2>Deals you’ll love</h2></div><span>Explore&nbsp; →</span></div>
+  <div class="mh-temu-dealbar"><div><small>THE MARKETPLACE IS OPEN</small><h2>Find your next favourite</h2></div><span>Explore&nbsp; →</span></div>
   <div class="mh-temu-selling"><span>Have something to sell?</span><a href="#sell">Post a free ad&nbsp;＋</a></div>
  </section>
 
@@ -2083,4 +2082,64 @@ body:has(#mh-official-home) main{padding-top:0!important}
 }
 </style>
 
+
+<style id="mh-public-home-premium">
+/* Public-first, polished MarketHub shopping experience */
+body:not(.authenticated)[data-app-screen="home"] main>#mh-official-home,
+body[data-app-screen="home"] main>#mh-official-home{display:block!important}
+body:not(.authenticated)[data-app-screen="home"] main>#market,
+body[data-app-screen="home"] main>#market{display:block!important}
+body:not(.authenticated)[data-app-screen="home"] main>#market #products,
+body[data-app-screen="home"] main>#market #products{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:11px!important}
+body:not(.authenticated)[data-app-screen="home"] main>#market #count,
+body[data-app-screen="home"] main>#market #count{display:block!important}
+body:not(.authenticated)[data-app-screen="home"] main>#market .marketbar,
+body:not(.authenticated)[data-app-screen="home"] main>#market .searchrow{display:none!important}
+body:not(.authenticated)[data-app-screen="home"] main{width:100%!important;max-width:760px!important;padding:0 14px 105px!important;background:#f7f9f7!important}
+#mh-official-home{padding-bottom:8px!important}
+#mh-official-home .mh-temu-top{height:68px!important;gap:10px!important;border-bottom:1px solid #e8eee9!important}
+#mh-official-home .mh-temu-brand{gap:10px!important;color:#143b2a!important;font-size:20px!important;letter-spacing:-.6px!important}
+#mh-official-home .mh-temu-logo{width:42px!important;height:42px!important;border-radius:14px!important;background:linear-gradient(145deg,#1c8054,#0c3928)!important;color:#fff!important;font-size:23px!important;box-shadow:0 5px 13px #174b3525!important}
+#mh-official-home .mh-brand-copy{display:flex;flex-direction:column;line-height:1.05}
+#mh-official-home .mh-brand-copy small{margin-top:4px;font-size:8px;letter-spacing:1.15px;color:#78877e;font-weight:850}
+#mh-official-home .mh-temu-toplink{width:39px;height:39px;border-radius:13px;border:1px solid #e3ebe5;background:#fff;color:#1a5639;font-size:19px}
+#mh-official-home .mh-temu-search{height:52px!important;margin:12px 0 13px!important;border-radius:15px!important;background:#fff!important;border:1px solid #dfe8e1!important;box-shadow:0 4px 14px #10271f0a!important}
+#mh-official-home .mh-temu-search button{background:#176b45!important;border-radius:11px!important}
+#mh-official-home .mh-temu-promo-strip{margin:0 -14px!important;padding:10px 16px!important;background:#eaf4ec!important;color:#1b6442!important;font-size:10px!important;letter-spacing:1px!important}
+#mh-official-home .mh-temu-promo-strip>span:last-child{color:#62776a;font-size:10px;font-weight:650;letter-spacing:0}
+#mh-official-home .mh-strip-dot{display:inline-block;width:7px;height:7px;border-radius:50%;background:#2d9a62;margin-right:7px;vertical-align:1px}
+#mh-official-home .mh-temu-hero{min-height:210px!important;margin:13px 0 0!important;padding:25px 20px!important;border-radius:21px!important;background:radial-gradient(circle at 83% 20%,#367c59 0,transparent 37%),linear-gradient(120deg,#0c2e21,#18583b 68%,#1b6745)!important;box-shadow:0 13px 28px #123e2922!important}
+#mh-official-home .mh-temu-hero-copy>span{color:#c8ed83!important;font-size:9px!important;letter-spacing:1.35px!important}
+#mh-official-home .mh-temu-hero h1{margin:10px 0!important;color:#fff!important;font-size:clamp(30px,7vw,42px)!important;line-height:1.02!important;letter-spacing:-1.6px!important}
+#mh-official-home .mh-temu-hero h1 em{font-style:normal;color:#c8ed83}
+#mh-official-home .mh-temu-hero p{max-width:300px!important;color:#d9e9df!important;font-size:12px!important;line-height:1.55!important}
+#mh-official-home .mh-temu-hero-copy a{border-radius:11px!important;background:#c8ed83!important;color:#123b29!important;padding:11px 14px!important;font-size:11px!important}
+#mh-official-home .mh-temu-hero-art{width:34%!important}
+#mh-official-home .mh-temu-bag{width:100px!important;height:100px!important;background:linear-gradient(145deg,#fff,#e8f4e9)!important;box-shadow:0 12px 26px #061e153d!important;font-size:54px!important}
+#mh-official-home .mh-temu-spark{color:#c8ed83!important}
+#mh-official-home .mh-temu-tag{background:#c8ed83!important;color:#123b29!important;border-radius:7px;font-size:8px!important}
+#mh-official-home .mh-temu-benefits{padding:13px 2px!important;color:#52685a!important;font-size:9px!important;border-bottom:1px solid #e5ece6!important}
+#mh-official-home .mh-temu-category-head{margin:18px 1px 11px!important}
+#mh-official-home .mh-temu-category-head h2{font-size:19px!important;color:#172b20!important}
+#mh-official-home .mh-temu-category-head a{color:#176b45!important}
+#mh-official-home .mh-temu-categories{grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:9px!important}
+#mh-official-home .mh-temu-categories button{padding:11px 5px!important;border:1px solid #e5ece6!important;border-radius:15px!important;background:#fff!important;box-shadow:0 3px 12px #10271f08!important;color:#304638!important;font-size:10px!important}
+#mh-official-home .mh-temu-categories button span{width:48px!important;height:48px!important;background:#eff6f0!important;border-radius:14px!important;font-size:24px!important}
+#mh-official-home .mh-temu-dealbar{margin:18px 0 0!important;padding:15px 14px!important;border:1px solid #dceade!important;border-radius:15px!important;background:linear-gradient(110deg,#edf7ef,#f8fbf8)!important}
+#mh-official-home .mh-temu-dealbar small,#mh-official-home .mh-temu-dealbar>span{color:#176b45!important}
+#mh-official-home .mh-temu-dealbar h2{font-size:17px!important;color:#193c2a!important}
+#mh-official-home .mh-temu-selling{margin:10px 1px 0!important;padding:12px 2px!important}
+#mh-official-home .mh-temu-selling a{color:#176b45!important}
+body:not(.authenticated)[data-app-screen="home"] .bottom-nav{grid-template-columns:repeat(3,minmax(0,1fr))!important}
+body:not(.authenticated)[data-app-screen="home"] .bottom-nav a[data-screen="sell"],
+body:not(.authenticated)[data-app-screen="home"] .bottom-nav a[data-screen="orders"]{display:none!important}
+body[data-app-screen="home"] .bottom-nav{border-radius:17px 17px 0 0;padding-top:8px!important;box-shadow:0 -7px 25px #10271f12!important}
+body[data-app-screen="home"] .bottom-nav a.active{background:#edf7ef!important;color:#176b45!important}
+@media(max-width:390px){
+ #mh-official-home .mh-temu-hero{padding:21px 14px!important;min-height:190px!important}
+ #mh-official-home .mh-temu-hero-art{width:31%!important}
+ #mh-official-home .mh-temu-bag{width:82px!important;height:82px!important;font-size:45px!important}
+ #mh-official-home .mh-temu-benefits{font-size:8px!important}
+}
+</style>
 </body></html>
