@@ -502,6 +502,12 @@ html[data-theme="dark"] #themeDarkBtn[aria-pressed="false"]{background:#24372b!i
    </div>
    <div style="display:flex;gap:10px;flex-wrap:wrap"><button class="btn btnlime" id="signInBtn" type="button" onclick="signIn().catch(e=>setAccountMessage(e.message,true))">Sign in</button><button class="btn" id="backToAuth2" type="button" style="background:#edf2ee;color:var(--forest)" onclick="showAuthPanel('choice')">Back</button></div>
   </div>
+  <div id="emailOtpPanel" style="display:none;padding:20px;border:1px solid #dce9dd;border-radius:14px;background:#f7fbf7">
+   <div class="panelhead"><h2>Verify your email</h2><p>Enter the 6-digit code sent to <strong id="otpEmailLabel">your email</strong>.</p></div>
+   <div class="field"><label for="signupOtp">6-digit verification code</label><input id="signupOtp" inputmode="numeric" autocomplete="one-time-code" maxlength="6" pattern="[0-9]{6}" placeholder="000000"></div>
+   <div style="display:flex;gap:10px;flex-wrap:wrap"><button class="btn btnlime" id="verifySignupOtpBtn" type="button" onclick="verifySignupOtp().catch(e=>setAccountMessage(e.message,true))">Verify code</button><button class="btn" id="resendSignupOtpBtn" type="button" onclick="resendSignupOtp().catch(e=>setAccountMessage(e.message,true))">Resend code</button></div>
+   <p class="small" style="margin:10px 0 0;color:var(--muted)">Check your Gmail inbox and Spam folder. Never share this code with anyone.</p>
+  </div>
   <button class="btn" id="signOutBtn" type="button" style="background:#edf2ee;color:var(--forest);display:none">Sign out</button>
   <p id="accountMessage" class="small" role="status" style="margin-top:12px;color:var(--muted)">Choose create account or sign in to continue.</p>
  </section>
@@ -1025,7 +1031,7 @@ async function signUp(){
   if(accountType==='seller'&&(!sellerGender||!sellerType||!sellerAbout))throw Error('Choose your gender, seller type, and tell buyers what you sell.');
   const metadata={display_name:name,username,country,account_type:accountType};
   if(accountType==='seller'){metadata.seller_gender=sellerGender;metadata.seller_type=sellerType;metadata.business_name=sellerBusinessName;metadata.seller_about=sellerAbout;}
-  const {data,error}=await client.auth.signUp({email,password,options:{data:metadata,emailRedirectTo:'https://markethubafrica.github.io/markethub-africa/'}});
+  pendingSignupEmail=email;const {data,error}=await client.auth.signUp({email,password,options:{data:metadata}});
   if(error){
    const message=String(error.message||'');
    if(/users_email_partial_key|already registered|already exists|user already registered/i.test(message))throw Error('This email already has a MarketHub account. Please go back and choose “I already have an account — Sign in”.');
@@ -1034,11 +1040,35 @@ async function signUp(){
    throw error;
   }
   if(data.session){showMarketHubSplash(1500);currentUser=data.user;updateAuthUI();setAccountMessage('Account created as a '+accountType+'. Your username is @'+username+'.');}
-  else{setAccountMessage('Your '+accountType+' account has been created as @'+username+'. Check your email to confirm it, then sign in. Do not create the account again.');}
+  else{$('emailOtpPanel').style.display='block';$('authChoice').style.display='none';$('signUpPanel').style.display='none';$('signInPanel').style.display='none';$('otpEmailLabel').textContent=email;setAccountMessage('We sent a 6-digit verification code to '+email+'. Enter it below to activate your account.');}
  }catch(error){setAccountMessage(error.message||'We could not create your account. Please try again.',true);throw error;}
  finally{button.disabled=false;button.textContent=originalLabel;}
 }
-async function signIn(){const email=$('signinEmail').value.trim(),password=$('signinPassword').value;if(!email||!password)throw Error('Enter your email and password.');const {data,error}=await client.auth.signInWithPassword({email,password});if(error)throw error;showMarketHubSplash(3000);currentUser=data.user;updateAuthUI();await render();if((currentUser.user_metadata||{}).account_type==='seller')await renderMyProducts();setAccountMessage('You are signed in.');}
+let pendingSignupEmail='';
+async function verifySignupOtp(){
+ const email=pendingSignupEmail||$('signupEmail').value.trim(),token=$('signupOtp').value.trim();
+ if(!email)throw Error('Enter the email address used to register.');
+ if(!/^\\d{6}$/.test(token))throw Error('Enter the 6-digit code from your email.');
+ const button=$('verifySignupOtpBtn');button.disabled=true;button.textContent='Verifying…';
+ try{
+  const {data,error}=await client.auth.verifyOtp({email,token,type:'signup'});
+  if(error)throw error;
+  currentUser=data.user;showMarketHubSplash(1500);updateAuthUI();
+  if(window.marketHubOpenScreen)window.marketHubOpenScreen('profile');
+  setAccountMessage('Email verified. Your MarketHub account is now active.');
+ }finally{button.disabled=false;button.textContent='Verify code';}
+}
+async function resendSignupOtp(){
+ const email=pendingSignupEmail||$('signupEmail').value.trim();
+ if(!email)throw Error('Enter the email address used to register.');
+ const button=$('resendSignupOtpBtn');button.disabled=true;button.textContent='Sending…';
+ try{
+  const {error}=await client.auth.resend({type:'signup',email});
+  if(error)throw error;
+  setAccountMessage('A new 6-digit code has been sent to '+email+'. Check your inbox and Spam folder.');
+ }finally{button.disabled=false;button.textContent='Resend code';}
+}
+async function signIn(){const email=$('signinEmail').value.trim(),password=$('signinPassword').value;if(!email||!password)throw Error('Enter your email and password.');const {data,error}=await client.auth.signInWithPassword({email,password});if(error)throw error;showMarketHubSplash(1500);currentUser=data.user;updateAuthUI();await render();if((currentUser.user_metadata||{}).account_type==='seller')await renderMyProducts();if(window.marketHubOpenScreen)window.marketHubOpenScreen('profile');setAccountMessage('You are signed in. Your account profile is open.');}
 async function signOut(){const {error}=await client.auth.signOut();if(error)throw error;currentUser=null;updateAuthUI();await render();}
 async function loadProducts(){const {data,error}=await client.from('products').select('*').eq('status','active').order('created_at',{ascending:false});if(error)throw error;productsCache=data||[];productsLoaded=true;}
 async function render(){try{await loadProducts();const reviewRows=(await client.from('product_reviews').select('product_id,rating')).data||[];const ratingMap={};reviewRows.forEach(r=>{const v=ratingMap[r.product_id]||(ratingMap[r.product_id]={sum:0,count:0});v.sum+=Number(r.rating);v.count++;});const followRows=currentUser?((await client.from('seller_follows').select('seller_id').eq('follower_id',currentUser.id)).data||[]):[];const followed=new Set(followRows.map(x=>x.seller_id));const q=$('search').value.trim().toLowerCase(),country=$('countryFilter').value,sort=$('sort').value;let list=productsCache.map(p=>({...p,name:p.title||p.name||'',image:(Array.isArray(p.image_paths)?p.image_paths[0]:p.image_paths)||'',created:new Date(p.created_at||0).getTime(),city:p.city||''})).filter(p=>(!q||[p.name,p.category,p.city,p.country,p.description].join(' ').toLowerCase().includes(q))&&(!country||p.country===country)&&(!activeCategory||p.category===activeCategory));if(sort==='low')list.sort((a,b)=>Number(a.price)-Number(b.price));else if(sort==='high')list.sort((a,b)=>Number(b.price)-Number(a.price));else list.sort((a,b)=>b.created-a.created);const sel=$('countryFilter'),old=sel.value,countries=[...new Set(productsCache.map(p=>p.country).filter(Boolean))].sort();sel.innerHTML='<option value="">All countries</option>'+countries.map(c=>'<option value="'+esc(c)+'">'+esc(c)+'</option>').join('');sel.value=countries.includes(old)?old:'';$('count').textContent=list.length+' visible listings · shared online';$('products').innerHTML=list.length?list.map(p=>'<article class="product"><div class="productphoto">'+(p.image?'<img src="'+esc(p.image)+'" alt="'+esc(p.name)+'">':'Photo not added')+'</div><div class="productbody"><h3>'+esc(p.name)+'</h3><div class="price">'+formatPrice(p.price,p.currency)+'</div><div class="productmeta">'+esc(p.category)+' · '+esc(p.city?p.city+', ':'')+esc(p.country)+'</div><p class="productdesc">'+esc(p.description)+'</p><span class="badge">'+(p.seller_is_verified?'✓ Verified seller':'Seller not verified')+'</span><div class="productmeta">Seller: '+esc(p.seller_display_name||p.seller_username||'MarketHub seller')+' · '+esc(p.seller_public_id||'')+'</div><div class="productmeta">Rating: '+(ratingMap[p.id]?(ratingMap[p.id].sum/ratingMap[p.id].count).toFixed(1)+' ★ · '+ratingMap[p.id].count+' reviews':'No ratings yet')+'</div>'+'<button class="secondary" type="button" onclick="viewSellerProfile(\''+esc(p.id)+'\')">View seller profile</button>'+(p.seller_id!==currentUser?.id?'<button class="secondary" type="button" onclick="toggleSellerFollow(\''+esc(p.seller_id)+'\')">'+(followed.has(p.seller_id)?'Following ✓':'＋ Follow seller')+'</button>':'')+'<button class="btn btnlime" type="button" style="width:100%;margin:8px 0" onclick="addToItems(\''+esc(p.id)+'\')">＋ Add to Items</button><a class="whatsapp" href="https://wa.me/'+encodeURIComponent(String(p.whatsapp||'').replace(/\D/g,''))+'" target="_blank" rel="noopener">Contact seller on WhatsApp</a></div></article>').join(''):'<div class="empty">🛍️<br><strong>No approved products found yet</strong><br>Approved seller listings will appear here.</div>';}catch(e){$('count').textContent='Could not load shared listings: '+e.message;$('products').innerHTML='<div class="empty">Marketplace connection needs attention. Please try again shortly.</div>';}}
@@ -1087,7 +1117,7 @@ async function activateSellerAccount(){
  setAccountMessage('Seller setup complete. You can now buy and sell with this same account.');
 }
 function updateSellerSignupFields(){const isSeller=$('accountType').value==='seller';document.querySelectorAll('.seller-only').forEach(el=>el.style.display=isSeller?'block':'none');$('sellerGender').required=isSeller;$('sellerType').required=isSeller;$('sellerAbout').required=isSeller;$('sellerBusinessName').required=false;}
-function showAuthPanel(which){$('authChoice').style.display=which==='choice'?'block':'none';$('signUpPanel').style.display=which==='signup'?'block':'none';$('signInPanel').style.display=which==='signin'?'block':'none';setAccountMessage(which==='signup'?'Enter your details to create a new account.':which==='signin'?'Enter your email and password to sign in.':'Choose create account or sign in to continue.');}
+function showAuthPanel(which){$('authChoice').style.display=which==='choice'?'block':'none';$('signUpPanel').style.display=which==='signup'?'block':'none';$('signInPanel').style.display=which==='signin'?'block':'none';$('emailOtpPanel').style.display='none';setAccountMessage(which==='signup'?'Enter your details to create a new account.':which==='signin'?'Enter your email and password to sign in.':'Choose create account or sign in to continue.');}
 $('accountType').addEventListener('change',updateSellerSignupFields);
 $('showSignUp').addEventListener('click',()=>showAuthPanel('signup'));
 $('showSignIn').addEventListener('click',()=>showAuthPanel('signin'));
@@ -1124,7 +1154,7 @@ document.addEventListener('DOMContentLoaded',function(){
  mark('#market','home');mark('#categories','shop');mark('#sell','sell');mark('#verification','sell');
  mark('#account','profile');
  const orderPanel=document.querySelector('.orders-screen');if(orderPanel)orderPanel.setAttribute('data-app-screen-view','orders');
- const screens=['home','items','sell','orders','profile'];
+ const screens=['home','shop','sell','orders','profile'];
  nav.querySelectorAll('a').forEach((link,index)=>{link.href='#'+screens[index];link.dataset.screen=screens[index];});
  function openScreen(screen,options={}){
   if(!screens.includes(screen))screen='home';
@@ -1132,7 +1162,7 @@ document.addEventListener('DOMContentLoaded',function(){
   if(screen==='orders'&&currentUser)renderOrders();
   if(screen==='sell'&&currentUser&&typeof loadSellerVerificationStatus==='function')loadSellerVerificationStatus();
   nav.querySelectorAll('a').forEach(link=>{const active=link.dataset.screen===screen;link.classList.toggle('active',active);if(active)link.setAttribute('aria-current','page');else link.removeAttribute('aria-current');});
-  const pages={home:['Home','Discover products from sellers across Africa.'],items:['Items','Review selected goods and place your order.'],sell:['Sell','List and manage products in your shop.'],orders:['Orders','Track order approval, packing and delivery.'],profile:['Profile','Manage your personal account and seller details.']};
+  const pages={home:['Home','Discover products from sellers across Africa.'],shop:['Items','Review selected goods and place your order.'],sell:['Sell','List and manage products in your shop.'],orders:['Orders','Track order approval, packing and delivery.'],profile:['Profile','Manage your personal account and seller details.']};
   const page=pages[screen];
   const title=document.getElementById('screenTitle'),subtitle=document.getElementById('screenSubtitle');
   if(title)title.textContent=page[0];if(subtitle)subtitle.textContent=page[1];
@@ -1146,7 +1176,7 @@ document.addEventListener('DOMContentLoaded',function(){
  window.addEventListener('popstate',syncFromHistory);
  window.addEventListener('hashchange',syncFromHistory);
  window.marketHubOpenScreen=openScreen;
- openScreen(screens.includes(location.hash.slice(1))?location.hash.slice(1):'home');
+ openScreen(screens.includes(location.hash.slice(1))?location.hash.slice(1):(currentUser?'profile':'home'));
  if(currentUser)updateAuthUI();
  if($('placeCartOrder'))$('placeCartOrder').addEventListener('click',placeSelectedOrders);
 });
