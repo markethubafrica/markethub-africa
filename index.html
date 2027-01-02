@@ -486,7 +486,7 @@ body[data-app-screen="items"] main{padding-bottom:110px}
     <div id="cartItems"><div class="empty">Your cart is empty. Browse products and tap Add to cart.</div></div>
     <div class="mh-delivery-card" id="cartCheckout" style="display:none">
      <div class="mh-cart-section-title"><div><span class="mh-cart-eyebrow">DELIVERY DETAILS</span><h3>Where should we deliver?</h3></div><span class="mh-required">* Required</span></div>
-     <p class="mh-delivery-help">Enter your contact and delivery information. The seller will review your request and confirm the delivery fee before you pay.</p>
+     <p class="mh-delivery-help">Enter your contact and delivery information. The seller will add the delivery fee. You can review the final total and pay securely after accepting the quote in Orders.</p>
      <div class="formgrid">
       <div class="field full"><label for="checkoutName">Recipient's full name *</label><input id="checkoutName" autocomplete="name" placeholder="Enter the name of the person receiving the order"></div>
       <div class="field full"><label for="checkoutPhone">Phone number *</label><input id="checkoutPhone" autocomplete="tel" inputmode="tel" placeholder="Phone number the seller can reach you on"></div>
@@ -494,14 +494,14 @@ body[data-app-screen="items"] main{padding-bottom:110px}
       <div class="field full"><label for="checkoutNote">Extra delivery instructions <span>(optional)</span></label><input id="checkoutNote" placeholder="Landmark or other helpful directions"></div>
      </div>
      <div class="mh-order-explain"><b>What happens next?</b><ol><li>Send your order request.</li><li>The seller confirms availability and delivery fee.</li><li>Review the final amount before making payment.</li></ol><small>Sending this request does not charge your account.</small></div>
-     <button class="btn btnlime mh-place-order" id="placeCartOrder" type="button" onclick="placeSelectedOrders()">Continue to order review <span>→</span></button>
+     <button class="btn btnlime mh-place-order" id="placeCartOrder" type="button" onclick="placeSelectedOrders()">Send order request <span>→</span></button>
      <p id="checkoutMessage" class="small" aria-live="polite"></p>
     </div>
    </div>
    <aside class="mh-cart-summary" id="mhCartSummary">
     <h3>Order summary</h3>
     <div id="cartTotal">Your total will appear here</div>
-    <p>Delivery fee is confirmed by the seller and is not included yet.</p>
+    <p>The seller adds the delivery fee after receiving your request. You will see the final total before paying.</p>
     <div class="mh-summary-safe">🔒 <span>No payment is taken at this step.</span></div>
     <button class="btn mh-continue-shopping" type="button" onclick="openScreen('home')">← Continue shopping</button>
    </aside>
@@ -1009,11 +1009,12 @@ async function placeSelectedOrders(){
    created.push(order);
    selectedItems=selectedItems.filter(x=>x.product_id!==item.product_id);saveSelectedItems();
   }
-  selectedItems=[];saveSelectedItems();renderItems();await renderOrders();openScreen('orders');
-  showOrderNotice('Order submitted. Awaiting seller approval and payment setup.');
-  alert('Your order request was submitted.\n'+created.map(o=>o.order_number+' — '+formatPrice(o.total_amount,o.currency)).join('\n')+'\n\nTrack each order in Orders. Online payment is not connected yet, so no payment has been taken.');
+  selectedItems=[];saveSelectedItems();localStorage.setItem('markethub_selected_items','[]');renderItems();
+  await renderOrders();openScreen('orders');
+  showOrderNotice('Order request sent. Your cart is cleared. The seller will confirm delivery cost; accept the quote in Orders to pay securely.');
+  alert('Your order request has been sent successfully.\n\n'+created.map(o=>o.order_number+' — '+formatPrice(o.total_amount,o.currency)).join('\n')+'\n\nYour cart has been cleared. The seller must now confirm the delivery fee. When the quote appears in Orders, review it and tap Accept delivery quote, then Pay securely.');
  }catch(err){message.textContent='Could not complete checkout: '+err.message;}
- finally{button.disabled=false;button.innerHTML='Continue to order review <span>→</span>';}
+ finally{button.disabled=false;button.innerHTML='Send order request <span>→</span>';}
 }
 
 async function startOrder(productId){
