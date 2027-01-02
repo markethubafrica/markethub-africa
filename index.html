@@ -490,7 +490,7 @@ body[data-app-screen="items"] main{padding-bottom:110px}
      <div class="formgrid">
       <div class="field full"><label for="checkoutName">Recipient's full name *</label><input id="checkoutName" autocomplete="name" placeholder="Enter the name of the person receiving the order"></div>
       <div class="field full"><label for="checkoutPhone">Phone number *</label><input id="checkoutPhone" autocomplete="tel" inputmode="tel" placeholder="Phone number the seller can reach you on"></div>
-      <div class="field full"><label for="checkoutState">State *</label><input id="checkoutState" autocomplete="address-level1" placeholder="e.g. Edo" onchange="previewDeliveryTotal()"></div><div class="field full"><label for="checkoutCity">City / town *</label><input id="checkoutCity" autocomplete="address-level2" placeholder="e.g. Ubiaja" onchange="previewDeliveryTotal()"></div><div class="field full"><label for="checkoutAddress">Delivery address *</label><textarea id="checkoutAddress" autocomplete="street-address" placeholder="House number, street, area, city and state"></textarea></div>
+      <div class="field full"><label for="checkoutCountry">Country *</label><input id="checkoutCountry" autocomplete="country-name" value="Nigeria" placeholder="e.g. Nigeria, Ghana, Kenya" onchange="previewDeliveryTotal()"></div><div class="field full"><label for="checkoutState">State / Province / Region *</label><input id="checkoutState" autocomplete="address-level1" placeholder="e.g. Edo" onchange="previewDeliveryTotal()"></div><div class="field full"><label for="checkoutCity">City / town *</label><input id="checkoutCity" autocomplete="address-level2" placeholder="e.g. Ubiaja" onchange="previewDeliveryTotal()"></div><div class="field full"><label for="checkoutAddress">Delivery address *</label><textarea id="checkoutAddress" autocomplete="street-address" placeholder="House number, street, area, city and state"></textarea></div>
       <div class="field full"><label for="checkoutNote">Extra delivery instructions <span>(optional)</span></label><input id="checkoutNote" placeholder="Landmark or other helpful directions"></div>
      </div>
      <div class="mh-order-explain"><b>What happens next?</b><ol><li>Send your order request.</li><li>The seller confirms availability and delivery fee.</li><li>Review the final amount before making payment.</li></ol><small>Sending this request does not charge your account.</small></div>
@@ -764,7 +764,7 @@ body[data-app-screen="items"] main{padding-bottom:110px}
   <div id="adminStats" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:9px;margin:12px 0"></div>
   <div style="display:grid;gap:14px">
    <section style="background:white;border:1px solid #dce8df;border-radius:14px;padding:14px"><h3>🪪 Seller verification queue</h3><div id="adminVerifications">Loading…</div></section>
-   <section style="background:white;border:1px solid #dce8df;border-radius:14px;padding:14px"><h3>🛍️ Product moderation</h3><div id="adminProducts">Loading…</div></section><section style="background:white;border:1px solid #dce8df;border-radius:14px;padding:14px"><h3>🚚 Delivery pricing</h3><p style="font-size:12px;color:#64766b">Set delivery charges by state and optionally city. City-specific prices override state-wide prices.</p><div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:8px"><input id="deliveryRateState" placeholder="State (e.g. Edo)"><input id="deliveryRateCity" placeholder="City (optional)"><input id="deliveryRateFee" type="number" min="0" step="0.01" placeholder="Delivery fee"><select id="deliveryRateCurrency"><option value="NGN">NGN (₦)</option><option value="GHS">GHS</option><option value="KES">KES</option><option value="ZAR">ZAR</option><option value="USD">USD</option></select></div><button class="btn btnlime" type="button" onclick="saveDeliveryRate()">Save delivery rate</button><div id="adminDeliveryRates" style="margin-top:12px">Loading rates…</div></section>
+   <section style="background:white;border:1px solid #dce8df;border-radius:14px;padding:14px"><h3>🛍️ Product moderation</h3><div id="adminProducts">Loading…</div></section><section style="background:white;border:1px solid #dce8df;border-radius:14px;padding:14px"><h3>🚚 Delivery pricing</h3><p style="font-size:12px;color:#64766b">Set delivery charges by state and optionally city. City-specific prices override state-wide prices.</p><div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:8px"><input id="deliveryRateCountry" placeholder="Country (e.g. Nigeria, Ghana) " value="Nigeria"><input id="deliveryRateState" placeholder="State / Province (e.g. Edo)"><input id="deliveryRateCity" placeholder="City (optional)"><input id="deliveryRateFee" type="number" min="0" step="0.01" placeholder="Delivery fee"><select id="deliveryRateCurrency"><option value="NGN">NGN (₦)</option><option value="GHS">GHS</option><option value="KES">KES</option><option value="ZAR">ZAR</option><option value="USD">USD</option></select></div><button class="btn btnlime" type="button" onclick="saveDeliveryRate()">Save delivery rate</button><div id="adminDeliveryRates" style="margin-top:12px">Loading rates…</div></section>
    <section style="background:white;border:1px solid #dce8df;border-radius:14px;padding:14px"><h3>📦 Marketplace orders</h3><div id="adminOrders">Loading…</div></section>
    <section style="background:white;border:1px solid #dce8df;border-radius:14px;padding:14px"><h3>↩️ Returns and complaints</h3><div id="adminReturns">Loading…</div></section>
    <section style="background:white;border:1px solid #dce8df;border-radius:14px;padding:14px"><h3>🧾 Admin activity log</h3><div id="adminAudit">Loading…</div></section>
@@ -969,14 +969,14 @@ function changeItemQuantity(productId,delta){const row=selectedItems.find(x=>x.p
 function removeItem(productId){selectedItems=selectedItems.filter(x=>x.product_id!==productId);saveSelectedItems();renderItems();}
 async function previewDeliveryTotal(){
  const box=$('cartTotal');if(!box)return;
- const state=$('checkoutState')?.value.trim(),city=$('checkoutCity')?.value.trim();
+ const country=$('checkoutCountry')?.value.trim()||'Nigeria',state=$('checkoutState')?.value.trim(),city=$('checkoutCity')?.value.trim();
  const rows=selectedItems.map(row=>({row,product:productsCache.find(p=>p.id===row.product_id)})).filter(x=>x.product);
  if(!rows.length)return;
  const subtotal=rows.reduce((n,x)=>n+Number(x.product.price)*Number(x.row.quantity||1),0);
  const currency=rows[0].product.currency||'NGN';
- if(!state||!city){box.textContent='Items: '+formatPrice(subtotal,currency)+' · Enter city and state to calculate delivery';return;}
+ if(!country||!state||!city){box.textContent='Items: '+formatPrice(subtotal,currency)+' · Enter country, state/province and city to calculate delivery';return;}
  try{
-  const {data,error}=await client.from('delivery_rates').select('city,fee,currency').eq('country','Nigeria').ilike('state',state).eq('currency',currency).eq('is_active',true);
+  const {data,error}=await client.from('delivery_rates').select('city,fee,currency').ilike('country',country).ilike('state',state).eq('currency',currency).eq('is_active',true);
   if(error)throw error;
   const match=(data||[]).filter(r=>!r.city||r.city.toLowerCase()===city.toLowerCase()).sort((a,b)=>(b.city?1:0)-(a.city?1:0))[0];
   if(!match){box.textContent='Items: '+formatPrice(subtotal,currency)+' · Delivery unavailable for this destination';return;}
@@ -1011,14 +1011,14 @@ async function placeSelectedOrders(){
  const button=$('placeCartOrder'),message=$('checkoutMessage');
  if(!currentUser){message.textContent='Please sign in before placing an order.';openScreen('profile');return;}
  if(button.disabled){message.textContent='Checkout is temporarily unavailable until a verified delivery quote can be calculated. No payment has been taken.';return;}
- const name=$('checkoutName').value.trim(),phone=$('checkoutPhone').value.trim(),address=$('checkoutAddress').value.trim(),city=$('checkoutCity').value.trim(),state=$('checkoutState').value.trim(),note=$('checkoutNote').value.trim();
- if(!name||!phone||!address||!city||!state){message.textContent='Enter your name, phone number, full address, city and state.';return;}
+ const name=$('checkoutName').value.trim(),phone=$('checkoutPhone').value.trim(),address=$('checkoutAddress').value.trim(),country=$('checkoutCountry').value.trim(),city=$('checkoutCity').value.trim(),state=$('checkoutState').value.trim(),note=$('checkoutNote').value.trim();
+ if(!name||!phone||!address||!country||!city||!state){message.textContent='Enter your name, phone number, country, state/province, city and full address.';return;}
  if(!selectedItems.length){message.textContent='Your Items list is empty.';return;}
  const items=selectedItems.slice();button.disabled=true;button.textContent='Submitting order…';message.textContent='Creating your order records securely…';
  try{
   const created=[];
   for(const item of items){
-   const {data,error}=await client.rpc('place_marketplace_order',{p_product_id:item.product_id,p_quantity:item.quantity,p_delivery_name:name,p_delivery_phone:phone,p_delivery_address:address,p_buyer_note:note,p_delivery_city:city,p_delivery_state:state});
+   const {data,error}=await client.rpc('place_marketplace_order',{p_product_id:item.product_id,p_quantity:item.quantity,p_delivery_name:name,p_delivery_phone:phone,p_delivery_address:address,p_buyer_note:note,p_delivery_city:city,p_delivery_state:state,p_delivery_country:country});
    if(error)throw error;
    const order=Array.isArray(data)?data[0]:data;
    if(!order?.order_number)throw new Error('The server did not confirm the order.');
@@ -1540,8 +1540,8 @@ function openAdminDashboard(){
 function closeAdminDashboard(){const modal=document.getElementById('adminDashboard');if(modal)modal.style.display='none';}
 function adminCard(title,value){return '<div style="background:white;border:1px solid #dce8df;border-radius:12px;padding:12px"><div style="font-size:12px;color:#64766b">'+esc(title)+'</div><strong style="font-size:24px">'+esc(value)+'</strong></div>';}
 function adminEmpty(text){return '<p style="color:#64766b">'+esc(text)+'</p>';}
-async function loadAdminDeliveryRates(){const box=$('adminDeliveryRates');if(!box)return;const {data,error}=await client.from('delivery_rates').select('*').order('state').order('city');if(error)throw error;box.innerHTML=data?.length?data.map(r=>'<div style="padding:8px 0;border-bottom:1px solid #e5eee8"><b>'+esc(r.state)+'</b>'+(r.city?' · '+esc(r.city):' · all cities')+' — '+esc(formatPrice(r.fee,r.currency))+'</div>').join(''):'<p>No delivery rates configured.</p>';}
-async function saveDeliveryRate(){const state=$('deliveryRateState').value.trim(),city=$('deliveryRateCity').value.trim(),fee=Number($('deliveryRateFee').value),currency=$('deliveryRateCurrency').value;if(!state||!Number.isFinite(fee)||fee<0){alert('Enter a state and valid delivery fee.');return;}try{const {error}=await client.from('delivery_rates').insert({country:'Nigeria',state,city:city||null,fee,currency,is_active:true});if(error)throw error;$('deliveryRateState').value='';$('deliveryRateCity').value='';$('deliveryRateFee').value='';await loadAdminDeliveryRates();alert('Delivery rate saved.');}catch(e){alert('Could not save rate: '+e.message);}}
+async function loadAdminDeliveryRates(){const box=$('adminDeliveryRates');if(!box)return;const {data,error}=await client.from('delivery_rates').select('*').order('state').order('city');if(error)throw error;box.innerHTML=data?.length?data.map(r=>'<div style="padding:8px 0;border-bottom:1px solid #e5eee8"><b>'+esc(r.country)+' · '+esc(r.state)+'</b>'+(r.city?' · '+esc(r.city):' · all cities')+' — '+esc(formatPrice(r.fee,r.currency))+'</div>').join(''):'<p>No delivery rates configured.</p>';}
+async function saveDeliveryRate(){const country=$('deliveryRateCountry').value.trim(),state=$('deliveryRateState').value.trim(),city=$('deliveryRateCity').value.trim(),fee=Number($('deliveryRateFee').value),currency=$('deliveryRateCurrency').value;if(!country||!state||!Number.isFinite(fee)||fee<0){alert('Enter a country, state/province and valid delivery fee.');return;}try{const {error}=await client.from('delivery_rates').insert({country,state,city:city||null,fee,currency,is_active:true});if(error)throw error;$('deliveryRateState').value='';$('deliveryRateCity').value='';$('deliveryRateFee').value='';await loadAdminDeliveryRates();alert('Delivery rate saved for '+country+'.');}catch(e){alert('Could not save rate: '+e.message);}}
 async function loadAdminDashboard(){
  const status=document.getElementById('adminStatus');status.textContent='Checking your administrator permissions…';
  const {data:admin,error:adminError}=await client.from('admin_users').select('role').eq('user_id',currentUser.id).maybeSingle();
