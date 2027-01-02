@@ -2009,4 +2009,35 @@ document.addEventListener('DOMContentLoaded',function(){
  document.querySelectorAll('#mh-official-home [data-category]').forEach(function(btn){btn.addEventListener('click',function(){const cat=document.querySelector('#categories [data-category="'+btn.dataset.category+'"]');if(cat)cat.click();if(window.marketHubOpenScreen)window.marketHubOpenScreen('shop');else location.hash='#items';});});
 });
 </script>
+
+<style id="mh-home-green-cleanup">
+/* Home screen: remove the duplicate website hero and use MarketHub green throughout. */
+body[data-app-screen="home"] .topbar,
+body[data-app-screen="home"] > header{display:none!important}
+body[data-app-screen="home"] main{padding-top:0!important}
+body[data-app-screen="home"] .mh-temu-promo-strip{
+ background:var(--forest)!important;color:#fff!important;
+}
+body[data-app-screen="home"] .mh-temu-hero{
+ background:linear-gradient(115deg,#103d2b 0%,#174b35 58%,#1d6042 100%)!important;
+}
+body[data-app-screen="home"] .mh-temu-hero-copy>span{color:var(--lime)!important}
+body[data-app-screen="home"] .mh-temu-hero h1{color:#fff!important}
+body[data-app-screen="home"] .mh-temu-hero p{color:#d7e7dc!important}
+body[data-app-screen="home"] .mh-temu-hero-copy a{
+ background:var(--lime)!important;color:var(--forest)!important
+}
+body[data-app-screen="home"] .mh-temu-spark{color:var(--lime)!important}
+body[data-app-screen="home"] .mh-temu-tag{
+ background:var(--lime)!important;color:var(--forest)!important
+}
+body[data-app-screen="home"] .mh-temu-dealbar{
+ background:#edf6ef!important;border-color:#dceade!important
+}
+body[data-app-screen="home"] .mh-temu-dealbar small,
+body[data-app-screen="home"] .mh-temu-dealbar>span,
+body[data-app-screen="home"] .mh-temu-category-head a,
+body[data-app-screen="home"] .mh-temu-selling a{color:var(--green)!important}
+</style>
+
 </body></html>
