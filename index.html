@@ -1271,7 +1271,7 @@ function ensureNotificationCenter(){
  button=document.createElement('button');
  button.id='mhNotificationBell';button.type='button';button.setAttribute('aria-label','Notifications');
  button.style.cssText='position:fixed;right:14px;top:14px;z-index:1800;border:1px solid #d8e7dc;background:#fff;color:#174b34;border-radius:999px;width:46px;height:46px;box-shadow:0 4px 18px #10271f22;font-size:20px;font-weight:800';
- button.innerHTML='♧ <span id="mhNotificationCount" style="position:absolute;right:-4px;top:-5px;background:#d9f27b;color:#173326;border-radius:99px;min-width:18px;padding:2px 4px;font-size:10px">0</span>';
+ button.innerHTML='🔔 <span id="mhNotificationCount" style="position:absolute;right:-4px;top:-5px;background:#d9f27b;color:#173326;border-radius:99px;min-width:18px;padding:2px 4px;font-size:10px">0</span>';
  button.addEventListener('click',()=>{const panel=document.getElementById('mhNotificationPanel');if(panel){panel.style.display=panel.style.display==='none'?'block':'none';renderNotificationCenter();}});
  document.body.appendChild(button);
  const panel=document.createElement('section');panel.id='mhNotificationPanel';
