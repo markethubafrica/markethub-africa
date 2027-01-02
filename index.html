@@ -1090,7 +1090,8 @@ async function mhRunEmailRequest(action,email,button,work){
 async function refreshUser(){const {data,error}=await client.auth.getSession();if(error)throw error;currentUser=data.session?.user||null;updateAuthUI();}
 async function signUp(){
  const button=$('signUpBtn');
- if(button.disabled)return;
+ // The click handler disables this button before calling signUp().
+ // Do not exit here, or the Supabase signup request will never run.
  button.disabled=true;
  const originalLabel=button.textContent;
  button.textContent='Creating account…';
