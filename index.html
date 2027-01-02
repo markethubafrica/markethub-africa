@@ -1031,7 +1031,7 @@ function mhStartEmailCooldown(action,email,seconds=60){
  try{localStorage.setItem(mhEmailCooldownKey(action,email),String(Date.now()+seconds*1000));}catch(_){}
 }
 function mhEmailCooldownRemaining(action,email){
- try{return Math.max(0,Math.ceil((Number(localStorage.getItem(mhEmailCooldownKey(action,email)))||0-Date.now())/1000));}catch(_){return 0;}
+ try{return Math.max(0,Math.ceil(((Number(localStorage.getItem(mhEmailCooldownKey(action,email)))||0)-Date.now())/1000));}catch(_){return 0;}
 }
 async function mhRunEmailRequest(action,email,button,work){
  const normalized=String(email||'').trim().toLowerCase();
