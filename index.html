@@ -370,6 +370,41 @@ html[data-theme="dark"] #themeDarkBtn[aria-pressed="false"]{background:#24372b!i
  </div>
 </header>
 <main class="container">
+ <section id="mh-official-home" aria-label="Market Hub Africa home">
+  <div class="mh-official-search">
+   <a class="mh-official-logo" href="#home"><span class="mh-official-mark">M</span><span>Market Hub Africa</span></a>
+   <form id="mhOfficialSearchForm" role="search"><input id="mhOfficialSearchInput" type="search" placeholder="Search products, brands, shops..." aria-label="Search products, brands, shops"><button type="submit">Search</button></form>
+  </div>
+  <section class="mh-official-hero">
+   <div class="mh-official-eyebrow">🌍 YOUR MARKETPLACE ACROSS AFRICA</div>
+   <h1>Buy &amp; Sell Across Africa on <span>Market Hub</span></h1>
+   <p>Discover products from local sellers, compare options and connect directly with buyers and sellers across 23 African countries.</p>
+   <div class="mh-official-hero-actions"><a href="#market" class="mh-site-primary" data-mh-shop>Explore products</a><a href="#sell" class="mh-site-secondary">Post a free ad</a></div>
+  </section>
+  <section class="mh-official-help">
+   <div class="mh-official-section-kicker">HELP CENTRE</div>
+   <h2>Market Hub Africa — frequently asked</h2>
+   <p class="mh-official-muted">Quick answers about buying and selling on Market Hub in Africa.</p>
+   <details><summary>Is Market Hub available across Africa?</summary><p>Yes. Market Hub covers 23 African countries. Choose a country from the market list to see local prices, or browse listings from across Africa.</p></details>
+   <details><summary>Is Market Hub free to use?</summary><p>Browsing is free, and you can post your first listing without a booking fee or commission. Optional listing boosts are never required.</p></details>
+   <details><summary>How do I browse listings in my country?</summary><p>Choose your country from the market selector or browse by market to see local listings, prices and locations.</p></details>
+   <details><summary>How do I contact a seller?</summary><p>Open a listing to view available contact options and message the seller directly.</p></details>
+   <details><summary>How do I sell on Market Hub?</summary><p>Create an account, complete your profile, then post an ad with clear photos, a price and your location.</p></details>
+   <details><summary>Does Market Hub deliver across Africa?</summary><p>Delivery or collection is arranged directly between the buyer and seller. Confirm the item, cost and delivery terms before making payment.</p></details>
+  </section>
+  <section class="mh-official-sell">
+   <div><div class="mh-official-section-kicker">SELLING SOMETHING?</div><h2>Reach buyers across Africa.</h2><p>Post a free ad. Buyers in your city can WhatsApp you, call you, or message you in the app.</p></div>
+   <a href="#sell" class="mh-site-primary">Post a free ad&nbsp; →</a>
+  </section>
+  <section class="mh-official-markets">
+   <div class="mh-official-section-kicker">BROWSE BY MARKET</div><h2>Choose your country</h2>
+   <div class="mh-market-links">
+    <button type="button" data-country="All countries">🌍 All Africa</button><button type="button" data-country="Egypt">Egypt</button><button type="button" data-country="Morocco">Morocco</button><button type="button" data-country="Sudan">Sudan</button><button type="button" data-country="South Sudan">South Sudan</button><button type="button" data-country="Ethiopia">Ethiopia</button><button type="button" data-country="Kenya">Kenya</button><button type="button" data-country="Tanzania">Tanzania</button><button type="button" data-country="Uganda">Uganda</button><button type="button" data-country="Rwanda">Rwanda</button><button type="button" data-country="Burundi">Burundi</button><button type="button" data-country="DR Congo">DR Congo</button><button type="button" data-country="Angola">Angola</button><button type="button" data-country="Malawi">Malawi</button><button type="button" data-country="Zambia">Zambia</button><button type="button" data-country="Zimbabwe">Zimbabwe</button><button type="button" data-country="Botswana">Botswana</button><button type="button" data-country="Namibia">Namibia</button><button type="button" data-country="Eswatini">Eswatini</button><button type="button" data-country="South Africa">South Africa</button><button type="button" data-country="Nigeria">Nigeria</button><button type="button" data-country="Ghana">Ghana</button><button type="button" data-country="Côte d’Ivoire">Côte d’Ivoire</button><button type="button" data-country="Senegal">Senegal</button>
+   </div>
+  </section>
+  <div class="mh-official-safety">🛡️ Meet in public. Check the item before you pay. &nbsp; • &nbsp; WhatsApp, call, or in-app chat</div>
+ </section>
+
  <div class="mh-homebar" id="mhHomebar">
   <a class="mh-homebrand" href="#home" aria-label="MarketHub Africa home"><span class="mh-brandmark">M</span><span><b>MarketHub</b><small>NIGERIA</small></span></a>
   <div class="mh-homeactions"><span class="mh-iconbtn" aria-hidden="true">◐</span><a class="mh-iconbtn" href="#orders" aria-label="Open orders and updates">♧</a><a class="mh-profilebtn" href="#profile" aria-label="Open profile">♙</a></div>
@@ -1857,4 +1892,80 @@ body.authenticated[data-app-screen="home"] main>#products{grid-template-columns:
 }
 </style>
 
+<style id="mh-official-home-styles">
+body[data-app-screen="home"] main{max-width:100%!important;width:min(1120px,100%)!important;padding:12px 16px 100px!important}
+body[data-app-screen="home"] main>#mh-official-home{display:block!important}
+body[data-app-screen="home"] main>#market{display:block!important;margin-top:22px!important}
+body[data-app-screen="home"] main>#market .marketbar{display:flex!important}
+body[data-app-screen="home"] main>#market .searchrow{display:none!important}
+body[data-app-screen="home"] main>#market #count{display:block!important}
+body[data-app-screen="home"] main>#screenHeading,body[data-app-screen="home"] main>.trust-row,body[data-app-screen="home"] main>.sectionhead,body[data-app-screen="home"] main>#categories{display:none!important}
+#mh-official-home{color:#19392b}
+.mh-official-search{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:8px 0 16px;border-bottom:1px solid #e5ece7}
+.mh-official-logo{display:flex;align-items:center;gap:10px;color:#163c2b;text-decoration:none;font-size:19px;font-weight:900;white-space:nowrap}
+.mh-official-mark{display:grid;place-items:center;width:38px;height:38px;border-radius:50%;background:#e9f3e9;border:1px solid #d8e8dc;color:#176b45}
+#mhOfficialSearchForm{display:flex;gap:8px;flex:1;max-width:560px}
+#mhOfficialSearchForm input{flex:1;min-width:0;border:1px solid #d9e4dc;border-radius:10px;padding:12px 14px;font:inherit}
+#mhOfficialSearchForm button,.mh-site-primary{border:0;border-radius:10px;background:#174a33;color:white;padding:12px 18px;font-weight:800;text-decoration:none;cursor:pointer}
+.mh-official-hero{margin:16px 0 24px;padding:30px 28px;border-radius:18px;background:linear-gradient(135deg,#103d2b,#1d593d);color:white}
+.mh-official-eyebrow,.mh-official-section-kicker{font-size:11px;font-weight:850;letter-spacing:1.5px;color:#82b78e}
+.mh-official-hero h1{max-width:760px;margin:13px 0;font-size:clamp(30px,5vw,48px);line-height:1.08;letter-spacing:-1.5px}
+.mh-official-hero h1 span{color:#c8ed83}
+.mh-official-hero p{max-width:680px;color:#d7e7dc;line-height:1.65}
+.mh-official-hero-actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:18px}
+.mh-official-hero .mh-site-primary{background:#c8ed83;color:#173b2b}
+.mh-site-secondary{display:inline-flex;align-items:center;padding:11px 17px;border:1px solid #ffffff70;border-radius:10px;color:white;text-decoration:none;font-weight:800}
+.mh-official-help{padding:10px 2px 20px}
+.mh-official-help h2,.mh-official-markets h2,.mh-official-sell h2{margin:7px 0;font-size:23px;color:#173b2b}
+.mh-official-muted{color:#6a7b70;font-size:13px}
+.mh-official-help details{border-bottom:1px solid #e4ebe6;padding:13px 3px}
+.mh-official-help summary{cursor:pointer;font-weight:750;color:#254634;list-style:none}
+.mh-official-help summary:after{content:"＋";float:right;color:#398052}
+.mh-official-help details[open] summary:after{content:"−"}
+.mh-official-help details p{margin:10px 0 0;color:#64756a;font-size:13px;line-height:1.6}
+.mh-official-sell{display:flex;align-items:center;justify-content:space-between;gap:18px;margin:20px 0;padding:22px;border-radius:16px;background:#eef6ef;border:1px solid #dceade}
+.mh-official-sell p{margin:6px 0 0;color:#617267;font-size:13px;line-height:1.5}
+.mh-official-markets{padding:12px 0}
+.mh-market-links{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.mh-market-links button{border:1px solid #dce7df;background:#fff;color:#31513e;padding:9px 12px;border-radius:999px;font:inherit;font-size:12px;cursor:pointer}
+.mh-market-links button:focus,.mh-market-links button:hover{background:#eaf4eb;border-color:#8db99a}
+.mh-official-safety{margin:18px 0;padding:13px;border-radius:12px;background:#f1f7f2;color:#43614c;font-size:12px;text-align:center}
+@media(max-width:620px){
+ .mh-official-search{align-items:stretch;flex-direction:column;gap:10px}
+ #mhOfficialSearchForm{max-width:none}
+ .mh-official-hero{padding:24px 18px;margin:12px 0 20px}
+ .mh-official-hero h1{font-size:34px}
+ .mh-official-sell{align-items:flex-start;flex-direction:column}
+ .mh-official-sell .mh-site-primary{width:100%;text-align:center}
+}
+</style>
+<script id="mh-official-home-actions">
+document.addEventListener('DOMContentLoaded',function(){
+ const form=document.getElementById('mhOfficialSearchForm');
+ const input=document.getElementById('mhOfficialSearchInput');
+ if(form)form.addEventListener('submit',function(e){
+  e.preventDefault();
+  const q=(input.value||'').trim();
+  const search=document.getElementById('search');
+  if(search)search.value=q;
+  if(window.marketHubOpenScreen)window.marketHubOpenScreen('shop');
+  else location.hash='#items';
+  if(search)search.dispatchEvent(new Event('input',{bubbles:true}));
+ });
+ document.querySelectorAll('#mh-official-home [data-country]').forEach(function(btn){
+  btn.addEventListener('click',function(){
+   const select=document.getElementById('countryFilter');
+   if(select){
+    const wanted=btn.dataset.country;
+    const option=Array.from(select.options).find(o=>o.value.toLowerCase()===wanted.toLowerCase()||o.textContent.toLowerCase().includes(wanted.toLowerCase()));
+    if(option)select.value=option.value;
+   }
+   if(window.marketHubOpenScreen)window.marketHubOpenScreen('shop');
+   else location.hash='#items';
+   const select2=document.getElementById('countryFilter');
+   if(select2)select2.dispatchEvent(new Event('change',{bubbles:true}));
+  });
+ });
+});
+</script>
 </body></html>
