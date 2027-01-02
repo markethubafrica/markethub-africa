@@ -490,18 +490,18 @@ body[data-app-screen="items"] main{padding-bottom:110px}
      <div class="formgrid">
       <div class="field full"><label for="checkoutName">Recipient's full name *</label><input id="checkoutName" autocomplete="name" placeholder="Enter the name of the person receiving the order"></div>
       <div class="field full"><label for="checkoutPhone">Phone number *</label><input id="checkoutPhone" autocomplete="tel" inputmode="tel" placeholder="Phone number the seller can reach you on"></div>
-      <div class="field full"><label for="checkoutAddress">Delivery address *</label><textarea id="checkoutAddress" autocomplete="street-address" placeholder="House number, street, area, city and state"></textarea></div>
+      <div class="field full"><label for="checkoutState">State *</label><input id="checkoutState" autocomplete="address-level1" placeholder="e.g. Edo"></div><div class="field full"><label for="checkoutCity">City / town *</label><input id="checkoutCity" autocomplete="address-level2" placeholder="e.g. Ubiaja"></div><div class="field full"><label for="checkoutAddress">Delivery address *</label><textarea id="checkoutAddress" autocomplete="street-address" placeholder="House number, street, area, city and state"></textarea></div>
       <div class="field full"><label for="checkoutNote">Extra delivery instructions <span>(optional)</span></label><input id="checkoutNote" placeholder="Landmark or other helpful directions"></div>
      </div>
      <div class="mh-order-explain"><b>What happens next?</b><ol><li>Send your order request.</li><li>The seller confirms availability and delivery fee.</li><li>Review the final amount before making payment.</li></ol><small>Sending this request does not charge your account.</small></div>
-     <button class="btn btnlime mh-place-order" id="placeCartOrder" type="button" onclick="placeSelectedOrders()">Send order request <span>→</span></button>
+     <button class="btn btnlime mh-place-order" id="placeCartOrder" type="button" onclick="placeSelectedOrders()">Pay for order <span>→</span></button>
      <p id="checkoutMessage" class="small" aria-live="polite"></p>
     </div>
    </div>
    <aside class="mh-cart-summary" id="mhCartSummary">
     <h3>Order summary</h3>
     <div id="cartTotal">Your total will appear here</div>
-    <p>The seller adds the delivery fee after receiving your request. You will see the final total before paying.</p>
+    <p>Delivery is calculated automatically from your destination. The total shown includes delivery.</p>
     <div class="mh-summary-safe">🔒 <span>No payment is taken at this step.</span></div>
     <button class="btn mh-continue-shopping" type="button" onclick="openScreen('home')">← Continue shopping</button>
    </aside>
@@ -764,7 +764,7 @@ body[data-app-screen="items"] main{padding-bottom:110px}
   <div id="adminStats" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:9px;margin:12px 0"></div>
   <div style="display:grid;gap:14px">
    <section style="background:white;border:1px solid #dce8df;border-radius:14px;padding:14px"><h3>🪪 Seller verification queue</h3><div id="adminVerifications">Loading…</div></section>
-   <section style="background:white;border:1px solid #dce8df;border-radius:14px;padding:14px"><h3>🛍️ Product moderation</h3><div id="adminProducts">Loading…</div></section>
+   <section style="background:white;border:1px solid #dce8df;border-radius:14px;padding:14px"><h3>🛍️ Product moderation</h3><div id="adminProducts">Loading…</div></section><section style="background:white;border:1px solid #dce8df;border-radius:14px;padding:14px"><h3>🚚 Delivery pricing</h3><p style="font-size:12px;color:#64766b">Set delivery charges by state and optionally city. City-specific prices override state-wide prices.</p><div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:8px"><input id="deliveryRateState" placeholder="State (e.g. Edo)"><input id="deliveryRateCity" placeholder="City (optional)"><input id="deliveryRateFee" type="number" min="0" step="0.01" placeholder="Delivery fee"><select id="deliveryRateCurrency"><option value="NGN">NGN (₦)</option><option value="GHS">GHS</option><option value="KES">KES</option><option value="ZAR">ZAR</option><option value="USD">USD</option></select></div><button class="btn btnlime" type="button" onclick="saveDeliveryRate()">Save delivery rate</button><div id="adminDeliveryRates" style="margin-top:12px">Loading rates…</div></section>
    <section style="background:white;border:1px solid #dce8df;border-radius:14px;padding:14px"><h3>📦 Marketplace orders</h3><div id="adminOrders">Loading…</div></section>
    <section style="background:white;border:1px solid #dce8df;border-radius:14px;padding:14px"><h3>↩️ Returns and complaints</h3><div id="adminReturns">Loading…</div></section>
    <section style="background:white;border:1px solid #dce8df;border-radius:14px;padding:14px"><h3>🧾 Admin activity log</h3><div id="adminAudit">Loading…</div></section>
@@ -995,14 +995,14 @@ async function placeSelectedOrders(){
  const button=$('placeCartOrder'),message=$('checkoutMessage');
  if(!currentUser){message.textContent='Please sign in before placing an order.';openScreen('profile');return;}
  if(button.disabled){message.textContent='Checkout is temporarily unavailable until a verified delivery quote can be calculated. No payment has been taken.';return;}
- const name=$('checkoutName').value.trim(),phone=$('checkoutPhone').value.trim(),address=$('checkoutAddress').value.trim(),note=$('checkoutNote').value.trim();
- if(!name||!phone||!address){message.textContent='Enter your delivery name, phone number and full address.';return;}
+ const name=$('checkoutName').value.trim(),phone=$('checkoutPhone').value.trim(),address=$('checkoutAddress').value.trim(),city=$('checkoutCity').value.trim(),state=$('checkoutState').value.trim(),note=$('checkoutNote').value.trim();
+ if(!name||!phone||!address||!city||!state){message.textContent='Enter your name, phone number, full address, city and state.';return;}
  if(!selectedItems.length){message.textContent='Your Items list is empty.';return;}
  const items=selectedItems.slice();button.disabled=true;button.textContent='Submitting order…';message.textContent='Creating your order records securely…';
  try{
   const created=[];
   for(const item of items){
-   const {data,error}=await client.rpc('place_marketplace_order',{p_product_id:item.product_id,p_quantity:item.quantity,p_delivery_name:name,p_delivery_phone:phone,p_delivery_address:address,p_buyer_note:note});
+   const {data,error}=await client.rpc('place_marketplace_order',{p_product_id:item.product_id,p_quantity:item.quantity,p_delivery_name:name,p_delivery_phone:phone,p_delivery_address:address,p_buyer_note:note,p_delivery_city:city,p_delivery_state:state});
    if(error)throw error;
    const order=Array.isArray(data)?data[0]:data;
    if(!order?.order_number)throw new Error('The server did not confirm the order.');
@@ -1011,8 +1011,8 @@ async function placeSelectedOrders(){
   }
   selectedItems=[];saveSelectedItems();localStorage.setItem('markethub_selected_items','[]');renderItems();
   await renderOrders();openScreen('orders');
-  showOrderNotice('Order request sent. Your cart is cleared. The seller will confirm delivery cost; accept the quote in Orders to pay securely.');
-  alert('Your order request has been sent successfully.\n\n'+created.map(o=>o.order_number+' — '+formatPrice(o.total_amount,o.currency)).join('\n')+'\n\nYour cart has been cleared. The seller must now confirm the delivery fee. When the quote appears in Orders, review it and tap Accept delivery quote, then Pay securely.');
+  showOrderNotice('Your order has delivery included. Complete payment from Orders; the seller is notified after payment succeeds.');
+  alert('Your order is ready for payment.\\n\\n'+created.map(o=>o.order_number+' — '+formatPrice(o.total_amount,o.currency)).join('\\n')+'\\n\\nYour cart has been cleared. Open Orders and tap Pay securely for each order. The seller will receive the paid order for approval after payment succeeds.');
  }catch(err){message.textContent='Could not complete checkout: '+err.message;}
  finally{button.disabled=false;button.innerHTML='Send order request <span>→</span>';}
 }
@@ -1524,12 +1524,14 @@ function openAdminDashboard(){
 function closeAdminDashboard(){const modal=document.getElementById('adminDashboard');if(modal)modal.style.display='none';}
 function adminCard(title,value){return '<div style="background:white;border:1px solid #dce8df;border-radius:12px;padding:12px"><div style="font-size:12px;color:#64766b">'+esc(title)+'</div><strong style="font-size:24px">'+esc(value)+'</strong></div>';}
 function adminEmpty(text){return '<p style="color:#64766b">'+esc(text)+'</p>';}
+async function loadAdminDeliveryRates(){const box=$('adminDeliveryRates');if(!box)return;const {data,error}=await client.from('delivery_rates').select('*').order('state').order('city');if(error)throw error;box.innerHTML=data?.length?data.map(r=>'<div style="padding:8px 0;border-bottom:1px solid #e5eee8"><b>'+esc(r.state)+'</b>'+(r.city?' · '+esc(r.city):' · all cities')+' — '+esc(formatPrice(r.fee,r.currency))+'</div>').join(''):'<p>No delivery rates configured.</p>';}
+async function saveDeliveryRate(){const state=$('deliveryRateState').value.trim(),city=$('deliveryRateCity').value.trim(),fee=Number($('deliveryRateFee').value),currency=$('deliveryRateCurrency').value;if(!state||!Number.isFinite(fee)||fee<0){alert('Enter a state and valid delivery fee.');return;}try{const {error}=await client.from('delivery_rates').insert({country:'Nigeria',state,city:city||null,fee,currency,is_active:true});if(error)throw error;$('deliveryRateState').value='';$('deliveryRateCity').value='';$('deliveryRateFee').value='';await loadAdminDeliveryRates();alert('Delivery rate saved.');}catch(e){alert('Could not save rate: '+e.message);}}
 async function loadAdminDashboard(){
  const status=document.getElementById('adminStatus');status.textContent='Checking your administrator permissions…';
  const {data:admin,error:adminError}=await client.from('admin_users').select('role').eq('user_id',currentUser.id).maybeSingle();
  if(adminError)throw adminError;
  if(!admin){status.textContent='This account has not been granted administrator access.';return;}
- status.textContent='Signed in with '+admin.role.replace('_',' ')+' permissions. Sensitive actions are recorded.';
+ status.textContent='Signed in with '+admin.role.replace('_',' ')+' permissions. Sensitive actions are recorded.';await loadAdminDeliveryRates();
  const [profiles,products,verifications,orders,returns,audit]=await Promise.all([
   client.from('profiles').select('id,display_name,username,public_id,country,account_type,is_verified,created_at').order('created_at',{ascending:false}).limit(100),
   client.from('products').select('id,seller_id,title,category,price,currency,country,status,created_at,image_paths,description').order('created_at',{ascending:false}).limit(100),
