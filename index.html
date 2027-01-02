@@ -1804,4 +1804,57 @@ body.authenticated[data-app-screen="home"] #market #count{display:block!importan
 }
 </style>
 
+
+<style id="mh-home-website-design">
+/* Authenticated Home follows the public MarketHub Africa website identity. */
+body.authenticated[data-app-screen="home"] .topbar,
+body.authenticated[data-app-screen="home"]>header{display:block!important}
+body.authenticated[data-app-screen="home"]>header{overflow:hidden}
+body.authenticated[data-app-screen="home"]>header .container{width:min(1120px,calc(100% - 28px));margin:auto}
+body.authenticated[data-app-screen="home"]>header .nav{min-height:66px;height:auto}
+body.authenticated[data-app-screen="home"]>header .hero{display:grid!important;grid-template-columns:1fr .8fr;gap:24px;padding:28px 0 34px}
+body.authenticated[data-app-screen="home"]>header .hero-card{display:block!important}
+body.authenticated[data-app-screen="home"]>header .hero h1{font-size:clamp(32px,5vw,52px);line-height:1.06}
+body.authenticated[data-app-screen="home"]>header .hero p{font-size:14px;line-height:1.65}
+body.authenticated[data-app-screen="home"] .mh-homebar{display:none!important}
+body.authenticated[data-app-screen="home"] main>#screenHeading{display:none!important}
+body.authenticated[data-app-screen="home"] main>.trust-row,
+body.authenticated[data-app-screen="home"] main>.sectionhead,
+body.authenticated[data-app-screen="home"] main>#categories,
+body.authenticated[data-app-screen="home"] main>#market{display:block!important}
+body.authenticated[data-app-screen="home"] main>.trust-row{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:0 0 18px}
+body.authenticated[data-app-screen="home"] main>.trust-row .trust{display:flex;text-align:left;align-items:center;padding:12px}
+body.authenticated[data-app-screen="home"] main>.trust-row .trusticon{margin:0;flex:0 0 38px}
+body.authenticated[data-app-screen="home"] main>.trust-row .trust small{display:block}
+body.authenticated[data-app-screen="home"] main>.sectionhead{display:flex!important}
+body.authenticated[data-app-screen="home"] main>#categories{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;overflow:visible;padding:0 0 8px}
+body.authenticated[data-app-screen="home"] main>#categories .cat{min-width:0;min-height:100px;padding:12px 7px}
+body.authenticated[data-app-screen="home"] main>#categories .cat .ico{width:46px;height:46px;font-size:23px}
+body.authenticated[data-app-screen="home"] main>#market{margin-top:16px!important;padding:16px!important}
+body.authenticated[data-app-screen="home"] main>#market .marketbar{display:flex!important}
+body.authenticated[data-app-screen="home"] main>#market .searchrow{display:grid!important;grid-template-columns:minmax(0,1fr) 150px 145px}
+body.authenticated[data-app-screen="home"] main>#market .searchwrap{grid-column:auto}
+body.authenticated[data-app-screen="home"] main>#market #count{display:block!important}
+body.authenticated[data-app-screen="home"] main>#products{grid-template-columns:repeat(2,minmax(0,1fr))}
+@media(max-width:760px){
+ body.authenticated[data-app-screen="home"]>header .hero{grid-template-columns:1fr;padding:24px 0 28px}
+ body.authenticated[data-app-screen="home"]>header .hero-card{display:none!important}
+ body.authenticated[data-app-screen="home"]>header .hero h1{font-size:37px;letter-spacing:-1.4px}
+ body.authenticated[data-app-screen="home"]>header .hero p{font-size:13px}
+ body.authenticated[data-app-screen="home"] main>.trust-row{grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}
+ body.authenticated[data-app-screen="home"] main>.trust-row .trust{display:block;text-align:center;padding:9px 5px}
+ body.authenticated[data-app-screen="home"] main>.trust-row .trusticon{margin:0 auto 5px}
+ body.authenticated[data-app-screen="home"] main>.trust-row .trust small{display:none}
+ body.authenticated[data-app-screen="home"] main>#market .searchrow{grid-template-columns:1fr 1fr}
+ body.authenticated[data-app-screen="home"] main>#market .searchwrap{grid-column:1/-1}
+}
+@media(max-width:390px){
+ body.authenticated[data-app-screen="home"]>header .hero h1{font-size:32px}
+ body.authenticated[data-app-screen="home"]>header .navlinks a{font-size:10px;padding:7px 6px}
+ body.authenticated[data-app-screen="home"] main>#categories{gap:7px}
+ body.authenticated[data-app-screen="home"] main>#categories .cat{padding:10px 4px}
+ body.authenticated[data-app-screen="home"] main>#categories .cat strong{font-size:10px}
+}
+</style>
+
 </body></html>
