@@ -2040,4 +2040,40 @@ body[data-app-screen="home"] .mh-temu-category-head a,
 body[data-app-screen="home"] .mh-temu-selling a{color:var(--green)!important}
 </style>
 
+
+<style id="mh-home-clean-header-search">
+/* Remove the old duplicate website hero from the app home screen. */
+body:has(#mh-official-home) .topbar,
+body:has(#mh-official-home) > header{display:none!important}
+body:has(#mh-official-home) main{padding-top:0!important}
+#mh-official-home .mh-temu-top{height:58px;gap:10px}
+#mh-official-home .mh-temu-logo{background:linear-gradient(145deg,#1f6948,#10271f)!important;color:#fff!important;border-radius:11px}
+#mh-official-home .mh-temu-search{
+ height:54px!important;display:flex!important;align-items:center!important;gap:10px!important;
+ padding:5px 6px 5px 15px!important;margin:5px 0 13px!important;
+ border:1px solid #d9e5dc!important;border-radius:15px!important;
+ background:#f5f8f5!important;box-shadow:0 3px 12px rgba(16,39,31,.07)!important;
+}
+#mh-official-home .mh-temu-search>span{font-size:25px!important;line-height:1;color:#527565!important;flex:0 0 auto}
+#mh-official-home .mh-temu-search input{
+ flex:1!important;min-width:0!important;width:100%!important;height:42px!important;
+ padding:0 4px!important;border:0!important;border-radius:0!important;outline:0!important;
+ background:transparent!important;box-shadow:none!important;color:#17251e!important;
+ font-size:14px!important;
+}
+#mh-official-home .mh-temu-search input::placeholder{color:#829087!important;opacity:1}
+#mh-official-home .mh-temu-search input:focus{border:0!important;box-shadow:none!important}
+#mh-official-home .mh-temu-search button{
+ flex:0 0 auto!important;min-height:42px!important;padding:0 17px!important;
+ border:0!important;border-radius:11px!important;background:#176b45!important;
+ color:#fff!important;font-size:13px!important;font-weight:800!important;
+}
+#mh-official-home .mh-temu-search button:active{background:#10271f!important}
+@media(max-width:380px){
+ #mh-official-home .mh-temu-search{height:51px!important;padding-left:11px!important;gap:7px!important}
+ #mh-official-home .mh-temu-search button{padding:0 12px!important}
+ #mh-official-home .mh-temu-search input{font-size:12px!important}
+}
+</style>
+
 </body></html>
